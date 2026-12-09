@@ -3,7 +3,7 @@
 id: x1-excitability-pilot
 title: "Can one excitability state per unit allocate, link, protect and keep learning?"
 workstream: W7
-status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: running            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-09
 summary: >-

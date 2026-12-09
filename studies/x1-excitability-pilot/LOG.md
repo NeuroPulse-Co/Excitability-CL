@@ -1,6 +1,31 @@
 <!-- Lab log for study `x1-excitability-pilot`. Newest entry first.
      Add an entry with `record.py log x1-excitability-pilot`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-09 — Part A launched on the server (tuning → selection → confirmation → analysis)
+Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Commit: 50fd59a · Runs: 20261209-1832-server-partA
+
+## Run
+| What | Detail |
+|---|---|
+| Command | `python3 tools/record.py run x1-excitability-pilot --tag partA -- experiments/run_x1a.sh all` |
+| Session | tmux `x1a` |
+| Environment | `~/exccl_env.sh` (cifar10 venv: torch 2.5.1+cu121; `EXCCL_DATA=~/exccl_data`; `JOBS=3`) |
+| Outputs | `~/np_outputs/Excitability-CL/x1-excitability-pilot/20261209-1832-server-partA/{tune,confirm,results}` |
+| Tests | 25 passed on the server |
+| Timing check | A 10-task smoke run of EXC (config 0, tuning seed 0, temporary directory, discarded) took 6 s of training while e1b was using the GPU. That makes the full Part A (480 tuning runs plus 45 confirmation runs) about 4–6 h with 3 parallel jobs. |
+
+It runs alongside eAFC e1b, which slows both; neither result depends on timing.
+
+## Findings
+- **Aborted after about 1 minute** because the GPU ran out of memory (CUDA OOM). The first tuning runs failed (sgd configs 0–2, seed 1), and no result file was written.
+- **Cause, a bug in the runner:** it cached every task's permuted validation set on the GPU. That is 31 MB per task, about 3 GB per process over 100 tasks, with 3 processes running beside e1b (2 GB).
+- **Fix:** keep one unpermuted validation copy on the device and permute it per evaluation. A test was added (26 pass). Results are unaffected: the same images and permutations are used.
+- The session was killed by hand, so this run's `run.yaml` may lack `finished` and `exit_code`. Treat it as aborted; nothing from it is used.
+
+## Next
+- [ ] Owner pushes the fix, then relaunch as a new run with the same command.
+- [ ] Build Part B meanwhile.
+
 # 2026-12-09 — Success criterion approved and locked; implementation choices recorded before any run
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: laptop · Commit: 4a1ab03 · Runs: none
 

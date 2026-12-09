@@ -35,13 +35,16 @@ def run(method: str, cfg: dict, seed: int, stream: PermutedStream, tasks: int = 
     model, opt, ctl = b.model, b.opt, b.ctl
     model.train()
     g = torch.Generator().manual_seed(seed + 7)
-    vals = {}
+    # One unpermuted copy of the validation images on the device; each task's
+    # permutation is applied on the fly (caching all 100 permuted copies costs ~3 GB).
+    vx0 = stream.x[stream.val_idx].to(device)
+    vy0 = stream.y[stream.val_idx].to(device)
+    perms = {}
 
     def val(t):
-        if t not in vals:
-            x, y = stream.val(t)
-            vals[t] = (x.to(device), y.to(device))
-        return vals[t]
+        if t not in perms:
+            perms[t] = stream.perm(t).to(device)
+        return vx0[:, perms[t]], vy0
 
     diag, curves, diag_dead, lesion = [], [], [], None
     t0 = time.time()

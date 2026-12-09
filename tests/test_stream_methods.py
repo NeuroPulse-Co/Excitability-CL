@@ -76,3 +76,15 @@ def test_evaluation_leaves_cbp_feature_log_untouched():
     before = [m.features.clone() for m in cbps]
     accuracy(b.model, x, y, batch=20)
     assert all(torch.equal(m.features, f) and m.decay_rate == 0.99 for m, f in zip(cbps, before))
+
+
+def test_runner_validation_matches_stream_val():
+    import x1_stream
+    x, y = _fake()
+    stream = PermutedStream(x, y, 2, n_val=100, per_task=200)
+    res = run("sgd", config("sgd", 0), 0, stream, tasks=2, log=lambda *_: None)
+    from exccl.metrics import accuracy
+    # recompute final accuracies from a fresh model state is not possible; instead check the permuted view
+    vx0 = stream.x[stream.val_idx]
+    assert torch.equal(vx0[:, stream.perm(1)], stream.val(1)[0])
+    assert len(res["final"]) == 2
