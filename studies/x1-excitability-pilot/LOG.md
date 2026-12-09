@@ -1,6 +1,50 @@
 <!-- Lab log for study `x1-excitability-pilot`. Newest entry first.
      Add an entry with `record.py log x1-excitability-pilot`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-09 — Part B implemented; its implementation choices fixed before any Part B run
+Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: laptop · Commit: (to be pushed) · Runs: none for Part B
+
+## Run
+No Part B runs. Code added:
+- `exccl/resnet.py`, `exccl/hat.py`, `exccl/cifar_pairs.py`
+- `experiments/x1_link.py`, `x1b_select.py`, `x1b_analyse.py`, `run_x1b.sh`
+- `tests/test_partb.py`. The whole suite passes (41 tests). One test checks that HAT keeps the first task's outputs exactly when batch-norm statistics are frozen, which exercises its gradient conditioning across the residual shortcuts.
+
+Part A (run 20261209-1836-server-partA) is still tuning.
+
+## Findings
+These decisions are fixed now, before any Part B result exists.
+- **Correction of an arithmetic error in the registered text.** It says "2,000 images (2,250 train images minus a 250-image validation split)", but a CIFAR-100 superclass has 2,500 training images. We keep the operative sizes: 2,000 for training and 250 for validation, taken by a fixed split seeded by the superclass index. The remaining 250 images are unused. The test split is never loaded.
+- **Training (all methods).**
+  - Batch size 64; 31 batches per epoch.
+  - Random crop (pad 4) and horizontal flip.
+  - Normalisation with CIFAR-100 channel statistics.
+  - SGD with momentum 0.9, except where noted below. No weight decay, no schedule.
+  - Batch normalisation running statistics are shared across tasks for every method. This affects all methods equally, and it means HAT is not forget-free here.
+- **Units.** Every ReLU position in the reduced ResNet-18 is a unit layer, 17 in total.
+  - A residual block's output unit owns conv2, bn2 and, where present, the shortcut conv and its batch norm.
+  - EXC scales the gradients of all of a unit's feeders, including the batch-norm scale and shift.
+- **Baselines.**
+  - **Fine-tuning:** SGD.
+  - **EWC:** classic task-aware EWC. Part B has task boundaries, as task-incremental learning does. It uses a diagonal empirical Fisher from 32 batches of the first task's training data, computed on the shared parameters only. λ is searched over [1, 1e4].
+  - **UPGD:** the official optimiser, given the shared weights plus only the current task's head. The official code crashes on parameters without gradients, and it would otherwise perturb the inactive head with noise.
+  - **HAT** (Serra et al. 2018):
+    - one gate per unit and task
+    - s annealed within each epoch to s_max, chosen from {100, 200, 400}
+    - c searched over [0.1, 2.5]
+    - weight-gradient conditioning by min(output-unit gate, input-unit gate), with embedding compensation and the clamps from the paper
+    - plain SGD with no momentum, as in the paper, because momentum would keep moving earlier tasks' weights
+- **Tuning.**
+  - 40 seeded configurations per method, on tuning seeds 0 and 1, run on all 8 pairs.
+  - Selection objective: mean over the 16 pair-seed runs of (first-task accuracy after the second task + second-task accuracy) / 2.
+  - Learning rate is searched over [1e-3, 1e-1]. The EXC search space is the same as in Part A.
+  - The two EXC ablations reuse EXC's chosen configuration.
+  - A run whose loss diverges counts at chance (20%) during tuning.
+- **Forward transfer.** Scratch runs use the same method, configuration and seed, trained on the second task alone with the same budget. They are run for every method at confirmation, but only EXC and its two ablations enter B1.
+
+## Next
+- [ ] The owner pushes. Then Part B launches automatically once Part A's tmux job ends, as a separate recorded run.
+
 # 2026-12-09 — Part A launched on the server (tuning → selection → confirmation → analysis)
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Commit: 50fd59a · Runs: 20261209-1832-server-partA
 

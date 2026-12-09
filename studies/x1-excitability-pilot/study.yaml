@@ -106,5 +106,7 @@ success_criterion: >-
   - effective rank and dead-unit counts over the stream
   - the test split, read once for the final configuration.
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
-code: [exccl/layers.py, exccl/streams.py, exccl/baselines.py, exccl/metrics.py, experiments/x1_stream.py,
-       experiments/x1_link.py, experiments/x1_analyse.py]
+code: [exccl/layers.py, exccl/streams.py, exccl/baselines.py, exccl/metrics.py, exccl/resnet.py, exccl/hat.py,
+       exccl/cifar_pairs.py, experiments/x1_stream.py, experiments/x1_select.py, experiments/x1_analyse.py,
+       experiments/run_x1a.sh, experiments/x1_link.py, experiments/x1b_select.py, experiments/x1b_analyse.py,
+       experiments/run_x1b.sh]
