@@ -1,0 +1,110 @@
+# Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md
+# Write in full sentences and spell out abbreviations (see STYLE.md).
+id: x1-excitability-pilot
+title: "Can one excitability state per unit allocate, link, protect and keep learning?"
+workstream: W7
+status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+owner: [Dewmina Wijekoon]
+started: 2026-12-09
+summary: >-
+  Brains recruit their most excitable neurons when they store a new memory, and that excitability lingers, so memories
+  learned close together share neurons. We give every unit of a deep network a self-regulating excitability, plus a slow
+  trace of how much the unit has been used, and test whether these two variables alone let the network keep learning
+  over a long stream of tasks, remember old tasks, and reuse recent units for related tasks. It needs no task labels,
+  masks, resets or weight penalties.
+question: >-
+  Does a per-unit excitability mechanism (EXC) that is never trained by gradient, combining a homeostatic threshold, a
+  slow use trace that lowers plasticity, and a transient excitability boost after learning, match the best plasticity
+  methods on a long task stream while forgetting less? And does its transient boost link related tasks?
+hypothesis: >-
+  A firing-rate thermostat alone keeps units plastic but forgets (Load Balancing Neurons, arXiv:2611.32691). A utility
+  trace alone protects and perturbs, but has no forward-pass allocation (UPGD, ICLR 2024). The brain separates the two
+  jobs. Excitability decides which neurons are recruited, and stable, heavily used neurons stop changing (Delamare et
+  al. 2024; Climer et al. 2025). If EXC lets homeostasis act only on units that are still plastic, new tasks should be
+  pushed onto under-used units, which keeps plasticity, and used units should be protected, which reduces forgetting.
+  A transient boost should make the next task reuse the units the previous task just shaped. That helps when the two
+  tasks are related, and hurts nothing when they are not.
+success_criterion: >-
+  Written on 2026-12-09, before any EXC code or result exists.
+
+  Method (EXC). In every hidden layer, unit j computes h_j = relu(z_j + e_j + a_j). z_j is the pre-activation (after
+  batch normalisation where present). e_j is a homeostatic threshold, and a_j is a transient boost. Three state
+  variables are updated outside of gradient descent:
+  (1) Use trace u_j. It is a slow running average of the unit's firing rate times the magnitude of its backpropagated
+  gradient, accumulated without decay. It sets the plasticity p_j = exp(−u_j/κ), which scales the gradient of every
+  weight entering unit j.
+  (2) Homeostatic threshold e_j. After each batch it changes by η_e · p_j · (ρ* − r̄_j), where r̄_j is a running firing
+  rate and ρ* is a target rate. Plastic units are therefore kept responsive, and protected units keep their threshold.
+  (3) Transient boost a_j. It is set to β · (normalised recent gradient magnitude), and decays with time constant
+  τ_link batches.
+  The hyperparameters (κ, η_e, ρ*, β, τ_link, learning rate) are tuned for every method by the same random search
+  (40 configurations), on tuning seeds 0 and 1, using validation data only.
+
+  Part A, long stream. Permuted MNIST with 100 tasks. Each task makes one pass over 10,000 images drawn from a 50,000-
+  image training split, with batch size 32. A multilayer perceptron (784-1000-1000-10, ReLU) with one shared output
+  head; no task labels are given to any method. Evaluation uses a 10,000-image validation split held out from the
+  MNIST training set, re-permuted per task. Seeds 42 to 46. Metrics:
+  - Plasticity P, the mean accuracy on the current task at the end of that task, over tasks 81 to 100.
+  - Retention R, the mean accuracy over all 100 tasks after the last task.
+  Baselines (each with the same tuning budget):
+  - plain SGD
+  - Load Balancing Neurons (LBN; Algorithm 1 of arXiv:2611.32691)
+  - UPGD (official code)
+  - continual backpropagation (CBP; official code)
+  - EWC
+  Ablations of EXC:
+  - without the use trace (p_j = 1; this is close to LBN plus a boost)
+  - without homeostasis (η_e = 0)
+  - without the boost (β = 0)
+
+  (A1) Plasticity, non-inferiority: EXC's P is at least the best of LBN and CBP minus 1.0 accuracy point, as a mean
+  over seeds 42 to 46.
+  (A2) Retention: EXC's R is higher than both LBN's and UPGD's. The 95% confidence interval of the paired difference
+  (paired by seed, t-distribution, 5 seeds) must exclude zero for each of the two comparisons.
+  (A3) Mechanism: EXC beats the ablation without the use trace on R, with a 95% CI of the paired difference that
+  excludes zero. Otherwise the protection does not come from the use trace.
+  (A4) Validity by lesion: at the end of task 50, silencing the 10% of units whose use trace grew most during task 50
+  lowers task-50 accuracy more than silencing a random 10% of units (mean of 20 random draws). This must hold on
+  every seed.
+
+  Part B, linking. Split CIFAR-100 two-task pairs built from the 20 superclasses. Each task is a 5-way problem over
+  the 5 classes of one superclass, with its own output head, trained for 10 epochs on 2,000 images (2,250 train
+  images minus a 250-image validation split). Pairs:
+  - Related, fixed in advance: vehicles 1 → vehicles 2; large carnivores → large omnivores and herbivores; medium
+    mammals → small mammals; insects → non-insect invertebrates.
+  - Unrelated, fixed in advance: vehicles 1 → insects; flowers → large man-made outdoor things; fish → household
+    furniture; people → trees.
+  Network: reduced ResNet-18 (20 base channels), as used in GEM and A-GEM; units are channels. Seeds 42 to 46.
+  Metrics:
+  - Forward transfer (FWT): the second task's validation accuracy minus that of the same network trained on the
+    second task alone, from scratch, with the same budget.
+  - Forgetting: the first task's accuracy drop.
+  Comparisons:
+  - EXC
+  - EXC without the boost (no link)
+  - EXC with a random-overlap control: the same boost total, given to randomly chosen units
+  - fine-tuning
+  - EWC
+  - UPGD
+  - HAT (task-aware isolation baseline)
+  (B1) Linking: on the four related pairs together (20 pair-seed values), EXC's FWT exceeds both the no-link ablation
+  and the random-overlap control, with 95% CIs of the paired differences that exclude zero.
+  (B2) No harm: on the four unrelated pairs together, EXC's forgetting of the first task is not more than 1.0 point
+  worse than the no-link ablation (upper end of the 95% CI of the paired difference below 1.0).
+
+  Verdict rules:
+  - GO (closed-positive) if A1, A2, A3, B1 and B2 all hold. Then go on to class-incremental learning on frozen
+    vision-transformer features and a small language-model demo.
+  - NARROW if A1 to A3 hold but B1 fails: the paper claims allocation and protection only, and linking is dropped.
+  - NARROW if B1 and B2 hold but A2 fails: we claim a linking mechanism on top of plasticity methods.
+  - NO-GO (closed-negative) if A2 and B1 both fail. Then H-excitability is closed, and we move to H-stc-uncertainty
+    in the knowledge base.
+  - A4 must hold for any positive claim about mechanism. If A4 fails, the results are reported as performance only.
+  Exploratory only, not part of the verdict:
+  - MESU, if official code runs
+  - a 20-task Split CIFAR-100 stream
+  - effective rank and dead-unit counts over the stream
+  - the test split, read once for the final configuration.
+criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
+code: [exccl/layers.py, exccl/streams.py, exccl/baselines.py, exccl/metrics.py, experiments/x1_stream.py,
+       experiments/x1_link.py, experiments/x1_analyse.py]
