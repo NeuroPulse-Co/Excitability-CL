@@ -1,6 +1,56 @@
 <!-- Lab log for study `x1-excitability-pilot`. Newest entry first.
      Add an entry with `record.py log x1-excitability-pilot`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-09 — Success criterion approved and locked; implementation choices recorded before any run
+Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: laptop · Commit: 4a1ab03 · Runs: none
+
+## Run
+No runs. The owner approved the success criterion in study.yaml on 2026-12-09, and it is now locked.
+
+## Findings
+The criterion leaves some implementation details open. They are fixed here, before any tuning or result exists.
+- **Selection objective.** Hyperparameter tuning picks each method's configuration by the mean of plasticity P and retention R, averaged over tuning seeds 0 and 1.
+  - Ablations of EXC reuse EXC's selected configuration with one component switched off. They are not tuned on their own, which is standard ablation practice.
+- **Search budget.** Each method gets 40 random configurations, drawn from a fixed, seeded search space (`exccl/baselines.py`). The learning-rate range is the same for every method.
+  - Load Balancing Neurons (LBN) searches only its target band, from {5–95%, 20–80%, 40–60%, 49–51%}. Its step size (0.001) and momentum (0.99) stay fixed, as in the paper, which reports that only the band needs tuning.
+- **Baseline code.**
+  - UPGD is the authors' reference optimizer, copied verbatim (MIT licence).
+  - Continual backpropagation is `CBPLinear` from the official loss-of-plasticity repository, copied verbatim (MIT).
+  - LBN is Algorithm 1 of arXiv:2611.32691, copied verbatim.
+  - EWC is the task-free online EWC from the UPGD repository, copied verbatim (MIT). Task-free is required because no method receives task labels.
+- **Part A network.** The multilayer perceptron has no normalisation layers for any method, so every method gets the same network. The LBN paper places batch normalisation before its offset. We do not, because the pre-registered network has none.
+- **How the EXC text is implemented.**
+  - The firing rate is measured on the shifted input, z + e + a, which is what the rectifier sees. This matches LBN.
+  - The gradient magnitude is the mean of |∂L/∂h_j| over the batch (and over positions in convolutional layers).
+  - The use trace adds rate × gradient magnitude after every batch and never decays.
+  - The running rate r̄ starts at the target ρ*, with momentum 0.99.
+  - "Set to β × normalised recent gradient magnitude, decaying with τ_link" is implemented as a = max(a·exp(−1/τ_link), β·g/max(g)), where max(g) is taken within the layer. The boost can therefore linger after the gradient falls, which is the point of it.
+  - The random-overlap control gives each layer the same boost values, sent through a fixed, seeded random permutation of its units.
+  - The plasticity p_j scales the gradients of the weight and bias entering unit j, and of the unit's batch-normalisation scale and shift where those exist.
+  - The output layer has no unit state for any method.
+- **Lesion check A4.** The units are all hidden units of both layers pooled together, ranked by how much their use trace grew during task 50. "Silenced" means the unit's output is forced to zero.
+
+## Next
+- [x] Implement `exccl` with unit tests. The tests (25 passing) cover:
+  - EXC with all states at zero equals ReLU;
+  - a protected unit's weights do not move;
+  - homeostasis revives a silent plastic unit but leaves a protected unit alone;
+  - the boost decays at the stated rate;
+  - the random-boost control keeps the same values on other units;
+  - lesion masks are exact;
+  - LBN follows the paper's rule;
+  - stream determinism and a disjoint validation split;
+  - every method and ablation runs a short stream;
+  - evaluation leaves CBP's state untouched.
+- [x] **κ range set from the use-trace scale.** Tuning seed 0, first 5 tasks, protection off, learning rate 0.01 and 0.1.
+  - Per-task growth of u: median 0.02–0.07; 90th percentile 0.06–0.15.
+  - κ is therefore searched log-uniformly over [1e-3, 30], from frozen after one task of use to about 75% plastic after 100 tasks.
+  - Fixed before tuning.
+- **Deviation (implementation, applies to every method):** each task uses 312 full batches of 32, which is 9,984 of the 10,000 drawn images. The official CBPLinear needs a constant batch size.
+- **Guard:** evaluation saves and restores CBPLinear's forward-hook feature log, so validation images never leak into its utility estimates.
+- [ ] The owner commits and pushes. Then: time one run on the server, and start `experiments/run_x1a.sh tune` once e1b has released the GPU.
+- [ ] Part B: CIFAR-100 superclass pairs, reduced ResNet-18, HAT, and the `x1_link.py` runner.
+
 # 2026-12-09 — Study drafted after the literature sweep and novelty check; criteria await approval
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: laptop · Commit: none (repo not yet committed) · Runs: none
 

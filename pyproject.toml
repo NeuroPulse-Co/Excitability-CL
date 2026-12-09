@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exccl"
+version = "0.1.0"
+description = "Per-unit excitability for continual learning: allocation, linking, protection and plasticity from one slow state"
+requires-python = ">=3.10"
+# torch / torchvision: install the wheel matching the GPU driver first.
+dependencies = ["torch", "torchvision", "numpy", "scipy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["exccl", "exccl.third_party"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
