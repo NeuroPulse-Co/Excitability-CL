@@ -1,6 +1,47 @@
 <!-- Lab log for study `x1-excitability-pilot`. Newest entry first.
      Add an entry with `record.py log x1-excitability-pilot`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-10 — Part B scored: B1 and B2 fail; x1 closes inconclusive (no verdict rule matches)
+Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server, laptop · Commit: 0e8f858 · Runs: 20261210-0402-server-partB
+
+## Run
+- **Run 20261210-0402-server-partB** finished 18:30 with exit 0.
+  - Tuning: 3,200 runs (5 methods × 40 configurations × seeds 0 and 1 × 8 pairs). Confirmation: 280 runs (7 methods incl. 2 ablations × seeds 42–46 × 8 pairs). No crashes.
+  - Harvested. `results/` now holds `partA_*` and `partB_*` (checks, runs, verdict).
+- **Selected configurations:**
+  - EXC: lr 0.0068, κ 0.0085, η_e 2.6e-3, ρ* 0.176, β 0.368, τ_link 186.
+  - SGD: lr 0.0017.
+  - EWC: lr 0.0018, λ 695.
+  - UPGD: lr 0.060, weight decay 1.9e-3, σ 1.7e-4.
+  - HAT: lr 0.056, c 0.11, s_max 100.
+- **Records:** the aborted run 20261209-1832-server-partA now has a finish time and exit code 1, with a note. This clears the CI warning. The server copy was updated too, so re-harvesting won't undo it.
+
+## Findings
+- **B1 fails.** Forward transfer on the related pairs, EXC minus no-boost: +0.28 [−2.18, 2.74]. EXC minus random-boost: +0.46 [−1.94, 2.86]. n = 20 pair-seeds each.
+- **B2 fails narrowly.** Forgetting on the unrelated pairs, EXC minus no-boost: −1.44 [−3.95, 1.07]. EXC forgets less, but the upper end misses the 1.0 mark by 0.07.
+- **Verdict under the locked rules:** A1 F, A2 P, A3 P, A4 P, B1 F, B2 F. No rule covers this combination:
+  - GO needs all checks.
+  - NARROW needs A1 or B1.
+  - NO-GO needs A2 to fail.
+
+  So the study closes **closed-inconclusive**. Anything narrower is post hoc. The direction is left to the owner.
+- **Exploratory means** (forgetting rel/unrel; FWT rel/unrel):
+  - SGD: 21.5/19.8; +2.68/+1.34
+  - EWC: 11.0/14.2; +1.81/−1.70
+  - UPGD: 21.4/19.4;gh pr merge 5 -R NeuroPulse-Co/NeuroPulse-Co.github.io --merge +6.72/+2.40
+  - EXC: 21.1/18.5; +2.38/+2.00
+  - no-boost: 25.8/19.9; +2.10/−0.24
+  - random-boost: 22.6/16.8; +1.92/+1.04
+
+  UPGD's high FWT partly reflects a weaker from-scratch reference (52.6 on related pairs, against 56.7 for SGD and 60.1 for EXC).
+- **Three EWC confirmation runs diverged** (seed 43 pairs 0 and 1; seed 44 pair 1). They were recorded at chance and left out of the FWT means.
+- **HAT numbers are not valid** (shared BatchNorm statistics; see the previous entry). BatchNorm drift adds to every method's forgetting.
+
+## Next
+- [x] FINDINGS.md written; study.yaml closed (closed-inconclusive) with verdict, key results and evidence.
+- [ ] The owner decides the direction: a post-hoc follow-up on trace decay or release, switching to H-stc-uncertainty, or something else. A follow-up is a new pre-registered study.
+- [ ] Optional: fix HAT with per-task BatchNorm statistics and re-run it as a separate logged run, to complete the baseline table.
+
 # 2026-12-10 — Part B mid-run check: HAT baseline does not protect task 1 (shared BatchNorm statistics)
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Commit: 664ef0d · Runs: 20261210-0402-server-partB
 

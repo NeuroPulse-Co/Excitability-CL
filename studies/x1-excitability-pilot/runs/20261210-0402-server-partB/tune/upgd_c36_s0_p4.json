@@ -1,0 +1,1 @@
+{"first_before": 62.0, "first_after": 37.6, "second": 59.2, "forgetting": 24.4, "seconds": 100.58692073822021, "method": "upgd", "cfg": {"lr": 0.01889256315317506, "weight_decay": 0.0028075732364289895, "beta_utility": 0.999, "sigma": 0.015553586656219413}, "seed": 0, "pair": 4, "kind": "unrelated", "first": "vehicles_1", "second_task": "insects"}

@@ -3,8 +3,8 @@ study: x1-excitability-pilot
 author: Dewmina Wijekoon
 host: server
 started: '2026-12-09T18:32:32+05:30'
-finished: null
-exit_code: null
+finished: '2026-12-09T18:35:00+05:30'
+exit_code: 1
 commit: 50fd59a
 branch: main
 dirty: false
@@ -15,3 +15,8 @@ backfilled: false
 outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x1-excitability-pilot/20261209-1832-server-partA
 gpu: NVIDIA GeForce RTX 2080
 python: 3.10.12
+notes: >-
+  Aborted by hand after CUDA out-of-memory errors (each worker cached all 100 permuted validation sets).
+  The wrapper was killed, so record.py never wrote the finish time or exit code; both were filled in on
+  2026-12-10 from the LOG (finish time approximate; exit code 1 marks failure, the real code was not recorded).
+  Replaced by run 20261209-1836-server-partA.

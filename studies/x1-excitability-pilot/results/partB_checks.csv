@@ -1,0 +1,4 @@
+check,pass,value,detail
+B1 vs exc_no_boost,False,0.27999999999999936,"FWT diff 0.28 [-2.18, 2.74] n=20"
+B1 vs exc_random_boost,False,0.46000000000000013,"FWT diff 0.46 [-1.94, 2.86] n=20"
+B2,False,-1.4400000000000008,"forgetting diff -1.44 [-3.95, 1.07] n=20"

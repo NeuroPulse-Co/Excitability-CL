@@ -3,7 +3,7 @@
 id: x1-excitability-pilot
 title: "Can one excitability state per unit allocate, link, protect and keep learning?"
 workstream: W7
-status: running            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: closed-inconclusive # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-09
 summary: >-
@@ -110,3 +110,63 @@ code: [exccl/layers.py, exccl/streams.py, exccl/baselines.py, exccl/metrics.py, 
        exccl/cifar_pairs.py, experiments/x1_stream.py, experiments/x1_select.py, experiments/x1_analyse.py,
        experiments/run_x1a.sh, experiments/x1_link.py, experiments/x1b_select.py, experiments/x1b_analyse.py,
        experiments/run_x1b.sh]
+closed: 2026-12-10
+verdict: >-
+  INCONCLUSIVE: the outcome matches none of the pre-registered verdict rules. On the long permuted-MNIST stream, EXC
+  retains far more than Load Balancing Neurons (+16.9 points) and UPGD (+10.9). Removing the use trace costs 19.8
+  points of retention, and silencing the units the trace marked costs about 80 points against about 6 for random
+  units, so A2, A3 and A4 pass. But EXC's plasticity is 1.37 points short of the non-inferiority mark, so A1 fails.
+  On the CIFAR-100 pairs, the transient boost gives no measurable forward transfer over the no-boost and random-boost
+  ablations (B1 fails). EXC forgot 1.44 points less than the no-boost ablation on unrelated pairs, but the confidence
+  interval's upper end (1.07) misses the 1.0 non-inferiority mark (B2 fails). GO needs every check; each NARROW rule
+  needs A1 or B1; NO-GO needs A2 to fail. Any narrower claim from these data is post hoc.
+key_results:
+  - label: "A1: plasticity P, EXC, tasks 81-100 of 100-task permuted MNIST"
+    value: 90.35
+    unit: "% accuracy"
+    split: val
+    n_seeds: 5
+    compare: {label: "pass mark (CBP 92.72 minus 1)", value: 91.72}
+  - label: "A2: retention R, EXC minus Load Balancing Neurons (paired)"
+    value: 16.89
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [13.42, 20.36]
+  - label: "A2: retention R, EXC minus UPGD (paired)"
+    value: 10.89
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [6.88, 14.89]
+  - label: "B1: forward transfer on related pairs, EXC minus no-boost ablation (20 pair-seeds)"
+    value: 0.28
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [-2.18, 2.74]
+  - label: "B2: forgetting on unrelated pairs, EXC minus no-boost ablation (20 pair-seeds)"
+    value: -1.44
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [-3.95, 1.07]
+    compare: {label: "upper bound needed below", value: 1.0}
+evidence:
+  - type: table
+    source: results/partA_checks.csv
+    columns: {check: Check, pass: Pass, value: Value, threshold: Threshold, detail: Detail}
+    split: val
+    title: "Part A checks (100-task permuted MNIST, seeds 42-46)"
+    caption: >-
+      A1 is the only Part A check that fails: EXC learns the last twenty tasks 1.37 points worse than the mark. A2,
+      A3 and A4 pass with wide margins, and the lesion row shows that the units EXC protects are the ones a task
+      depends on.
+  - type: table
+    source: results/partB_checks.csv
+    columns: {check: Check, pass: Pass, value: Value, detail: Detail}
+    split: val
+    title: "Part B checks (CIFAR-100 superclass pairs, seeds 42-46)"
+    caption: >-
+      Both linking comparisons have confidence intervals centred near zero, so the boost shows no forward transfer.
+      The no-harm check points in EXC's favour (less forgetting) but its interval is too wide to clear the 1.0 mark.

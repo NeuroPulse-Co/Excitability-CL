@@ -1,0 +1,1 @@
+{"first_before": 54.8, "first_after": 23.2, "second": 41.2, "forgetting": 31.599999999999998, "seconds": 23.929656505584717, "method": "hat", "cfg": {"lr": 0.006372827114911865, "c": 1.0941914187028945, "s_max": 200.0}, "seed": 1, "pair": 6, "kind": "unrelated", "first": "fish", "second_task": "household_furniture"}

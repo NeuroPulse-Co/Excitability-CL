@@ -1,0 +1,1 @@
+{"first_before": 66.8, "first_after": 54.0, "second": 60.0, "forgetting": 12.799999999999997, "second_scratch": 59.6, "fwt": 0.3999999999999986, "seconds": 30.724828243255615, "method": "ewc", "cfg": {"lr": 0.0018112931047535802, "lamda": 694.7132707486269}, "seed": 46, "pair": 3, "kind": "related", "first": "insects", "second_task": "non-insect_invertebrates"}

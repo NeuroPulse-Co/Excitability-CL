@@ -1,1 +1,14 @@
-
+bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8)
+bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8)
+ewc    best config 26  objective 51.38
+exc    best config 37  objective 53.14
+hat    best config  9  objective 41.11
+sgd    best config 34  objective 51.10
+upgd   best config 31  objective 49.20
+B1 vs exc_no_boost     FAIL  FWT diff 0.28 [-2.18, 2.74] n=20
+B1 vs exc_random_boost FAIL  FWT diff 0.46 [-1.94, 2.86] n=20
+B2                     FAIL  forgetting diff -1.44 [-3.95, 1.07] n=20
+{'B1': False, 'B2': False}
+/home/yutharsan/np_outputs/Excitability-CL/x1-excitability-pilot/20261210-0402-server-partB/confirm.log:0
+/home/yutharsan/np_outputs/Excitability-CL/x1-excitability-pilot/20261210-0402-server-partB/console.log:0
+/home/yutharsan/np_outputs/Excitability-CL/x1-excitability-pilot/20261210-0402-server-partB/tune.log:0

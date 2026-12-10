@@ -1,0 +1,1 @@
+{"first_before": 45.2, "first_after": 19.2, "second": 48.8, "forgetting": 26.000000000000004, "seconds": 23.05757236480713, "method": "hat", "cfg": {"lr": 0.0037220609044522177, "c": 1.5755155221571164, "s_max": 100.0}, "seed": 1, "pair": 0, "kind": "related", "first": "vehicles_1", "second_task": "vehicles_2"}

@@ -1,0 +1,1 @@
+{"first_before": 41.6, "first_after": 21.6, "second": 30.8, "forgetting": 20.0, "seconds": 23.110284090042114, "method": "hat", "cfg": {"lr": 0.0014032713964916062, "c": 1.97502093192385, "s_max": 100.0}, "seed": 0, "pair": 2, "kind": "related", "first": "medium_mammals", "second_task": "small_mammals"}

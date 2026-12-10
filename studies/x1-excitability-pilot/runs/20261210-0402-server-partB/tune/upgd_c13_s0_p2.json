@@ -1,0 +1,1 @@
+{"first_before": 46.4, "first_after": 54.8, "second": 50.8, "forgetting": -8.399999999999999, "seconds": 120.48184776306152, "method": "upgd", "cfg": {"lr": 0.05253401523958219, "weight_decay": 0.0015870430876871193, "beta_utility": 0.999, "sigma": 0.00042875107241256775}, "seed": 0, "pair": 2, "kind": "related", "first": "medium_mammals", "second_task": "small_mammals"}

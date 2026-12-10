@@ -1,0 +1,1 @@
+{"first_before": 56.8, "first_after": 13.2, "second": 40.4, "forgetting": 43.599999999999994, "seconds": 23.088531255722046, "method": "hat", "cfg": {"lr": 0.006547888383736654, "c": 0.17072741078570058, "s_max": 100.0}, "seed": 1, "pair": 3, "kind": "related", "first": "insects", "second_task": "non-insect_invertebrates"}

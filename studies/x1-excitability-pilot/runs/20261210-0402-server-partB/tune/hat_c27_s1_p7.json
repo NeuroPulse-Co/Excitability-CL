@@ -1,0 +1,1 @@
+{"first_before": 26.0, "first_after": 17.6, "second": 24.4, "forgetting": 8.399999999999999, "seconds": 22.901559114456177, "method": "hat", "cfg": {"lr": 0.0010480060578668673, "c": 0.13066356760089842, "s_max": 400.0}, "seed": 1, "pair": 7, "kind": "unrelated", "first": "people", "second_task": "trees"}
