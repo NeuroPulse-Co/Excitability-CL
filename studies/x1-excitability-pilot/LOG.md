@@ -22,6 +22,10 @@ Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Comm
   - HAT is then re-tuned and re-confirmed as a separate, logged run.
   - Whether EXC and the others should also use per-task statistics is a post-hoc question. It is not part of x1.
 
+## Next
+- [ ] Part B finishes (HAT, EXC and ablation tuning, then confirmation); harvest it and score B1 and B2.
+- [ ] Fix HAT with per-task BatchNorm statistics (with a unit test: task 1 accuracy is unchanged after training task 2 with every task-1 unit gated); re-run HAT tuning and confirmation as a separate run.
+
 # 2026-12-10 — Part A scored: retention, mechanism and lesion checks pass; plasticity non-inferiority fails by 1.4 points
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Commit: 664ef0d · Runs: 20261209-1836-server-partA
 
