@@ -1,0 +1,17 @@
+id: 20261210-0402-server-partB
+study: x1-excitability-pilot
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-10T04:02:59+05:30'
+finished: null
+exit_code: null
+commit: 0e8f858
+branch: main
+dirty: false
+command: experiments/run_x1b.sh all
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x1-excitability-pilot/20261210-0402-server-partB
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12

@@ -1,0 +1,1 @@
+{"first_before": 60.4, "first_after": 50.8, "second": 43.6, "forgetting": 9.600000000000001, "seconds": 30.799529790878296, "method": "ewc", "cfg": {"lr": 0.0023462555477405233, "lamda": 56.44113758428225}, "seed": 1, "pair": 2, "kind": "related", "first": "medium_mammals", "second_task": "small_mammals"}

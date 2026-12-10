@@ -1,6 +1,54 @@
 <!-- Lab log for study `x1-excitability-pilot`. Newest entry first.
      Add an entry with `record.py log x1-excitability-pilot`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-10 — Part A scored: retention, mechanism and lesion checks pass; plasticity non-inferiority fails by 1.4 points
+Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Commit: 664ef0d · Runs: 20261209-1836-server-partA
+
+## Run
+- **Run 20261209-1836-server-partA** finished at 04:02 with exit code 0.
+  - Tuning: 480 runs. Confirmation: 45 runs (seeds 42–46). No failures in either.
+  - Harvested to `runs/20261209-1836-server-partA/`. That folder holds `results/partA_checks.csv`, `results/partA_verdict.json`, `chosen.json`, `tuning_table.csv`, and the per-run JSON files under `tune/` and `confirm/`.
+- **Selected EXC configuration:** learning rate 0.265, κ 3.07, η_e 1.3e-3, ρ* 0.055, β 0.044, τ_link 190.
+- **Selected LBN band:** 5–95%.
+- **Average tuning cost per run:** SGD 53 s, LBN 69 s, CBP 367 s, UPGD 472 s.
+
+## Findings
+Validation split, 5 seeds, mean ± sd. P is current-task accuracy over tasks 81–100; R is mean accuracy over all 100 tasks at the end.
+
+| Method | P | R |
+|---|---|---|
+| SGD | 92.61 ± 0.09 | 43.35 ± 1.40 |
+| EWC (online) | 92.73 ± 0.10 | 44.49 ± 0.80 |
+| UPGD | 93.00 ± 0.12 | 40.42 ± 0.85 |
+| LBN | 91.18 ± 0.16 | 34.42 ± 0.60 |
+| CBP | 92.72 ± 0.11 | 43.04 ± 1.04 |
+| **EXC** | **90.35 ± 0.32** | **51.31 ± 2.56** |
+| EXC without use trace | 90.88 ± 0.24 | 31.53 ± 1.90 |
+| EXC without homeostasis | 92.13 ± 0.14 | 40.22 ± 1.36 |
+| EXC without boost | 90.40 ± 0.22 | 52.97 ± 3.21 |
+
+Pre-registered checks (`results/partA_checks.csv`):
+- **A1 plasticity, FAIL.** EXC's P is 90.35. The threshold is max(LBN 91.18, CBP 92.72) − 1 = 91.72, so EXC is 1.37 points short.
+- **A2 retention, PASS.** R minus LBN: +16.89 [13.42, 20.36]. R minus UPGD: +10.89 [6.88, 14.89].
+- **A3 mechanism, PASS.** R minus the ablation without the use trace: +19.78 [14.81, 24.75].
+- **A4 lesion, PASS on every seed.** Silencing the 10% of units whose use trace grew most during task 50 drops task-50 accuracy by 79–81 points. Random 10% sets drop it by 4.7–8.9 points.
+
+Observations. These are descriptive and not part of the verdict.
+- EXC has the highest retention of every method. It is 6.8 points above the best baseline (online EWC), which was not a pre-registered comparison.
+- EXC pays for that in plasticity: 2.4 points of P against SGD, 2.4 against CBP and 2.7 against UPGD. Its current-task accuracy peaks around task 50 (about 92.4) and falls to about 90.4 by task 100.
+  - Layer 0 has a mean plasticity p of 0.29 at the end, so capacity is being used up.
+  - This is the weak spot we wrote down in advance (the use trace never decays).
+- **Homeostasis is a trade-off here, not a free gain.** Without it, P rises to 92.13 but R falls to 40.22. The tuned target rate (5.5%) makes the units sparse. That reduces interference but also lowers plasticity.
+- **The boost does not help retention in Part A.** Without it, R is 52.97 against 51.31 for EXC. Its role is linking, which Part B tests.
+- **This stream barely shows loss of plasticity.** Plain SGD still reaches P = 92.6 at tasks 81–100. A1 is therefore effectively a comparison with plain SGD's plasticity.
+- **LBN does worse than SGD here.** The LBN paper places batch normalisation before the offset, and our pre-registered network has none. This is a limitation of the comparison, not evidence against LBN.
+
+**Status against the locked verdict rules:** GO is no longer possible, because A1 failed. The Part A "narrow" rule needs A1 to A3, so it is not met either. NO-GO needs A2 and B1 both to fail, and A2 passed. The final verdict waits for Part B. If the combination that comes out is not covered by the rules, the study closes as **closed-inconclusive**, and any narrower claim will be labelled post hoc.
+
+## Next
+- [ ] Part B: run 20261210-0402-server-partB is tuning (1,370 of 3,200 at 08:50; about 285 runs per hour). Expected to finish in the late afternoon, including confirmation.
+- [ ] Score B1 and B2, apply the verdict rules, then write FINDINGS.
+
 # 2026-12-09 — Part B implemented; its implementation choices fixed before any Part B run
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: laptop · Commit: (to be pushed) · Runs: none for Part B
 
@@ -43,7 +91,9 @@ These decisions are fixed now, before any Part B result exists.
 - **Forward transfer.** Scratch runs use the same method, configuration and seed, trained on the second task alone with the same budget. They are run for every method at confirmation, but only EXC and its two ablations enter B1.
 
 ## Next
-- [ ] The owner pushes. Then Part B launches automatically once Part A's tmux job ends, as a separate recorded run.
+- [x] Pushed as 0e8f858 and pulled on the server. The pull only added Part B files, so it did not affect the running Part A jobs. `test_partb.py` passes on the server (15).
+- **Timing check:** one EXC pair with its scratch run (config 0, tuning seed 0, temporary directory, discarded) took 67 s while sharing the GPU with Part A and e1b.
+- **Queued:** tmux `x1b` waits for Part A's driver to exit, then runs `python3 tools/record.py run x1-excitability-pilot --tag partB -- experiments/run_x1b.sh all`. Environment: `~/exccl_env.sh`, with `EXCCL_CIFAR100=~/NeuroPulseCo/ASF-S/cifar100/data`.
 
 # 2026-12-09 — Part A launched on the server (tuning → selection → confirmation → analysis)
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Commit: 50fd59a · Runs: 20261209-1832-server-partA

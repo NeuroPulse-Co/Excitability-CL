@@ -1,0 +1,1 @@
+{"first_before": 57.2, "first_after": 22.0, "second": 56.8, "forgetting": 35.2, "seconds": 27.747762203216553, "method": "sgd", "cfg": {"lr": 0.021043716699572303}, "seed": 1, "pair": 5, "kind": "unrelated", "first": "flowers", "second_task": "large_man-made_outdoor_things"}

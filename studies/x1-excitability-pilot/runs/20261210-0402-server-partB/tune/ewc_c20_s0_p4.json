@@ -1,0 +1,1 @@
+{"first_before": 63.2, "first_after": 44.0, "second": 64.4, "forgetting": 19.200000000000003, "seconds": 30.83153247833252, "method": "ewc", "cfg": {"lr": 0.001508376866397929, "lamda": 384.3916184744872}, "seed": 0, "pair": 4, "kind": "unrelated", "first": "vehicles_1", "second_task": "insects"}

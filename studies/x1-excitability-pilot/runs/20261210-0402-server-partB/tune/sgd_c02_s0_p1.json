@@ -1,0 +1,1 @@
+{"first_before": 63.6, "first_after": 38.4, "second": 65.2, "forgetting": 25.200000000000003, "seconds": 30.407790660858154, "method": "sgd", "cfg": {"lr": 0.012238227481111521}, "seed": 0, "pair": 1, "kind": "related", "first": "large_carnivores", "second_task": "large_omnivores_and_herbivores"}

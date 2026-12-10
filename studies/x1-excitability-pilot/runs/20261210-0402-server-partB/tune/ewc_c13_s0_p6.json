@@ -1,0 +1,1 @@
+{"first_before": 58.8, "first_after": 39.6, "second": 59.2, "forgetting": 19.199999999999996, "seconds": 31.021467208862305, "method": "ewc", "cfg": {"lr": 0.006526755797225716, "lamda": 1.149573821351495}, "seed": 0, "pair": 6, "kind": "unrelated", "first": "fish", "second_task": "household_furniture"}

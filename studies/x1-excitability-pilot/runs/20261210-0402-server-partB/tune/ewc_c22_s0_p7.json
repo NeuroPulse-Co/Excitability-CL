@@ -1,0 +1,1 @@
+{"first_before": 40.4, "first_after": 23.6, "second": 58.0, "forgetting": 16.799999999999997, "seconds": 30.725806713104248, "method": "ewc", "cfg": {"lr": 0.032667484026179666, "lamda": 1.5634997438332814}, "seed": 0, "pair": 7, "kind": "unrelated", "first": "people", "second_task": "trees"}

@@ -1,0 +1,1 @@
+{"first_before": 56.0, "first_after": 32.8, "second": 69.2, "forgetting": 23.200000000000003, "seconds": 30.826103925704956, "method": "ewc", "cfg": {"lr": 0.08308577306609014, "lamda": 199.20992936997217}, "seed": 0, "pair": 0, "kind": "related", "first": "vehicles_1", "second_task": "vehicles_2"}

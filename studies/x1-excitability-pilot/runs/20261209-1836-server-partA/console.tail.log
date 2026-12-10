@@ -1,0 +1,15 @@
+cbp    best config  2  objective 68.50  (40 complete configs)
+ewc    best config 15  objective 69.07  (40 complete configs)
+exc    best config 28  objective 71.51  (40 complete configs)
+lbn    best config 21  objective 63.10  (40 complete configs)
+sgd    best config 37  objective 68.71  (40 complete configs)
+upgd   best config 32  objective 67.61  (40 complete configs)
+A1         FAIL  P exc 90.35 vs max(lbn 91.18, cbp 92.72) - 1
+A2 vs lbn  PASS  R diff 16.89 [13.42, 20.36]
+A2 vs upgd PASS  R diff 10.89 [6.88, 14.89]
+A3         PASS  R exc - no_trace 19.78 [14.81, 24.75]
+A4         PASS  s42: top 79.83 vs random 6.78; s43: top 80.82 vs random 6.39; s44: top 79.30 vs random 4.73; s45: top 80.87 vs random 8.85; s46: top 81.06 vs random 5.56
+{'A1': False, 'A2': True, 'A3': True, 'A4': True, 'partA_pass': False}
+/home/yutharsan/np_outputs/Excitability-CL/x1-excitability-pilot/20261209-1836-server-partA/confirm.log:0
+/home/yutharsan/np_outputs/Excitability-CL/x1-excitability-pilot/20261209-1836-server-partA/console.log:0
+/home/yutharsan/np_outputs/Excitability-CL/x1-excitability-pilot/20261209-1836-server-partA/tune.log:0

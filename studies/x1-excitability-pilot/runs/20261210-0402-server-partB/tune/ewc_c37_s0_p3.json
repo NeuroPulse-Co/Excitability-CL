@@ -1,0 +1,1 @@
+{"diverged": true, "first_before": 20.0, "first_after": 20.0, "second": 20.0, "forgetting": 0.0, "method": "ewc", "cfg": {"lr": 0.0016453296511924629, "lamda": 4309.911664156744}, "seed": 0, "pair": 3, "kind": "related", "first": "insects", "second_task": "non-insect_invertebrates"}
