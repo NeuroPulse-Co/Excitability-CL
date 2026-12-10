@@ -1,6 +1,44 @@
 <!-- Lab log for study `x1-excitability-pilot`. Newest entry first.
      Add an entry with `record.py log x1-excitability-pilot`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-10 — Exploratory (post hoc): EXC's forgetting curve is a plateau, not a slow decay
+Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: 20261209-1836-server-partA
+
+## Run
+| What | Command | Result |
+|---|---|---|
+| Age reanalysis of the Part A confirmation runs (no new training) | `python experiments/x1_reanalyse_age.py studies/x1-excitability-pilot/runs/20261209-1836-server-partA` | `results/partA_age_curve.csv` and `results/partA_diag_blocks.csv` |
+
+## Findings
+This is post hoc and exploratory: none of it was pre-registered, and none of it changes x1's verdict.
+
+- **Accuracy after the last task, by task age** (mean of 5 seeds; age 0 = the last task):
+
+  | Method | 0 | 1–4 | 5–9 | 10–19 | 20–39 | 40–59 | 60–79 | 80–99 |
+  |---|---|---|---|---|---|---|---|---|
+  | SGD | 92.9 | 89.3 | 80.8 | 64.3 | 49.1 | 39.4 | 31.9 | 21.4 |
+  | EWC | 93.0 | 89.4 | 81.5 | 67.0 | 51.2 | 40.4 | 33.0 | 21.3 |
+  | EXC | 90.4 | 83.1 | 72.6 | 61.4 | 54.8 | 51.5 | 48.1 | 32.1 |
+  | EXC without trace | 91.2 | 84.7 | 69.2 | 51.0 | 33.2 | 24.2 | 19.2 | 16.7 |
+
+- **The curve has three parts.**
+  - EXC forgets *recent* tasks faster than SGD (83.1 against 89.3 at ages 1–4).
+  - It then holds a plateau of about 48–55 for tasks 20–79 tasks old, where the baselines keep sliding to 32–49.
+  - The oldest 20 tasks, learned before the use trace had built up, are much worse (32.1).
+
+  So EXC behaves like a stable core of protected units plus a volatile plastic remainder: new tasks land in the remaining plastic units and are overwritten by the next tasks. Neither a power law nor an exponential fits EXC's curve well (R² 0.56 and 0.73, against 0.70 and 0.90 for SGD).
+- **Plasticity over the stream** (current-task accuracy, mean per block of 10 tasks):
+  - EXC starts higher than SGD (90.7 against 87.9 on tasks 1–10) and peaks at 91.5 (tasks 21–40). It then falls to 90.2 on tasks 91–100.
+  - SGD and continual backprop rise steadily to 92.6–92.8.
+  - The decline is concentrated in the first layer: mean plasticity at the end is 0.29 there, against 0.72 in the second layer.
+- **Dead units:** EXC holds 6–9% dead units throughout, against 0.2–2% for SGD and 0 for LBN. That is idle capacity, and it may be released by a different threshold rule.
+- **What this means for the next study (draft, H-unit-cascade):**
+  - A good release rule should do three things: keep the plateau, stop recent tasks from collapsing, and protect the earliest tasks sooner.
+  - The age curve is the measure to pre-register, not only the mean.
+
+## Next
+- [ ] Use the age curve and the per-layer plasticity as primary measures when drafting x2.
+
 # 2026-12-10 — Part B scored: B1 and B2 fail; x1 closes inconclusive (no verdict rule matches)
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server, laptop · Commit: 0e8f858 · Runs: 20261210-0402-server-partB
 
