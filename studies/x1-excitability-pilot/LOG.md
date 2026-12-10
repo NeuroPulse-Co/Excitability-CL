@@ -1,6 +1,27 @@
 <!-- Lab log for study `x1-excitability-pilot`. Newest entry first.
      Add an entry with `record.py log x1-excitability-pilot`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-10 — Part B mid-run check: HAT baseline does not protect task 1 (shared BatchNorm statistics)
+Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Commit: 664ef0d · Runs: 20261210-0402-server-partB
+
+## Run
+- **Run 20261210-0402-server-partB, at 14:53:** tuning is done for SGD, EWC and UPGD (640 runs each). HAT is at 177 of 640, and EXC has not started. There are no errors. Since e1b finished at 14:18, x1b has the GPU to itself.
+- **Estimate:** HAT and EXC tuning, then confirmation, finish around 21:00–22:00.
+
+## Findings
+- **HAT forgets more than plain SGD.**
+  - Over 177 HAT tuning runs, the mean drop on task 1 is 26.5 points, against 21.5 for SGD (640 runs). Only 1 run stays under 3 points.
+  - Correctly gated HAT should be close to zero. This is a bug in our port, not a property of HAT.
+- **Cause:** the reduced ResNet-18's BatchNorm running statistics are shared across tasks and update in train mode during task 2. Task 1 is then evaluated with statistics dominated by task 2. HAT conditions the gradients of BatchNorm's affine parameters, but not these buffers. The original HAT network (AlexNet) had no BatchNorm.
+- **Effect on the verdict:**
+  - None on the locked checks. B1 and B2 compare EXC with its own ablations (no-boost, random-boost), which share the same BatchNorm drift.
+  - SGD, EWC, UPGD and EXC are all exposed to the same drift. Their forgetting numbers include it, and FINDINGS will say so.
+  - HAT is a context baseline only. Its current numbers must not be reported as HAT.
+- **Decision (Claude, default; the owner may overrule):** the run is not interrupted.
+  - After Part B finishes, HAT is fixed with per-task BatchNorm statistics: stats saved per task, and the current task's stats loaded for evaluation. This is the usual adaptation of HAT to networks with BatchNorm.
+  - HAT is then re-tuned and re-confirmed as a separate, logged run.
+  - Whether EXC and the others should also use per-task statistics is a post-hoc question. It is not part of x1.
+
 # 2026-12-10 — Part A scored: retention, mechanism and lesion checks pass; plasticity non-inferiority fails by 1.4 points
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: server · Commit: 664ef0d · Runs: 20261209-1836-server-partA
 
