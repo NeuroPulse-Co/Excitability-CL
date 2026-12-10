@@ -3,7 +3,7 @@
 id: x2-unit-cascade
 title: "Can a multi-timescale use trace per unit release capacity without forgetting?"
 workstream: W7
-status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: running            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-10
 summary: >-

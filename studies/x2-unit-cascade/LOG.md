@@ -1,6 +1,23 @@
 <!-- Lab log for study `x2-unit-cascade`. Newest entry first.
      Add an entry with `record.py log x2-unit-cascade`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-10 — x2 launched on the server
+Study: x2-unit-cascade · Author: Dewmina Wijekoon · Host: server · Commit: 8fc98f8 · Runs: 20261210-2007-server-x2
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Server pull | `git pull` in `~/NeuroPulseCo/Excitability-CL` | 8fc98f8. The machine account's fine-grained token could not see the private repo (404). The owner made Excitability-CL public until the new token is approved by the organisation |
+| Tests on the server | `$PY -m pytest -q` | 67 passed |
+| Smoke run, every arm, 4 tasks, config 0, seed 0 | `experiments/x2_stream.py --tasks 4 --out /tmp/x2smoke` (deleted afterwards) | all 8 arms run; 4–8 s each including start-up; not evidence |
+| Full run (RTX 2080, tmux `x2`, JOBS 3) | `record.py run x2-unit-cascade --tag x2 -- experiments/run_x2.sh all` → 20261210-2007-server-x2 | started 20:07; 640 tuning runs, then 40 confirmation runs; about 10–12 h expected |
+
+## Findings
+- None yet. Status set to running.
+
+## Next
+- [ ] When it finishes: harvest, run `x2_analyse.py` (already part of `all`), score C1–C4, and write FINDINGS.
+
 # 2026-12-10 — Arms implemented; search spaces and implementation choices fixed before tuning
 Study: x2-unit-cascade · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
 
