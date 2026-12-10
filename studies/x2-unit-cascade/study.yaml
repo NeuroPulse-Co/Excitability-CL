@@ -1,0 +1,78 @@
+# Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md
+# Write in full sentences and spell out abbreviations (see STYLE.md).
+id: x2-unit-cascade
+title: "Can a multi-timescale use trace per unit release capacity without forgetting?"
+workstream: W7
+status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+owner: [Dewmina Wijekoon]
+started: 2026-12-10
+summary: >-
+  In x1, a trace of how much each unit had been used, which slowed learning on busy units, protected old tasks well
+  but never let go, so the network slowly ran out of room for new tasks. Synapses in the brain consolidate memories
+  through a chain of hidden variables on many timescales, which lets them forget slowly and gracefully. We give each
+  unit such a chain and test whether it keeps the protection, frees capacity, and beats a single forgetting rate.
+question: >-
+  On a 200-task stream, does a per-unit cascade use trace (a chain of coupled traces with geometrically spaced
+  timescales, in the form of Benna and Fusi's synaptic model) restore plasticity relative to x1's non-decaying
+  trace without losing retention, and does it retain more than single-timescale per-unit plasticity control (a
+  single exponential trace, and NPC)?
+hypothesis: >-
+  x1's trace has one infinite timescale. Units used once stay protected for ever, so capacity runs out (current-task
+  accuracy fell from 91.5 to 90.2, first-layer plasticity ended at 0.29), recent tasks are overwritten quickly, and
+  the earliest tasks were never protected. A single finite timescale (exponential decay, as in NPC) releases
+  capacity but forgets protection at one rate, so old tasks fade exponentially. A cascade transfers protection from
+  fast to slow variables: briefly used units are released, units used repeatedly or heavily stay protected, and
+  protection fades with age roughly as a power law. So the cascade should keep x1's retention, recover plasticity,
+  and retain more than either single-timescale rule.
+success_criterion: >-
+  DRAFT, written 2026-12-10 before any x2 code or result exists. Awaiting the owner's approval; it is locked once
+  approved.
+
+  Stream: permuted MNIST with 200 tasks, otherwise as x1 Part A (10,000 images per task from the 50,000-image
+  training split, one pass, batch 32, full batches only; validation on the held-out 10,000 images, re-permuted per
+  task; multilayer perceptron 784-1000-1000-10, one shared head, no task labels). Seeds 42 to 46. Metrics:
+  plasticity P, the mean current-task accuracy at the end of tasks 181 to 200; retention R, the mean accuracy over all
+  200 tasks after the last task; and the age curve, the final accuracy against task age.
+
+  Arms. Every arm with a use trace keeps x1's homeostatic threshold (only plastic units are pulled to the target
+  rate) and has no boost. Unit signal I_j = firing rate × mean|dL/dh_j| per batch, as in x1.
+  - EXC-cascade (new): K = 6 traces per unit. u_1 receives I_j. With capacities C_k = 2^(k-1) and couplings
+    g_k = g·2^-(k-1) between levels k and k+1, each level relaxes towards its neighbours
+    (C_k Δu_k = g_(k-1)(u_(k-1) − u_k) + g_k(u_(k+1) − u_k)), and the last level leaks to zero (u_7 = 0). Level k's
+    timescale is 4^(k-1)/g batches. Plasticity p_j = exp(−u_1,j/κ) scales the gradients of all weights and the bias
+    entering unit j.
+  - EXC-exp: one trace, u ← (1 − 1/τ)u + I, with the same gate. τ is searched over the cascade's whole timescale
+    range.
+  - EXC-nodecay: x1's trace (τ = ∞), retuned on this stream.
+  - NPC (Paik et al., AAAI 2020, Algorithm 1): the per-neuron importance moving average and learning-rate rule.
+  - Weight cascade: a Benna-Fusi chain of K = 6 hidden variables per weight, coupled to the weight after each step
+    (Kaplanis et al., ICML 2018 style). It separates unit from weight granularity.
+  - Context: SGD, online EWC and UPGD (x1's implementations).
+  Tuning: 40 seeded random configurations per arm, tuning seeds 0 and 1, validation data only, objective (P + R)/2
+  as in x1. The search spaces are fixed in the LOG before tuning.
+
+  Primary checks (paired by seed, t-distribution, 95% confidence intervals, seeds 42 to 46):
+  (C1) Release: P(cascade) − P(nodecay) > 0, with the interval excluding zero.
+  (C2) Retention kept: the lower end of the interval of R(cascade) − R(nodecay) is above −1.0.
+  (C3) Multi-timescale beats single-timescale: R(cascade) − R(EXC-exp) > 0 and R(cascade) − R(NPC) > 0, both
+  intervals excluding zero.
+  (C4) Validity by lesion: at the end of task 100, silencing the 10% of units whose u_1 grew most during task 100
+  lowers task-100 accuracy more than silencing a random 10% (mean of 20 draws), on every seed.
+
+  Verdict rules (they cover every outcome):
+  - If C1 and C2 both hold: GO (closed-positive) if C3 holds, NARROW (closed-inconclusive; the claim is "per-unit
+    release works, but a single timescale is enough") if C3 fails.
+  - If C1 or C2 fails: NO-GO (closed-negative). The cascade does not release capacity without losing retention,
+    and H-unit-cascade is closed.
+  - C4 is required for any claim about mechanism. If C4 fails, the results are reported as performance only.
+
+  Exploratory only, not part of the verdict:
+  - the age curve and its shape (power-law against exponential fits), per arm
+  - per-layer plasticity and dead units over the stream
+  - unit against weight cascade
+  - a narrow network (784-256-256-10) with the configurations chosen above
+  - the test split, read once for the final configurations.
+criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
+code: [exccl/layers.py, exccl/x2_methods.py, exccl/baselines.py, exccl/streams.py, exccl/metrics.py,
+       experiments/x1_stream.py, experiments/x2_stream.py, experiments/x1_select.py, experiments/x2_analyse.py,
+       experiments/run_x2.sh]

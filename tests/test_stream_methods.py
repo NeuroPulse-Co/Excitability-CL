@@ -44,13 +44,7 @@ def test_every_method_runs_a_short_stream(method):
     x, y = _fake()
     stream = PermutedStream(x, y, 1, n_val=100, per_task=200)
     cfg = config("exc" if method in ABLATIONS else method, 0)
-    import x1_stream
-    old = x1_stream.LESION_TASK
-    x1_stream.LESION_TASK = 1
-    try:
-        res = run(method, cfg, 0, stream, tasks=3, batch=32, log=lambda *_: None)
-    finally:
-        x1_stream.LESION_TASK = old
+    res = run(method, cfg, 0, stream, tasks=3, batch=32, log=lambda *_: None, lesion_task=1)
     assert res["tasks_done"] == 3 and len(res["final"]) == 3
     assert 0.0 <= res["P"] <= 100.0 and 0.0 <= res["R"] <= 100.0
     if method.startswith("exc"):

@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -25,7 +26,7 @@ def main():
     score = defaultdict(dict)  # (method, cfg_idx) -> {seed: (P, R, cfg)}
     for f in Path(a.runs).glob("*_c[0-9][0-9]_s*.json"):
         r = json.loads(f.read_text())
-        idx = int(f.stem.split("_c")[1].split("_s")[0])
+        idx = int(re.search(r"_c(\d\d)_s\d+$", f.stem).group(1))  # method names may contain "_c"
         score[(r["method"], idx)][r["seed"]] = (r["P"], r["R"], r["cfg"])
     rows, best = [], {}
     for (m, idx), by_seed in sorted(score.items()):

@@ -30,8 +30,8 @@ LESION_TASK = 49  # 0-indexed: "task 50"
 
 
 def run(method: str, cfg: dict, seed: int, stream: PermutedStream, tasks: int = 100,
-        batch: int = 32, device: str = "cpu", log=print) -> dict:
-    b = build(method, cfg, seed, device=device)
+        batch: int = 32, device: str = "cpu", log=print, builder=build, lesion_task: int = LESION_TASK) -> dict:
+    b = builder(method, cfg, seed, device=device)
     model, opt, ctl = b.model, b.opt, b.ctl
     model.train()
     g = torch.Generator().manual_seed(seed + 7)
@@ -51,7 +51,7 @@ def run(method: str, cfg: dict, seed: int, stream: PermutedStream, tasks: int = 
     for t in range(tasks):
         x, y = stream.task(t)
         x, y = x.to(device), y.to(device)
-        if ctl is not None and t == LESION_TASK:
+        if ctl is not None and t == lesion_task:
             u_before = torch.cat([e.u for e in ctl.units]).clone()
         order = torch.randperm(len(x), generator=g).to(device)
         # Full batches only, for every method: the official CBPLinear feature log
@@ -71,7 +71,7 @@ def run(method: str, cfg: dict, seed: int, stream: PermutedStream, tasks: int = 
             break
         vx, vy = val(t)
         diag.append(accuracy(model, vx, vy))
-        if ctl is not None and t == LESION_TASK:
+        if ctl is not None and t == lesion_task:
             lesion = lesion_check(model, ctl.units, u_before, vx, vy, seed=seed)
         if (t + 1) % 10 == 0:
             curves.append({"after_task": t + 1, "acc": [accuracy(model, *val(k)) for k in range(t + 1)],

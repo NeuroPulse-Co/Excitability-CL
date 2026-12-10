@@ -1,6 +1,21 @@
 <!-- Lab log for study `x1-excitability-pilot`. Newest entry first.
      Add an entry with `record.py log x1-excitability-pilot`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-10 — Prior-art correction: NPC (Paik et al., AAAI 2020) already gates per-neuron plasticity by importance
+Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: laptop · Commit: none · Runs: none
+
+## Run
+No runs. A literature check for the follow-up (knowledge-base `hypotheses/H-unit-cascade.md`, card `papers/paik-2020-npc.md`, read from the arXiv v1 full text).
+
+## Findings
+- **NPC** keeps, for each neuron, an exponential moving average of the Taylor importance |n·dL/dn|. It lowers the learning rate of all the neuron's incoming weights accordingly, and the update rule needs no task boundary.
+- That is x1's use-trace mechanism with decay. x1's differences: no decay, the exp(−u/κ) gate, |dL/dh| without the ×h, homeostasis on plastic units, and the 100-task and lesion evaluation.
+- The 2026-12-09 novelty check had misclassified NPC as a per-task gate. The table in `H-excitability.md` is corrected.
+- **x1's verdict and numbers are unchanged.** Any write-up must present the use trace as a variant of NPC-style neuron-level plasticity control, not as a new protection mechanism.
+
+## Next
+- [ ] Include NPC (Algorithm 1) as a baseline in x2.
+
 # 2026-12-10 — Exploratory (post hoc): EXC's forgetting curve is a plateau, not a slow decay
 Study: x1-excitability-pilot · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: 20261209-1836-server-partA
 
