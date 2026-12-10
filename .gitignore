@@ -10,5 +10,6 @@ checkpoints/
 console.log
 __pycache__/
 .venv/
+.venv-*/
 .ipynb_checkpoints/
 !showcase/data/

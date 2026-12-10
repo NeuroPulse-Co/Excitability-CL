@@ -1,0 +1,126 @@
+"""Tests for the x3 language-model tooling, on a tiny random GPT-NeoX (no downloads)."""
+import pytest
+
+transformers = pytest.importorskip("transformers")
+import torch  # noqa: E402
+
+from exccl.lm.neurons import MLPNeurons, mean_activations, mlp_layers, snapshot, weight_change  # noqa: E402
+from exccl.lm.tasks import TaskSpec, accuracy, encode, label_scores, lm_loss, train_batch  # noqa: E402
+
+
+class CharTok:
+    """Character-level stand-in tokenizer: ids 1..95 for printable ASCII, 0 = pad/eos."""
+    pad_token_id = 0
+    eos_token_id = 0
+
+    def encode(self, s):
+        return [min(max(ord(c) - 31, 1), 95) for c in s]
+
+
+def tiny(seed=0):
+    torch.manual_seed(seed)
+    cfg = transformers.GPTNeoXConfig(vocab_size=100, hidden_size=32, num_hidden_layers=2, num_attention_heads=4,
+                                     intermediate_size=64, max_position_embeddings=128)
+    return transformers.GPTNeoXForCausalLM(cfg).eval()
+
+
+SPEC = TaskSpec("toy", "Text: {text}\nLabel:", ("a", "b", "c"))
+
+
+def test_encode_and_train_batch_layout():
+    tok = CharTok()
+    enc = encode(tok, SPEC, ["xy", "hello world"], [2, 0], max_len=40)
+    ids, att, lab, tm = train_batch(enc, [0, 1], tok.pad_token_id)
+    for r in range(2):
+        p, tg = enc.prompts[r], enc.targets[r]
+        assert ids[r, len(p):len(p) + len(tg)].tolist() == tg
+        assert (lab[r] != -100).sum() == len(tg)
+        assert tm[r].sum() == len(tg) and tm[r, len(p) - 1]
+        assert att[r].sum() == len(p) + len(tg)
+
+
+def test_truncation_respects_max_len():
+    tok = CharTok()
+    enc = encode(tok, SPEC, ["z" * 500], [1], max_len=40)
+    assert len(enc.prompts[0]) + len(enc.targets[0]) <= 40
+
+
+def test_label_scores_single_token_fast_path_matches_general():
+    tok = CharTok()
+    m = tiny()
+    enc = encode(tok, SPEC, ["one", "two longer text"], [0, 1], max_len=40)
+    fast = label_scores(m, enc, [0, 1], tok.pad_token_id)
+    spec2 = TaskSpec("toy2", SPEC.template, ("a", "b", "cc"))  # forces the general path
+    enc2 = encode(tok, spec2, ["one", "two longer text"], [0, 1], max_len=40)
+    slow = label_scores(m, enc2, [0, 1], tok.pad_token_id)
+    assert torch.allclose(fast[:, :2], slow[:, :2], atol=1e-4)
+    assert 0.0 <= accuracy(m, enc, tok.pad_token_id) <= 100.0
+
+
+def test_training_on_labels_raises_accuracy():
+    tok = CharTok()
+    m = tiny().train()
+    texts = ["aaa", "bbb", "ccc"] * 10
+    ys = [0, 1, 2] * 10
+    enc = encode(tok, SPEC, texts, ys, max_len=40)
+    opt = torch.optim.Adam(m.parameters(), lr=3e-3)
+    for _ in range(60):
+        ids, att, lab, _ = train_batch(enc, list(range(30)), tok.pad_token_id)
+        opt.zero_grad()
+        lm_loss(m, ids, att, lab).backward()
+        opt.step()
+    assert accuracy(m, enc, tok.pad_token_id) == 100.0
+
+
+def test_neuron_stats_match_manual_computation():
+    tok = CharTok()
+    m = tiny().train()
+    enc = encode(tok, SPEC, ["one", "two"], [0, 2], max_len=40)
+    ids, att, lab, tm = train_batch(enc, [0, 1], tok.pad_token_id)
+    grabbed = {}
+    mlp0 = mlp_layers(m)[0].dense_4h_to_h
+    hk = mlp0.register_forward_pre_hook(lambda _m, a: (a[0].retain_grad(), grabbed.__setitem__("h", a[0])) and None)
+    with MLPNeurons(m) as nr:
+        nr.recording, nr.token_mask = True, tm
+        lm_loss(m, ids, att, lab).backward()
+        st = nr.stats()
+    hk.remove()
+    # The hook chain passes the same tensor object through (no lesion), so grabbed h is the recorded one.
+    h, g = grabbed["h"].detach(), grabbed["h"].grad
+    sel_h, sel_g = h[tm], g[tm]
+    assert torch.allclose(st["act"][0], sel_h.abs().mean(0), atol=1e-6)
+    assert torch.allclose(st["taylor"][0], (sel_h * sel_g).abs().mean(0), atol=1e-6)
+    assert torch.allclose(st["use"][0], (sel_h > 0).float().mean(0) * sel_g.abs().mean(0), atol=1e-6)
+
+
+def test_lesion_zero_and_mean_ablation():
+    tok = CharTok()
+    m = tiny()
+    enc = encode(tok, SPEC, ["one", "two"], [0, 2], max_len=40)
+    ids, att, _, tm = train_batch(enc, [0, 1], tok.pad_token_id)
+    seen = {}
+    mlp1 = mlp_layers(m)[1].dense_4h_to_h
+    with MLPNeurons(m) as nr:  # installed first, so the probe below sees the lesioned input
+        hk = mlp1.register_forward_pre_hook(lambda _m, a: seen.__setitem__("h", a[0].detach()))
+        nr.lesion(torch.tensor([64 + 3, 64 + 10]))          # layer 1, neurons 3 and 10
+        m(input_ids=ids, attention_mask=att)
+        assert (seen["h"][..., 3] == 0).all() and (seen["h"][..., 10] == 0).all()
+        means = mean_activations(m, nr, [(ids, att, tm)])
+        nr.set_means(means)
+        m(input_ids=ids, attention_mask=att)
+        assert torch.allclose(seen["h"][..., 3], torch.full_like(seen["h"][..., 3], float(means[1, 3])))
+        nr.lesion(None)
+        m(input_ids=ids, attention_mask=att)
+        assert not (seen["h"][..., 3] == float(means[1, 3])).all()
+        hk.remove()
+
+
+def test_weight_change_per_neuron():
+    m = tiny()
+    before = snapshot(m)
+    with torch.no_grad():
+        mlp_layers(m)[0].dense_h_to_4h.weight[5].add_(1.0)   # incoming row of neuron 5, layer 0
+        mlp_layers(m)[1].dense_4h_to_h.weight[:, 7].add_(2.0)  # outgoing column of neuron 7, layer 1
+    wc = weight_change(before, m)
+    assert wc["w_in"][0, 5] > 0 and wc["w_in"][0].clone().index_fill_(0, torch.tensor([5]), 0).abs().max() == 0
+    assert torch.isclose(wc["w_out"][1, 7], torch.tensor(2.0 * 32 ** 0.5))
