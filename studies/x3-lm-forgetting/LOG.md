@@ -18,6 +18,10 @@ Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: u
   - "Lesion-valid" is applied literally as drop ≥ 3 × mean random drop.
   - The probe is logistic regression (Adam, 300 full-batch steps, weight decay 1e-3) on standardised last-token final hidden states.
 - **Run time:** about 7 minutes per run is expected, so about 1 hour for 9 runs.
+- **Shared GPU.** The other project's process grows over time: about 3.0 GB earlier today, 4.4 GB at 19:32. Our runs peak at about 3.3 GB on the 7.8 GB card.
+  - `run_x3.sh` now skips runs that already have results and retries a failed run after a 10-minute pause, up to 6 times.
+  - Runs are seeded, so a retry repeats the same experiment.
+  - Checked with a stand-in script that fails twice: retried, finished, and the analysis ran. A second call skipped all 9 runs.
 
 ## Next
 - [ ] Owner commits and pushes. Then `record.py run x3-lm-forgetting --tag maps -- experiments/run_x3.sh` in tmux `x3`.
