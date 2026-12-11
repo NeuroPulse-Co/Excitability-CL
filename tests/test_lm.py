@@ -124,3 +124,17 @@ def test_weight_change_per_neuron():
     wc = weight_change(before, m)
     assert wc["w_in"][0, 5] > 0 and wc["w_in"][0].clone().index_fill_(0, torch.tensor([5]), 0).abs().max() == 0
     assert torch.isclose(wc["w_out"][1, 7], torch.tensor(2.0 * 32 ** 0.5))
+
+
+def test_balanced_split_disjoint_and_balanced():
+    from exccl.lm.data import ORDERS, TASKS, balanced_split
+
+    labels = [i % 3 for i in range(300)]
+    tr, va = balanced_split(labels, 3, n_train=10, n_val_per_class=5, seed=1)
+    assert not set(tr) & set(va)
+    assert sorted(labels[i] for i in tr) == [0, 0, 0, 0, 1, 1, 1, 2, 2, 2]
+    assert sorted(labels[i] for i in va) == [0] * 5 + [1] * 5 + [2] * 5
+    assert balanced_split(labels, 3, 10, 5, seed=1) == (tr, va)  # deterministic
+    with pytest.raises(ValueError):
+        balanced_split(labels, 3, n_train=300, n_val_per_class=5, seed=0)
+    assert all(set(o) <= set(TASKS) for o in ORDERS.values())

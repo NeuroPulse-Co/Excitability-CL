@@ -1,0 +1,54 @@
+# Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md
+# Write in full sentences and spell out abbreviations (see STYLE.md).
+id: x3-lm-forgetting
+title: "Where does forgetting live in a small pretrained language model, and can a use map protect it?"
+workstream: W7
+status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+owner: [Dewmina Wijekoon]
+started: 2026-12-11
+summary: >-
+  When a pretrained language model is fine-tuned on one task after another, it loses earlier skills. We map which
+  neurons each skill depends on, check the map by silencing neurons, and test whether protecting the mapped neurons
+  prevents the loss without replaying old data.
+question: >-
+  In sequential full fine-tuning of Pythia-160M on text-classification tasks, do neurons marked by a gradient-based
+  use trace (activity times error, the measure that passed lesion checks in x1 and x2) carry what each task and the
+  model's general ability depend on, and does protecting them reduce forgetting more than random protection and
+  standard methods?
+hypothesis: >-
+  The use trace marked the units a multilayer perceptron depended on, and protecting them cut forgetting (x1, x2).
+  If the same holds in a pretrained transformer, a use map computed on the model's own pretraining data (or on
+  earlier tasks) should pass a lesion check and, used as a plasticity gate, should reduce forgetting at a matched
+  new-task score. Much measured forgetting in language models is lost output alignment rather than lost knowledge
+  (spurious forgetting), so effects are also checked with a linear probe.
+success_criterion: >-
+  NOT YET SET. As approved in the x3 plan (2026-12-10), a pilot runs first that measures forgetting only: no lesion,
+  no importance measure and no use map is computed, so it cannot inform the criteria. The criteria for the lesion and
+  protection analyses are drafted after the pilot and locked on the owner's approval before any such analysis runs.
+criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
+code: [exccl/lm/tasks.py, exccl/lm/data.py, exccl/lm/neurons.py, experiments/x3_pilot.py, experiments/run_x3_pilot.sh]
+# Filled when the study closes:
+# closed: YYYY-MM-DD
+# verdict: >-
+#   What we concluded, in two or three sentences.
+# key_results:
+#   - {label: "...", value: 0.0, unit: "accuracy points", split: val, n_seeds: 3, std: 0.0,
+#       compare: {label: "paper", value: 0.0}}
+# Diagrams, charts, tables and figures for the study page, in reading order (RECORDS.md, Evidence):
+# evidence:
+#   - type: diagram          # an Excalidraw drawing with its scene embedded (standards/DIAGRAMS.md)
+#     source: diagrams/method.excalidraw.svg
+#     title: "How the study works"
+#     caption: >-
+#       What to look at, and what it means.
+#   - type: chart            # one dot per CSV row (one row per seed), mean and spread per group
+#     source: runs/<run-id>/results.csv
+#     filter: {scope: paper}
+#     x: method
+#     y: d_acc
+#     y_label: "Change in accuracy (percentage points)"
+#     split: val
+#     reference: {label: "paper", value: 0.0}
+#     title: "..."
+#     caption: >-
+#       What to look at, and what it means.
