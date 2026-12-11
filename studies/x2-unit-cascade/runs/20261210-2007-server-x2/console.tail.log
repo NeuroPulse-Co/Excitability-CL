@@ -1,0 +1,20 @@
+ewc    best config 15  objective 63.67  (40 complete configs)
+exc_cascade best config  8  objective 63.52  (40 complete configs)
+exc_exp best config 11  objective 65.60  (40 complete configs)
+exc_nodecay best config  5  objective 67.00  (40 complete configs)
+npc    best config 17  objective 64.86  (40 complete configs)
+sgd    best config  1  objective 63.84  (40 complete configs)
+upgd   best config 20  objective 62.59  (40 complete configs)
+weight_cascade best config 37  objective 56.03  (40 complete configs)
+{
+  "C1": false,
+  "C2": false,
+  "C3": false,
+  "C4": true,
+  "verdict": "NO-GO",
+  "status": "closed-negative",
+  "mechanism_claim_allowed": true
+}
+/home/yutharsan/np_outputs/Excitability-CL/x2-unit-cascade/20261210-2007-server-x2/confirm.log:0
+/home/yutharsan/np_outputs/Excitability-CL/x2-unit-cascade/20261210-2007-server-x2/console.log:0
+/home/yutharsan/np_outputs/Excitability-CL/x2-unit-cascade/20261210-2007-server-x2/tune.log:0

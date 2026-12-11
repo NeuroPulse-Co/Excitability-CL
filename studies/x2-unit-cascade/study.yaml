@@ -3,9 +3,10 @@
 id: x2-unit-cascade
 title: "Can a multi-timescale use trace per unit release capacity without forgetting?"
 workstream: W7
-status: running            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: closed-negative    # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-10
+closed: 2026-12-11
 summary: >-
   In x1, a trace of how much each unit had been used, which slowed learning on busy units, protected old tasks well
   but never let go, so the network slowly ran out of room for new tasks. Synapses in the brain consolidate memories
@@ -73,6 +74,46 @@ success_criterion: >-
   - a narrow network (784-256-256-10) with the configurations chosen above
   - the test split, read once for the final configurations.
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
+verdict: >-
+  NO-GO: the cascade did not release capacity, so it made plasticity worse. On the 200-task stream, the cascade's
+  plasticity is 4.23 points below x1's non-decaying trace (interval −4.82 to −3.64), so C1 fails, and its retention
+  is 1.83 points lower with an interval reaching −3.95, so C2 fails. It does not beat the single exponential trace or
+  NPC on retention (C3 fails). The lesion check passes: silencing the units the cascade marked during task 100
+  costs 60.5 points of task-100 accuracy against 12.5 for random units, on every seed. So the trace marks the right
+  units, but spreading protection over several timescales does not help. H-unit-cascade is closed. Exploratory
+  (post hoc): x1's non-decaying trace, retuned on this longer stream and wider network, retains the most of all eight
+  arms (41.5), 6.0 points more than SGD and 2.4 more than NPC, with only 0.37 points less plasticity than SGD.
+key_results:
+  - label: "C1: plasticity P, cascade minus non-decaying trace (paired, tasks 181-200)"
+    value: -4.23
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [-4.82, -3.64]
+  - label: "C2: retention R, cascade minus non-decaying trace (pass: lower end above -1.0)"
+    value: -1.83
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [-3.95, 0.28]
+  - label: "C3: retention R, cascade minus NPC"
+    value: 0.57
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [-0.96, 2.11]
+  - label: "C4: task-100 accuracy drop when silencing the 10% most-traced units"
+    value: 60.55
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    compare: {label: "random 10% of units (mean of 20 draws)", value: 12.46}
+  - label: "Exploratory: retention R, non-decaying trace minus SGD (post hoc)"
+    value: 5.98
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [4.09, 7.86]
 code: [exccl/layers.py, exccl/x2_methods.py, exccl/baselines.py, exccl/streams.py, exccl/metrics.py,
        experiments/x1_stream.py, experiments/x2_stream.py, experiments/x1_select.py, experiments/x2_analyse.py,
        experiments/run_x2.sh]

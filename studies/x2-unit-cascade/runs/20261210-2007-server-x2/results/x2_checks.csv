@@ -1,0 +1,6 @@
+check,pass,mean,lo,hi,n
+C1 release: P cascade - nodecay,False,-4.23,-4.82,-3.641,5
+C2 retention kept: R cascade - nodecay (lower bound > -1.0),False,-1.834,-3.948,0.279,5
+C3a R cascade - exc_exp,False,-1.055,-3.722,1.612,5
+C3b R cascade - npc,False,0.572,-0.962,2.105,5
+"C4 lesion at task 100, every seed",True,60.546,12.46,,5

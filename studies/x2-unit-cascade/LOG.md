@@ -1,6 +1,41 @@
 <!-- Lab log for study `x2-unit-cascade`. Newest entry first.
      Add an entry with `record.py log x2-unit-cascade`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-11 — x2 scored: NO-GO (cascade lowers plasticity; lesion check passes)
+Study: x2-unit-cascade · Author: Dewmina Wijekoon · Host: laptop · Commit: 8fc98f8 · Runs: 20261210-2007-server-x2
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Full run finished | 20261210-2007-server-x2 | 12:23 on 11 Dec, exit code 0; 640 tuning + 40 confirmation runs, no failures |
+| Harvest | `record.py harvest x2-unit-cascade --from …:/home/yutharsan/np_outputs` | run.yaml, chosen.json, tuning table, confirm JSONs and results copied; results also in `results/` |
+| Scoring (part of `run_x2.sh all`) | `experiments/x2_analyse.py` | `x2_verdict.json`: C1 false, C2 false, C3 false, C4 true → NO-GO |
+| Exploratory paired intervals (post hoc) | scipy t-intervals over seeds 42–46 from `x2_runs.csv` | table in FINDINGS |
+| Record check | `record.py check` | 0 errors (1 old warning: the aborted x1 Part A run) |
+
+## Findings
+- **C1 fails.** P(cascade) − P(non-decaying) is −4.23 [−4.82, −3.64]. The cascade lowered plasticity instead of releasing it.
+- **C2 fails.** R(cascade) − R(non-decaying) is −1.83 [−3.95, 0.28], and its lower end is below −1.0.
+- **C3 fails.** R(cascade) − R(exponential) is −1.06 [−3.72, 1.61]; R(cascade) − R(NPC) is +0.57 [−0.96, 2.11].
+- **C4 passes.** At task 100, silencing the 10% most-traced units cuts task-100 accuracy by 60.5 points, against 12.5 for random units, on all 5 seeds.
+- **Chosen configurations:**
+  - cascade: lr 0.018, κ 17.5, τ1 55
+  - non-decaying: lr 0.073, κ 12.6
+  - exponential: lr 0.048, κ 1.19, τ 817
+  - NPC: α 0.004, β 1.98, δ 1e-4
+  - weight cascade: lr 0.058, τ1 2005
+- **Exploratory (post hoc):**
+  - The non-decaying trace (x1) retains the most of all arms (R 41.49). Against SGD: +5.98 [4.09, 7.86]. Against NPC: +2.41 [0.64, 4.17]. Its plasticity is only 0.37 below SGD.
+  - Its forgetting curve plateaus at old ages, as in x1.
+  - The weight cascade forgets badly (R 19.74), probably because of how it is implemented or tuned. We do not interpret it further.
+- Validation split only. The test split was not read.
+
+## Next
+- [x] FINDINGS.md written; study.yaml set to closed-negative with verdict and key results; check passes.
+- [ ] Private: knowledge-base H-unit-cascade outcome, PLAN, NARRATIVE; memory.
+- [ ] The supervisor memo (x2 results only), drafted for the owner.
+- [ ] Per the owner's plan: no further permuted-MNIST work. The non-decaying trace goes into track A (protection during language-model fine-tuning) and track B (on-device sparse update).
+
 # 2026-12-10 — x2 launched on the server
 Study: x2-unit-cascade · Author: Dewmina Wijekoon · Host: server · Commit: 8fc98f8 · Runs: 20261210-2007-server-x2
 

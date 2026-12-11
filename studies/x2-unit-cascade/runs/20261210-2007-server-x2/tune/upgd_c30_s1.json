@@ -1,0 +1,1 @@
+{"method": "upgd", "cfg": {"lr": 0.17139241416907577, "weight_decay": 0.008285426605801277, "beta_utility": 0.999, "sigma": 0.0705762278317441}, "seed": 1, "tasks": 200, "tasks_done": 2, "P": 80.495, "R": 0.1013, "diag": [81.94, 79.05], "final": [10.13, 10.13], "curves": [], "lesion": null, "seconds": 3.6818604469299316}

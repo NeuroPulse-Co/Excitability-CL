@@ -1,0 +1,18 @@
+id: 20261210-2007-server-x2
+study: x2-unit-cascade
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-10T20:07:28+05:30'
+finished: '2026-12-11T12:23:54+05:30'
+exit_code: 0
+commit: 8fc98f8
+branch: main
+dirty: false
+command: experiments/run_x2.sh all
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x2-unit-cascade/20261210-2007-server-x2
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+duration_min: 976.43
