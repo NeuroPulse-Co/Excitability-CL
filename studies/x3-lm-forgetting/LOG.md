@@ -1,6 +1,39 @@
 <!-- Lab log for study `x3-lm-forgetting`. Newest entry first.
      Add an entry with `record.py log x3-lm-forgetting`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-11 — Prediction written before any x3 result: x3 tests our premise (overwriting vs lost alignment)
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| none | — | Written while x3 waits for the GPU. No x3 map, lesion, change or probe result exists yet |
+
+## Findings
+- **The premise under test.** Every direction so far (PGI, AFC, eAFC, excitability, the cascade, the edge gate, and x3's P1/P2) assumes that forgetting means important units get overwritten.
+  - Three papers we hold only at abstract level say that in pretrained language models most forgetting is lost alignment or routing, with the knowledge intact: Zheng 2025 (spurious forgetting), Luo 2026 (fast suppression, slow drift) and Jiang 2025 (function vectors).
+  - The pilot fits that view. Forgetting is concentrated on AG and Yahoo, which share label words and the "Topic:" cue, and Yahoo partly recovers.
+- **Our priors** (subjective; written so the result can surprise us):
+
+  | Check | Prior | Reason |
+  |---|---|---|
+  | M | ≈ 80% | x4 found activation strongly lesion-valid in the same model |
+  | P1 | ≈ 35% | |
+  | P2 | ≈ 40% | |
+  | GO | ≈ 30% | |
+  | Probe | lower than accuracy forgetting in most pairs | forgetting is mainly readout competition |
+
+- **A known confound,** for interpreting the result; the locked criteria are unchanged.
+  - With 4 tasks per order, most of the spread in F comes from task identity (the AG/Yahoo pairs). So P1 and P2 can pass or fail depending on where two or three task maps sit, and not on localisation in general.
+  - Any within-task or within-pair breakdown will be reported as post hoc.
+- **Both outcomes are worth having:**
+  - *GO:* forgetting in a pretrained model tracks change to lesion-identified neurons beyond overall change, which justifies a neuron-level protection study.
+  - *NO-GO with the probe intact:* the forgetting here is mostly lost readout or alignment that neuron-level importance cannot see, which is causal neuron-level evidence for spurious forgetting.
+
+## Next
+- [ ] Read Zheng 2025, Luo 2026, Jiang 2025 and Leng & Xiong 2024 in full, and mark their cards `read`.
+- [ ] Run x3 when the GPU is free.
+
 # 2026-12-11 — x3 is now the hinge of the thesis spine; GPU still blocked
 Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
 
