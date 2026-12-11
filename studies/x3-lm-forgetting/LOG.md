@@ -1,6 +1,22 @@
 <!-- Lab log for study `x3-lm-forgetting`. Newest entry first.
      Add an entry with `record.py log x3-lm-forgetting`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-12 — GPU free; smoke test passed; main x3 run started
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: server · Commit: 561ec85 · Runs: 20261212-0220-server-main
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| GPU check (02:17) | `nvidia-smi` | 15 MiB used; the other project's job had finished |
+| Smoke test (real model, not recorded) | `x3_maps.py --order O1 --seed 0 --lr 1e-5 --n-train 40 --val-per-class 5 --rec-n 16 --out /tmp/x3_smoke` | All code paths ran in 75 s. Recovery is recorded after every stage, with the pretrained baseline. The layer probe has 13 entries (embeddings + 12 layers). Peak GPU 3.26 GB. The accuracy numbers at this size mean nothing. Output deleted |
+| Main run | 20261212-0220-server-main: `record.py run x3-lm-forgetting --tag main -- bash experiments/run_x3.sh` (tmux `x3`) | Started 02:20; clean checkout (dirty: false). 9 runs (O1–O3 × seeds 0–2), then `x3_analyse.py` |
+
+## Findings
+- No results yet. The prediction entry (2026-12-11) and the exploratory additions were both written before this run started.
+
+## Next
+- [ ] Harvest when the run finishes. Score M, P1 and P2 as locked; report the recovery split and the best-layer probe as exploratory; log the measured run time.
+
 # 2026-12-11 — Exploratory recovery test and best-layer probe added before any x3 result
 Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
 
