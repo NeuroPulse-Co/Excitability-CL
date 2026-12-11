@@ -1,0 +1,96 @@
+# Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md
+# Write in full sentences and spell out abbreviations (see STYLE.md).
+id: x4-use-maps
+title: "Does a use map computed from a language model's own pretraining data mark the neurons its general ability depends on?"
+workstream: W7
+status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+owner: [Dewmina Wijekoon]
+started: 2026-12-11
+summary: >-
+  We run Pythia-160M over a sample of the text it was trained on and give every neuron of its feed-forward layers a
+  "use" score: how active it is times how much the loss depends on it. Then we silence the highest-scoring neurons and
+  check whether the model's general language ability suffers far more than when random neurons are silenced, and at
+  least as much as for other ways of scoring neurons. Only a map that passes this test is worth using to protect a
+  model during later fine-tuning.
+question: >-
+  In Pythia-160M, does a per-neuron use map accumulated on a sample of the Pile (the model's own pretraining corpus)
+  identify the feed-forward neurons whose removal most damages general language modelling, more than random neurons
+  and at least as well as activation-based (NeuPAT-style) and Fisher-based neuron scores, and is the map stable across
+  data samples?
+hypothesis: >-
+  In x1 and x2 the use trace (firing rate times mean absolute gradient) marked the units a multilayer perceptron
+  depended on: silencing them cost 60 to 80 points against 6 to 12 for random units. The trace measures how much the
+  loss relies on a unit during real use, so on the pretraining distribution it should mark the neurons that carry
+  general ability. Activation-only scores (NeuPAT) ignore whether the output depends on the activity, so they should
+  do no better. This is stage 1 of H-use-maps; protection during fine-tuning (stage 2) is pre-registered separately and
+  only if this stage passes.
+success_criterion: >-
+  Written 2026-12-11 before any x4 code or result existed. Approved by the owner as written on 2026-12-11 ("go");
+  locked.
+
+  Model: Pythia-160M deduped at its final checkpoint (step143000), weights frozen (no training in this study). Units:
+  the 12 x 3,072 = 36,864 feed-forward neurons (inputs of each layer's output projection, dense_4h_to_h).
+
+  Map data: three disjoint samples (map seeds 0, 1, 2) of 2 million tokens each from the deduplicated Pile training
+  data, documents chunked to 512 tokens. Evaluation data, never used for maps or means: 200,000 tokens from the Pile
+  validation split, plus zero-shot accuracy on up to 500 examples each of LAMBADA (last word), ARC-Easy, SciQ and PIQA
+  (whichever load; the set is fixed before the first run and recorded in the LOG), scored by log-likelihood.
+
+  Scores per neuron, each accumulated on the same map sample with the next-token loss:
+  - use: mean over tokens of firing rate (activation > 0, GELU positive part) times mean |dL/dh| (x1's trace);
+  - Taylor: mean |h * dL/dh|;
+  - activation (NeuPAT-style): root mean square of h times the L2 norm of the neuron's output-weight column;
+  - Fisher-neuron: sum over the neuron's incoming and outgoing weights of the squared batch gradient (a neuron-level
+    sum of the diagonal empirical Fisher used by EWC);
+  - random: 10 independent draws.
+  Lesion: within each layer, the top k% of neurons by a score are mean-ablated (replaced by their mean activation
+  on the map sample), for k in {1, 2, 5}. Damage = increase in Pile-validation loss (nats per token) over the intact
+  model; secondary damage = drop in mean zero-shot accuracy.
+
+  Primary checks (on each of the three map seeds):
+  (L1) Validity: at k = 2%, the use map's damage is at least 3 times the mean damage of the 10 random draws, and
+  larger than the largest random draw.
+  (L2) Competitive: at k = 2%, the use map's damage is at least 0.9 times the largest damage among Taylor,
+  activation and Fisher-neuron.
+  (L3) Reliability: the Spearman correlation between use maps from different map seeds is at least 0.8 for every
+  pair of seeds.
+
+  Verdict rules (they cover every outcome):
+  - GO (closed-positive): L1, L2 and L3 all hold on every map seed. Stage 2 (protection) is pre-registered with the
+    use map.
+  - NARROW (closed-inconclusive): L1 and L3 hold but L2 fails. Gradient-free or Fisher scores mark general ability at
+    least as well; stage 2 may proceed with the best-scoring map, and the claim that the use trace is special in
+    language models is dropped.
+  - NO-GO (closed-negative): L1 or L3 fails. A use map from pretraining data does not reliably mark what general
+    ability depends on; H-use-maps is closed in its neuron form.
+
+  Exploratory only, not part of the verdict: k = 1% and 5%; the zero-shot damage; a global (not per-layer) top-k;
+  where the top neurons sit by layer; overlap between scores; zero-ablation instead of mean-ablation; the test split
+  of any benchmark is not read.
+criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
+code: [exccl/lm/neurons.py, exccl/lm/evals.py, experiments/x4_maps.py, experiments/x4_analyse.py, experiments/run_x4.sh]
+# Filled when the study closes:
+# closed: YYYY-MM-DD
+# verdict: >-
+#   What we concluded, in two or three sentences.
+# key_results:
+#   - {label: "...", value: 0.0, unit: "accuracy points", split: val, n_seeds: 3, std: 0.0,
+#       compare: {label: "paper", value: 0.0}}
+# Diagrams, charts, tables and figures for the study page, in reading order (RECORDS.md, Evidence):
+# evidence:
+#   - type: diagram          # an Excalidraw drawing with its scene embedded (standards/DIAGRAMS.md)
+#     source: diagrams/method.excalidraw.svg
+#     title: "How the study works"
+#     caption: >-
+#       What to look at, and what it means.
+#   - type: chart            # one dot per CSV row (one row per seed), mean and spread per group
+#     source: runs/<run-id>/results.csv
+#     filter: {scope: paper}
+#     x: method
+#     y: d_acc
+#     y_label: "Change in accuracy (percentage points)"
+#     split: val
+#     reference: {label: "paper", value: 0.0}
+#     title: "..."
+#     caption: >-
+#       What to look at, and what it means.

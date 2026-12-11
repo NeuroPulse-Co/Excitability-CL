@@ -91,6 +91,8 @@ def test_neuron_stats_match_manual_computation():
     assert torch.allclose(st["act"][0], sel_h.abs().mean(0), atol=1e-6)
     assert torch.allclose(st["taylor"][0], (sel_h * sel_g).abs().mean(0), atol=1e-6)
     assert torch.allclose(st["use"][0], (sel_h > 0).float().mean(0) * sel_g.abs().mean(0), atol=1e-6)
+    assert torch.allclose(st["sq"][0], (sel_h ** 2).mean(0), atol=1e-6)
+    assert torch.allclose(st["mean"][0], sel_h.mean(0), atol=1e-6)
 
 
 def test_lesion_zero_and_mean_ablation():
@@ -157,3 +159,58 @@ def test_partial_vocab_projection_matches_full_logits():
             lp = model(input_ids=torch.tensor([seq])).logits[0].log_softmax(-1)
             p = len(enc.prompts[r])
             assert abs(float(s[r, c]) - sum(float(lp[p - 1 + k, lt[k]]) for k in range(len(lt)))) < 1e-4
+
+
+def test_evals_choice_logprobs_and_chunking():
+    from exccl.lm.evals import choice_logprobs, chunk_tokens, lm_eval_loss
+
+    tok, model = CharTok(), tiny(5)
+    blocks = chunk_tokens(tok, ["abcdefgh", "ijklmnop"], block=5, max_tokens=100)
+    assert all(len(b) == 5 for b in blocks) and len(blocks) == 3  # 18 tokens (2 EOS) -> 3 full blocks
+    assert lm_eval_loss(model, blocks, batch=2) > 0
+    items = [(tok.encode("Q: x\nA:"), [tok.encode(" ab"), tok.encode(" c")])]
+    s = choice_logprobs(model, items, tok.pad_token_id)
+    for c, ch in enumerate(items[0][1]):
+        seq = items[0][0] + ch
+        lp = model(input_ids=torch.tensor([seq])).logits[0].log_softmax(-1)
+        p = len(items[0][0])
+        assert abs(s[0][c] - sum(float(lp[p - 1 + k, ch[k]]) for k in range(len(ch)))) < 1e-4
+
+
+def test_x4_maps_selection_and_verdict():
+    import importlib.util
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("x4m", root / "experiments/x4_maps.py")
+    x4m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(x4m)
+    spec2 = importlib.util.spec_from_file_location("x4a", root / "experiments/x4_analyse.py")
+    x4a = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(x4a)
+
+    score = torch.tensor([[0.1, 0.9, 0.5, 0.2], [0.7, 0.1, 0.8, 0.3]])
+    assert sorted(x4m.top_per_layer(score, 2).tolist()) == [1, 2, 4, 6]
+    g = torch.Generator().manual_seed(0)
+    r = x4m.random_per_layer(2, 4, 2, g)
+    assert len(r) == 4 and len(set(r.tolist())) == 4 and all((r[:2] < 4).tolist()) and all((r[2:] >= 4).tolist())
+
+    model = tiny(7)
+    with MLPNeurons(model) as nr:
+        blocks = [[5, 6, 7, 8, 9, 10]] * 4
+        maps = x4m.compute_maps(model, nr, blocks, batch=2, device="cpu")
+    assert set(maps) == {"use", "taylor", "activation", "fisher", "mean"}
+    assert all(v.shape == (2, 64) for v in maps.values())
+    assert all(float(maps[k].min()) >= 0 for k in ("use", "taylor", "activation", "fisher"))
+    assert not any(p.requires_grad for p in model.parameters())
+
+    # verdict rules cover all 8 outcomes
+    outs = {(l1, l2, l3): x4a.verdict(l1, l2, l3)["verdict"] for l1 in (0, 1) for l2 in (0, 1) for l3 in (0, 1)}
+    assert outs[(1, 1, 1)] == "GO" and outs[(1, 0, 1)] == "NARROW"
+    assert all(v == "NO-GO" for k, v in outs.items() if not (k[0] and k[2]))
+    rows = [{"seed": 0, "score": sc, "k": 2.0, "damage": d} for sc, d in
+            [("use", 0.9), ("taylor", 0.95), ("activation", 0.2), ("fisher", 0.5)]]
+    rows += [{"seed": 0, "score": "random", "k": 2.0, "damage": 0.1 + 0.01 * i} for i in range(10)]
+    res = x4a.check(rows, {0: {"use": score}, 1: {"use": score * 2}})
+    assert res["L1"] and res["L2"] and res["L3"] and res["verdict"] == "GO"
+    assert abs(res["spearman_use"]["0-1"] - 1.0) < 1e-9

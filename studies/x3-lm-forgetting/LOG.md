@@ -19,6 +19,8 @@ Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: u
   - Another project's process (Radiance, same account) holds about 3 GB of the GPU, so x3 has to fit in about 4.8 GB.
   - Fix: `lm_loss` and `label_scores` now project only the positions they need through the output layer.
   - New test: both match the full-logit computation exactly (9 tests pass).
+  - The training step still ran out of memory (weights, gradients and Adam state take about 2.6 GB). The pilot now uses gradient checkpointing, an evaluation batch of 32, and `expandable_segments`.
+  - The smoke run (64 examples, 1 epoch, run from a temporary copy and deleted, not evidence) completes, with a peak of 3.26 GB.
 - **Novelty checks** (knowledge base, private): H-forgetting-map, H-forgetting-forecast and H-use-maps. None is killed; each is narrowed. The closest prior work is Leng & Xiong 2024 (task neurons with a lesion check) and NeuPAT 2026 (an activation-based neuron map from general text, not lesion-checked).
 - **Pilot design.** The approved x3 plan (10 Dec) says the pilot measures forgetting only.
   - Pythia-160M deduped at the final checkpoint (step143000), order O1, seed 0.

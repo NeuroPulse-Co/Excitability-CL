@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 import torch
 from torch import nn
 
-MEASURES = ("act", "rate", "grad", "taylor", "use")
+MEASURES = ("act", "rate", "grad", "taylor", "sq", "mean", "use")
 
 
 def mlp_layers(model: nn.Module) -> list[nn.Module]:
@@ -77,7 +77,7 @@ class MLPNeurons:
             return
         acc = self._acc[i]
         vals = {"act": hs.abs().sum(0), "rate": (hs > 0).float().sum(0), "grad": gs.abs().sum(0),
-                "taylor": (hs * gs).abs().sum(0)}
+                "taylor": (hs * gs).abs().sum(0), "sq": (hs * hs).sum(0), "mean": hs.sum(0)}
         for k, v in vals.items():
             acc.sums[k] = acc.sums.get(k, 0) + v
         acc.count += hs.shape[0]
@@ -91,9 +91,12 @@ class MLPNeurons:
             u.zero_()
 
     def stats(self) -> dict[str, torch.Tensor]:
-        """Per-measure (n_layers, width) tensors averaged over counted positions; "use" is summed."""
+        """Per-measure (n_layers, width) tensors averaged over counted positions; "use" is summed.
+
+        "sq" is the mean squared activation and "mean" the signed mean activation (the mean-ablation target).
+        """
         out = {}
-        for k in ("act", "rate", "grad", "taylor"):
+        for k in ("act", "rate", "grad", "taylor", "sq", "mean"):
             rows = []
             for acc in self._acc:
                 c = max(acc.count, 1.0)

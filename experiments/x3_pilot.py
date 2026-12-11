@@ -38,6 +38,9 @@ def main():
     ap.add_argument("--max-len", type=int, default=256)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--data-seed", type=int, default=0)
+    ap.add_argument("--eval-batch", type=int, default=32)
+    ap.add_argument("--no-checkpointing", action="store_true",
+                    help="store activations instead of recomputing them (needs more GPU memory)")
     ap.add_argument("--out", default=os.environ.get("NP_RUN_DIR", "outputs/x3_pilot"))
     a = ap.parse_args()
 
@@ -49,6 +52,9 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model, revision=a.revision)
     model = AutoModelForCausalLM.from_pretrained(a.model, revision=a.revision, torch_dtype=torch.float32).to(dev)
     pad = _pad_id(tok)
+    if not a.no_checkpointing:  # the GPU is shared; recomputing activations keeps training under ~3 GB
+        model.gradient_checkpointing_enable()
+        model.config.use_cache = False
 
     order = ORDERS[a.order]
     data = {}
@@ -58,7 +64,7 @@ def main():
         print(f"{name}: train {len(ytr)}, val {len(yva)}", flush=True)
 
     def eval_all():
-        return {n: round(accuracy(model, data[n][1], pad, dev), 2) for n in order}
+        return {n: round(accuracy(model, data[n][1], pad, dev, a.eval_batch), 2) for n in order}
 
     t0 = time.time()
     acc = {"before": eval_all()}
