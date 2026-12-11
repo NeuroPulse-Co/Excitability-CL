@@ -214,3 +214,74 @@ def test_x4_maps_selection_and_verdict():
     res = x4a.check(rows, {0: {"use": score}, 1: {"use": score * 2}})
     assert res["L1"] and res["L2"] and res["L3"] and res["verdict"] == "GO"
     assert abs(res["spearman_use"]["0-1"] - 1.0) < 1e-9
+
+
+def _load(name):
+    import importlib.util
+    import pathlib
+
+    p = pathlib.Path(__file__).resolve().parents[1] / "experiments" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_x3_maps_change_and_probe():
+    x3 = _load("x3_maps")
+    tok, model = CharTok(), tiny(11).train()
+    enc = encode(tok, SPEC, ["one", "two", "three", "four"], [0, 1, 2, 0], max_len=40)
+    req_before = {n: p.requires_grad for n, p in model.named_parameters()}
+    with MLPNeurons(model) as nr:
+        m = x3.task_maps(model, nr, enc, tok.pad_token_id, batch=2, device="cpu")
+    assert set(m) == {"activation", "taylor", "use", "fisher", "mean"}
+    assert all(v.shape == (2, 64) for v in m.values())
+    assert {n: p.requires_grad for n, p in model.named_parameters()} == req_before  # restored
+    assert model.training  # restored
+    before = snapshot(model)
+    assert float(x3.neuron_change(before, model).abs().max()) == 0.0
+    with torch.no_grad():
+        mlp_layers(model)[1].dense_4h_to_h.weight[:, 5] += 1.0
+    ch = x3.neuron_change(before, model)
+    assert ch[1, 5] > 0 and float(ch.sum() - ch[1, 5]) == 0.0
+    feats = x3.features(model, enc, tok.pad_token_id, "cpu")
+    assert feats.shape == (4, 32)
+    g = torch.Generator().manual_seed(0)
+    x = torch.randn(200, 5, generator=g)
+    y = (x[:, 0] > 0).long()
+    assert x3.probe_accuracy(x[:150], y[:150], x[150:], y[150:], 2) > 90
+
+
+def test_x3_analysis_rules():
+    xa = _load("x3_analyse")
+    outs = {(m, p1, p2): xa.verdict(m, p1, p2)["verdict"] for m in (0, 1) for p1 in (0, 1) for p2 in (0, 1)}
+    assert outs[(1, 1, 1)] == "GO" and outs[(1, 1, 0)] == "NARROW" and outs[(1, 0, 1)] == "NARROW"
+    assert all(v == "NO-GO" for k, v in outs.items() if not k[0] or not (k[1] or k[2]))
+    cases = [{"activation": 10, "taylor": 5, "use": 1, "fisher": 10, "random": [1, 1]}] * 3
+    primary, summ = xa.choose_primary(cases)
+    assert primary in ("activation", "fisher") and summ["use"]["valid"] == 0
+    # synthetic runs where forgetting equals change on the mapped neurons only
+    order = ("a", "b", "c", "d")
+    runs = []
+    for u in range(4):
+        g = torch.Generator().manual_seed(u)
+        imp = {t: torch.zeros(2, 50) for t in order[:3]}
+        for i, t in enumerate(order[:3]):
+            imp[t][0, i * 10:(i + 1) * 10] = 1.0
+        change, acc = {}, {}
+        stages = [f"after_{k + 1}_{n}" for k, n in enumerate(order)]
+        hit = {}
+        for i, t in enumerate(order[:3]):
+            for j in range(i + 1, 4):
+                d = torch.rand(2, 50, generator=g)
+                change[f"{t}->{order[j]}"] = d
+                hit[(t, order[j])] = float((imp[t] * d).sum() / imp[t].sum())
+        for j, s in enumerate(stages):
+            acc[s] = {t: (90.0 - 50 * hit[(t, order[j])] if (t, order[j]) in hit else 90.0) for t in order}
+        maps = {t: {sc: imp[t] + 0.01 for sc in xa.SCORES} for t in order[:3]}
+        lesions = {t: {"activation": 9, "taylor": 9, "use": 9, "fisher": 9, "random": [1] * 10} for t in order[:3]}
+        runs.append({"order": order, "acc": acc, "probe": acc, "maps": maps, "change": change,
+                     "lesions": lesions, "tag": f"r{u}"})
+    res, rows = xa.analyse(runs, n_boot=200)
+    assert len(rows) == 24 and res["M"]
+    assert res["P1_detail"]["rho_x"] > 0.9 and res["P2"]

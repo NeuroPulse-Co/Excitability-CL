@@ -1,6 +1,59 @@
 <!-- Lab log for study `x3-lm-forgetting`. Newest entry first.
      Add an entry with `record.py log x3-lm-forgetting`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-11 — Learning-rate rule applied (1e-5); x3 code written and tested
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: 20261211-1915-server-pilot-orders
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Pilot extension (forgetting only) | 20261211-1915-server-pilot-orders | at 1e-5: O2 mean forgetting 14.24 (dbpedia 2.4, amazon 8.8, ag 31.5); O3 7.73 (yahoo 14.2, amazon 6.0, ag 3.0). At 3e-5, O2: 20.74. O3 at 3e-5 was still running |
+| Code | `experiments/x3_maps.py`, `experiments/x3_analyse.py`, `experiments/run_x3.sh` | as locked: four task maps on label-token positions, top 2% per layer and 10 random lesions, per-neuron change since each mapped task, accuracy and linear probe on every task at every stage; checks M, P1, P2 with a 10,000-resample cluster bootstrap |
+| Tests (laptop CPU) | `.venv-lm/bin/python -m pytest -q tests/test_lm.py` | 13 passed (new: maps restore the training state, per-neuron change is exact, probe learns a separable set, verdict rules over all 8 outcomes, a synthetic GO case) |
+
+## Findings
+- **Learning-rate rule:** both O2 and O3 forget at least 5 points at 1e-5, so the rate stays **1e-5**, as the locked rule says.
+- **Implementation choices, fixed before the first run:**
+  - Random maps for R are 10 random permutations of the primary map across neurons, which keeps the score distribution.
+  - "Lesion-valid" is applied literally as drop ≥ 3 × mean random drop.
+  - The probe is logistic regression (Adam, 300 full-batch steps, weight decay 1e-3) on standardised last-token final hidden states.
+- **Run time:** about 7 minutes per run is expected, so about 1 hour for 9 runs.
+
+## Next
+- [ ] Owner commits and pushes. Then `record.py run x3-lm-forgetting --tag maps -- experiments/run_x3.sh` in tmux `x3`.
+
+# 2026-12-11 — Criteria approved as written and locked
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
+
+## Run
+| What | Command | Result |
+|---|---|---|
+| Owner review | chat, 2026-12-11 | "approve" |
+
+## Findings
+- Checks M, P1 and P2, the verdict rules and the learning-rate rule are locked. No map, lesion or overlap code existed at approval.
+
+## Next
+- [ ] Apply the learning-rate rule from the pilot extension; implement and test `experiments/x3_maps.py` and `experiments/x3_analyse.py`.
+
+# 2026-12-11 — Draft pre-registration (maps, lesions, importance-weighted change) and pilot extension started
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: 20261211-1915-server-pilot-orders
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Pilot extension, forgetting only | `record.py run x3-lm-forgetting --tag pilot-orders -- bash -c '… x3_pilot.py --order O2/O3 --lr 1e-5/3e-5 …'` → 20261211-1915-server-pilot-orders | started 19:15, about 15 min; same code as the pilot (b14a5e4); no map, lesion or overlap |
+| Draft criteria | study.yaml | parts M (task maps, lesion-valid) and F (importance-weighted change against overall change and random-map change), checks M, P1, P2 and verdict rules |
+
+## Findings
+- **Question narrowed** to where forgetting lives. Protection becomes a later study, pre-registered only after a GO here.
+- **x4 shapes the design:** all four scores are mapped, and the primary map is chosen by lesion validity inside x3. The use trace is not assumed.
+- **Learning-rate rule fixed before the extension finishes:** 1e-5, unless O2 or O3 shows less than 5 points of mean forgetting at 1e-5; in that case 3e-5.
+
+## Next
+- [ ] Owner approves or edits the criteria.
+- [ ] Implement `experiments/x3_maps.py` (sequential training with maps, lesions, weight change and probe at every stage) plus an analysis, with tests.
+
 # 2026-12-11 — Pilot done: forgetting is clearly measurable (gate passes)
 Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: server · Commit: b14a5e4 · Runs: 20261211-1700-server-pilot
 

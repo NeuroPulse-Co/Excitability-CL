@@ -1,32 +1,73 @@
 # Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md
 # Write in full sentences and spell out abbreviations (see STYLE.md).
 id: x3-lm-forgetting
-title: "Where does forgetting live in a small pretrained language model, and can a use map protect it?"
+title: "Where does forgetting live in a small pretrained language model?"
 workstream: W7
-status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: running            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-11
 summary: >-
-  When a pretrained language model is fine-tuned on one task after another, it loses earlier skills. We map which
-  neurons each skill depends on, check the map by silencing neurons, and test whether protecting the mapped neurons
-  prevents the loss without replaying old data.
+  When a pretrained language model is fine-tuned on one task after another, it loses earlier skills, and some far more
+  than others. After each task we map which neurons the task depends on, check the map by silencing those neurons,
+  and then ask whether forgetting is explained by how much later training changed exactly those neurons, rather
+  than by how much the network changed overall.
 question: >-
-  In sequential full fine-tuning of Pythia-160M on text-classification tasks, do neurons marked by a gradient-based
-  use trace (activity times error, the measure that passed lesion checks in x1 and x2) carry what each task and the
-  model's general ability depend on, and does protecting them reduce forgetting more than random protection and
-  standard methods?
+  In sequential full fine-tuning of Pythia-160M on four text-classification tasks, is the forgetting of a task better
+  explained by the change that later tasks make to the neurons the task depends on (importance-weighted change) than
+  by the overall amount of change, or by change weighted by random neuron maps?
 hypothesis: >-
-  The use trace marked the units a multilayer perceptron depended on, and protecting them cut forgetting (x1, x2).
-  If the same holds in a pretrained transformer, a use map computed on the model's own pretraining data (or on
-  earlier tasks) should pass a lesion check and, used as a plasticity gate, should reduce forgetting at a matched
-  new-task score. Much measured forgetting in language models is lost output alignment rather than lost knowledge
-  (spurious forgetting), so effects are also checked with a linear probe.
+  Forgetting is very uneven across tasks (pilot: at learning rate 1e-5, DBpedia lost 0.7 points and Yahoo 30.6). If
+  each task depends on a subset of neurons that a lesion check can find, then a task should be forgotten in
+  proportion to how much later training rewrites that subset, not in proportion to how much the whole network
+  changes. x4 showed that magnitude-aware scores (activation, Taylor, Fisher) mark critical neurons in this model far
+  better than the use trace, so all are mapped and the best lesion-valid one is used. Much measured forgetting in
+  language models is lost output alignment rather than lost knowledge (spurious forgetting), so a linear probe on
+  frozen features is measured alongside.
 success_criterion: >-
-  NOT YET SET. As approved in the x3 plan (2026-12-10), a pilot runs first that measures forgetting only: no lesion,
-  no importance measure and no use map is computed, so it cannot inform the criteria. The criteria for the lesion and
-  protection analyses are drafted after the pilot and locked on the owner's approval before any such analysis runs.
+  Written 2026-12-11 after the forgetting-only pilot (which computed no map, lesion or overlap) and before any x3
+  map, lesion or overlap code or result existed. Approved by the owner as written on 2026-12-11; locked.
+
+  Setting: Pythia-160M deduped, step143000; the three standard orders O1, O2, O3; seeds 0, 1, 2 (training order and
+  data sample), so 9 runs; 1,000 training examples per task, 50 validation examples per class; two epochs, AdamW,
+  6% warm-up, clipping 1.0, batch 8. Learning rate 1e-5, unless mean forgetting (first three tasks) in the
+  forgetting-only pilot of O2 and O3 at 1e-5 is below 5 points in either order, in which case 3e-5. Validation splits
+  only; test splits are not read.
+
+  Maps (part M). Right after learning task t, on task t's training examples (label-token positions), every MLP neuron
+  (12 x 3,072) gets four scores, as in x4: activation (RMS of h times output-weight norm), Taylor (mean |h dL/dh|), use
+  (rate times mean |dL/dh|) and Fisher-neuron (squared batch gradients of its incoming and outgoing weights). Lesion:
+  mean-ablate the top 2% per layer by a score, or 2% random per layer (10 draws), and measure task t's validation
+  accuracy. A score is lesion-valid in a case if its accuracy drop is at least 3 times the mean random drop. The
+  primary map is the score that is lesion-valid in the most (task, run) cases; ties go to the larger mean drop.
+
+  Change and forgetting (part F). For every task t and every later stage s (after learning task s > t), per neuron
+  change D_j = L2 norm of the change in its incoming row, bias and outgoing column between the end of task t and the
+  end of task s. Forgetting F(t, s) = accuracy on t right after learning t minus accuracy after stage s. Predictors:
+  importance-weighted change W(t, s) = sum_j I_j D_j / sum_j I_j with I the primary map of task t; overall change
+  A(t, s) = mean_j D_j; random-map change R(t, s) = the same weighted mean with random maps (mean of 10). Each run has
+  6 (t, s) pairs, so 54 pairs in all.
+
+  Primary checks:
+  (M) The primary map is lesion-valid in at least 75% of the 27 (task, run) cases that have a map (the last task of
+  each order is never forgotten and is not mapped).
+  (P1) The pooled Spearman correlation of W with F, minus that of A with F, over the 54 pairs, is above 0, with the 95%
+  confidence interval from a cluster bootstrap over the 9 runs (10,000 resamples) excluding 0.
+  (P2) The same for W against R.
+
+  Verdict rules (they cover every outcome):
+  - GO (closed-positive): M, P1 and P2 hold. Forgetting is localised in the neurons a lesion-valid map marks; a
+    protection study (gating those neurons) is pre-registered next.
+  - NARROW (closed-inconclusive): M holds and exactly one of P1 and P2 holds.
+  - NO-GO (closed-negative): M fails, or neither P1 nor P2 holds. Forgetting in this setting is not explained by
+    change to lesion-identified neurons beyond overall change.
+
+  Measured alongside, not part of the verdict: a linear probe (logistic regression on the mean final hidden state at
+  the prompt's last token, fitted on task t's training examples) at every stage, with P1 and P2 recomputed on probe
+  forgetting; the other three scores in place of the primary map; layer-wise breakdowns; where each task's top
+  neurons sit and how they overlap between tasks.
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
-code: [exccl/lm/tasks.py, exccl/lm/data.py, exccl/lm/neurons.py, experiments/x3_pilot.py, experiments/run_x3_pilot.sh]
+code: [exccl/lm/tasks.py, exccl/lm/data.py, exccl/lm/neurons.py, experiments/x3_pilot.py, experiments/run_x3_pilot.sh,
+       experiments/x3_maps.py, experiments/x3_analyse.py, experiments/run_x3.sh]
 # Filled when the study closes:
 # closed: YYYY-MM-DD
 # verdict: >-
