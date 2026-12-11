@@ -1,0 +1,20 @@
+id: 20261211-1915-server-pilot-orders
+study: x3-lm-forgetting
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-11T19:15:43+05:30'
+finished: '2026-12-11T19:34:11+05:30'
+exit_code: 0
+commit: b14a5e4
+branch: main
+dirty: false
+command: bash -c export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True; for o in O2 O3; do for lr in
+  1e-5 3e-5; do .venv-lm/bin/python experiments/x3_pilot.py --order $o --lr $lr --seed 0 --out $NP_RUN_DIR;
+  done; done
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x3-lm-forgetting/20261211-1915-server-pilot-orders
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+duration_min: 18.47

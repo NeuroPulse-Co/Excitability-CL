@@ -1,0 +1,103 @@
+{
+ "config": {
+  "model": "EleutherAI/pythia-160m-deduped",
+  "revision": "step143000",
+  "order": "O3",
+  "n_train": 1000,
+  "val_per_class": 50,
+  "epochs": 2,
+  "lr": 3e-05,
+  "batch": 8,
+  "warmup": 0.06,
+  "max_len": 256,
+  "seed": 0,
+  "data_seed": 0,
+  "eval_batch": 32,
+  "no_checkpointing": false,
+  "out": "/home/yutharsan/np_outputs/Excitability-CL/x3-lm-forgetting/20261211-1915-server-pilot-orders"
+ },
+ "order": [
+  "yahoo",
+  "amazon",
+  "ag",
+  "dbpedia"
+ ],
+ "acc": {
+  "before": {
+   "yahoo": 43.6,
+   "amazon": 20.0,
+   "ag": 58.5,
+   "dbpedia": 62.29
+  },
+  "after_1_yahoo": {
+   "yahoo": 67.8,
+   "amazon": 20.4,
+   "ag": 47.0,
+   "dbpedia": 47.86
+  },
+  "after_2_amazon": {
+   "yahoo": 63.6,
+   "amazon": 48.0,
+   "ag": 49.5,
+   "dbpedia": 60.57
+  },
+  "after_3_ag": {
+   "yahoo": 27.8,
+   "amazon": 41.6,
+   "ag": 88.0,
+   "dbpedia": 61.0
+  },
+  "after_4_dbpedia": {
+   "yahoo": 46.8,
+   "amazon": 42.8,
+   "ag": 86.0,
+   "dbpedia": 97.86
+  }
+ },
+ "train": [
+  {
+   "task": "yahoo",
+   "steps": 250,
+   "loss_first": 3.2626,
+   "loss_last": 0.5044,
+   "seconds": 67.1
+  },
+  {
+   "task": "amazon",
+   "steps": 250,
+   "loss_first": 4.4317,
+   "loss_last": 0.9952,
+   "seconds": 47.4
+  },
+  {
+   "task": "ag",
+   "steps": 250,
+   "loss_first": 3.0972,
+   "loss_last": 0.2436,
+   "seconds": 41.6
+  },
+  {
+   "task": "dbpedia",
+   "steps": 250,
+   "loss_first": 7.6996,
+   "loss_last": 0.0818,
+   "seconds": 49.6
+  }
+ ],
+ "final_mean": 68.36,
+ "just_learned": {
+  "yahoo": 67.8,
+  "amazon": 48.0,
+  "ag": 88.0,
+  "dbpedia": 97.86
+ },
+ "forgetting": {
+  "yahoo": 21.0,
+  "amazon": 5.2,
+  "ag": 2.0
+ },
+ "mean_forgetting": 9.4,
+ "seconds": 212.9,
+ "split": "val",
+ "gpu_mem_gb": 3.26
+}

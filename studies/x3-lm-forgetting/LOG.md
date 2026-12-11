@@ -1,6 +1,23 @@
 <!-- Lab log for study `x3-lm-forgetting`. Newest entry first.
      Add an entry with `record.py log x3-lm-forgetting`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-11 — x3 is now the hinge of the thesis spine; GPU still blocked
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Server GPU check (20:06) | `nvidia-smi` | 6,460 of 8,192 MiB used and 99% utilisation, from another project's process. x3 training needs about 3.3 GB, so it cannot start on the GPU |
+
+## Findings
+- **Owner decision:** the project converges on one question, *which importance measures are causally real, in which networks, and why* (private `knowledge-base/ROADMAP-importance.md`).
+  - x3 is the next study. Either verdict feeds the importance benchmark, so x3 cannot leave the plan without a result.
+  - The locked criteria are unchanged.
+
+## Next
+- [ ] The user pushes Excitability-CL; the server pulls.
+- [ ] Start `experiments/run_x3.sh` in tmux `x3`, on the GPU if memory is free, otherwise on the CPU (`CUDA_VISIBLE_DEVICES=`). The CPU run time is unknown; measure it on the first run and log it. Finished runs are skipped on restart, so switching device midway is safe.
+
 # 2026-12-11 — Learning-rate rule applied (1e-5); x3 code written and tested
 Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: 20261211-1915-server-pilot-orders
 
@@ -18,6 +35,11 @@ Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: u
   - "Lesion-valid" is applied literally as drop ≥ 3 × mean random drop.
   - The probe is logistic regression (Adam, 300 full-batch steps, weight decay 1e-3) on standardised last-token final hidden states.
 - **Run time:** about 7 minutes per run is expected, so about 1 hour for 9 runs.
+- **Pilot extension finished** (exit 0, harvested). O3 at 3e-5: mean forgetting 9.4 (yahoo 21.0, amazon 5.2, ag 2.0).
+  - **Pattern across all pilot runs (observation, not a test):** most forgetting is between AG News and Yahoo. Learning AG drops Yahoo (O2 1e-5: 35.6 → 21.2; O3: 65.6 → 36.4), and learning Yahoo drops AG (O2: 89.0 → 57.5).
+  - These two tasks share label words ("Sports", "Business") and the "Topic:" cue. DBpedia ("Category:", its own labels) is barely forgotten.
+  - Yahoo partly recovers in O3 after DBpedia is learned (36.4 → 53.2).
+  - So much of this forgetting may be competition at the output between overlapping label sets rather than lost knowledge. The probe measured alongside in x3 is the check for this; the locked criteria are unchanged.
 - **Shared GPU.** The other project's process grows over time: about 3.0 GB earlier today, 4.4 GB at 19:32. Our runs peak at about 3.3 GB on the 7.8 GB card.
   - `run_x3.sh` now skips runs that already have results and retries a failed run after a 10-minute pause, up to 6 times.
   - Runs are seeded, so a retry repeats the same experiment.

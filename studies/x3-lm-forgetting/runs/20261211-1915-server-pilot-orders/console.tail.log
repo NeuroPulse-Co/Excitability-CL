@@ -1,0 +1,60 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8874.42it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dbpedia: train 1000, val 700
+amazon: train 1000, val 250
+ag: train 1000, val 200
+yahoo: train 1000, val 500
+before {'dbpedia': 62.29, 'amazon': 20.0, 'ag': 58.5, 'yahoo': 43.6}
+after dbpedia: {'dbpedia': 98.43, 'amazon': 25.2, 'ag': 60.0, 'yahoo': 44.4} {'task': 'dbpedia', 'steps': 250, 'loss_first': 4.3132, 'loss_last': 0.1162, 'seconds': 46.4}
+after amazon: {'dbpedia': 97.86, 'amazon': 49.2, 'ag': 53.0, 'yahoo': 35.6} {'task': 'amazon', 'steps': 250, 'loss_first': 4.8563, 'loss_last': 0.8724, 'seconds': 43.5}
+after ag: {'dbpedia': 97.86, 'amazon': 47.2, 'ag': 89.0, 'yahoo': 21.2} {'task': 'ag', 'steps': 250, 'loss_first': 3.6267, 'loss_last': 0.2221, 'seconds': 39.3}
+after yahoo: {'dbpedia': 96.0, 'amazon': 40.4, 'ag': 57.5, 'yahoo': 69.0} {'task': 'yahoo', 'steps': 250, 'loss_first': 5.5826, 'loss_last': 0.4713, 'seconds': 68.7}
+{"final_mean": 65.72, "just_learned": {"dbpedia": 98.43, "amazon": 49.2, "ag": 89.0, "yahoo": 69.0}, "forgetting": {"dbpedia": 2.43, "amazon": 8.8, "ag": 31.5}, "mean_forgetting": 14.24, "seconds": 205.0, "gpu_mem_gb": 3.26}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 7304.05it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dbpedia: train 1000, val 700
+amazon: train 1000, val 250
+ag: train 1000, val 200
+yahoo: train 1000, val 500
+before {'dbpedia': 62.29, 'amazon': 20.0, 'ag': 58.5, 'yahoo': 43.6}
+after dbpedia: {'dbpedia': 98.57, 'amazon': 20.4, 'ag': 56.0, 'yahoo': 42.8} {'task': 'dbpedia', 'steps': 250, 'loss_first': 2.8608, 'loss_last': 0.0745, 'seconds': 44.5}
+after amazon: {'dbpedia': 98.29, 'amazon': 48.0, 'ag': 53.5, 'yahoo': 34.6} {'task': 'amazon', 'steps': 250, 'loss_first': 4.5468, 'loss_last': 0.909, 'seconds': 45.6}
+after ag: {'dbpedia': 94.86, 'amazon': 33.6, 'ag': 89.5, 'yahoo': 18.6} {'task': 'ag', 'steps': 250, 'loss_first': 4.2859, 'loss_last': 0.2174, 'seconds': 37.4}
+after yahoo: {'dbpedia': 91.86, 'amazon': 32.0, 'ag': 50.0, 'yahoo': 64.8} {'task': 'yahoo', 'steps': 250, 'loss_first': 5.7023, 'loss_last': 0.3503, 'seconds': 70.6}
+{"final_mean": 59.67, "just_learned": {"dbpedia": 98.57, "amazon": 48.0, "ag": 89.5, "yahoo": 64.8}, "forgetting": {"dbpedia": 6.71, "amazon": 16.0, "ag": 39.5}, "mean_forgetting": 20.74, "seconds": 205.3, "gpu_mem_gb": 3.26}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 9678.46it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+yahoo: train 1000, val 500
+amazon: train 1000, val 250
+ag: train 1000, val 200
+dbpedia: train 1000, val 700
+before {'yahoo': 43.6, 'amazon': 20.0, 'ag': 58.5, 'dbpedia': 62.29}
+after yahoo: {'yahoo': 67.4, 'amazon': 18.4, 'ag': 49.0, 'dbpedia': 54.43} {'task': 'yahoo', 'steps': 250, 'loss_first': 3.8185, 'loss_last': 0.4461, 'seconds': 66.3}
+after amazon: {'yahoo': 65.6, 'amazon': 52.0, 'ag': 49.0, 'dbpedia': 56.57} {'task': 'amazon', 'steps': 250, 'loss_first': 3.9481, 'loss_last': 0.8632, 'seconds': 45.7}
+after ag: {'yahoo': 36.4, 'amazon': 49.2, 'ag': 90.0, 'dbpedia': 67.14} {'task': 'ag', 'steps': 250, 'loss_first': 2.0807, 'loss_last': 0.1986, 'seconds': 37.7}
+after dbpedia: {'yahoo': 53.2, 'amazon': 46.0, 'ag': 87.0, 'dbpedia': 98.86} {'task': 'dbpedia', 'steps': 250, 'loss_first': 5.7001, 'loss_last': 0.0716, 'seconds': 46.7}
+{"final_mean": 71.27, "just_learned": {"yahoo": 67.4, "amazon": 52.0, "ag": 90.0, "dbpedia": 98.86}, "forgetting": {"yahoo": 14.2, "amazon": 6.0, "ag": 3.0}, "mean_forgetting": 7.73, "seconds": 204.4, "gpu_mem_gb": 3.26}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 11142.25it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+yahoo: train 1000, val 500
+amazon: train 1000, val 250
+ag: train 1000, val 200
+dbpedia: train 1000, val 700
+before {'yahoo': 43.6, 'amazon': 20.0, 'ag': 58.5, 'dbpedia': 62.29}
+after yahoo: {'yahoo': 67.8, 'amazon': 20.4, 'ag': 47.0, 'dbpedia': 47.86} {'task': 'yahoo', 'steps': 250, 'loss_first': 3.2626, 'loss_last': 0.5044, 'seconds': 67.1}
+after amazon: {'yahoo': 63.6, 'amazon': 48.0, 'ag': 49.5, 'dbpedia': 60.57} {'task': 'amazon', 'steps': 250, 'loss_first': 4.4317, 'loss_last': 0.9952, 'seconds': 47.4}
+after ag: {'yahoo': 27.8, 'amazon': 41.6, 'ag': 88.0, 'dbpedia': 61.0} {'task': 'ag', 'steps': 250, 'loss_first': 3.0972, 'loss_last': 0.2436, 'seconds': 41.6}
+after dbpedia: {'yahoo': 46.8, 'amazon': 42.8, 'ag': 86.0, 'dbpedia': 97.86} {'task': 'dbpedia', 'steps': 250, 'loss_first': 7.6996, 'loss_last': 0.0818, 'seconds': 49.6}
+{"final_mean": 68.36, "just_learned": {"yahoo": 67.8, "amazon": 48.0, "ag": 88.0, "dbpedia": 97.86}, "forgetting": {"yahoo": 21.0, "amazon": 5.2, "ag": 2.0}, "mean_forgetting": 9.4, "seconds": 212.9, "gpu_mem_gb": 3.26}
