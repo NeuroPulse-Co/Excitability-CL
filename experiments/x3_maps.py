@@ -7,6 +7,13 @@ to measure the drop in task t's validation accuracy. After every later stage s, 
 since the end of task t is stored. Accuracy on every task and a linear probe on every task are
 measured before training and after every stage. Scoring is in x3_analyse.py.
 
+Exploratory additions (2026-12-11, before any x3 result; outside the locked verdict):
+- probe accuracy at every layer (best-layer probe, after Luo et al. 2026);
+- a recovery test (after Zheng et al. 2025): after each stage s, every earlier task t is briefly
+  fine-tuned on a fixed subset of its training set from a copy of the current weights, and its
+  validation accuracy is measured; the model is then restored exactly. The same test from the pretrained
+  model ("before") is the baseline for how much the brief fine-tune teaches by itself.
+
     python experiments/x3_maps.py --order O1 --seed 0 --lr 1e-5 --out OUT
 """
 from __future__ import annotations
@@ -101,6 +108,70 @@ def features(model, enc, pad: int, device, batch: int = 32) -> torch.Tensor:
     return torch.cat(out)
 
 
+@torch.no_grad()
+def layer_features(model, enc, pad: int, device, batch: int = 32) -> torch.Tensor:
+    """Hidden state at each prompt's last token for the embeddings and every layer, (n_layers + 1, n, d).
+    The last entry is the final (normed) hidden state, the same as ``features``."""
+    out = []
+    for s in range(0, len(enc.prompts), batch):
+        idx = list(range(s, min(s + batch, len(enc.prompts))))
+        L = max(len(enc.prompts[i]) for i in idx)
+        ids = torch.full((len(idx), L), pad, dtype=torch.long)
+        att = torch.zeros((len(idx), L), dtype=torch.long)
+        last = torch.tensor([len(enc.prompts[i]) - 1 for i in idx])
+        for r, i in enumerate(idx):
+            ids[r, :len(enc.prompts[i])] = torch.tensor(enc.prompts[i])
+            att[r, :len(enc.prompts[i])] = 1
+        hs = model.base_model(input_ids=ids.to(device), attention_mask=att.to(device),
+                              output_hidden_states=True).hidden_states
+        rows = torch.arange(len(idx))
+        out.append(torch.stack([h[rows.to(h.device), last.to(h.device)].float().cpu() for h in hs]))
+    return torch.cat(out, dim=1)
+
+
+def recover(model, enc_tr, enc_va, pad: int, device, n: int, lr: float, batch: int, seed: int,
+            eval_batch: int = 32) -> float:
+    """Exploratory recovery test (after Zheng et al. 2025): briefly fine-tune all parameters for one epoch
+    on ``n`` examples of the task's training set (fixed subset, constant learning rate), measure validation
+    accuracy, then restore the model exactly (weights, requires_grad, training mode). The global RNGs are
+    not touched, so the main run is unchanged by calling this."""
+    state = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()}
+    req = {nm: p.requires_grad for nm, p in model.named_parameters()}
+    was = model.training
+    ckpt, cache = getattr(model, "is_gradient_checkpointing", False), model.config.use_cache
+    rng = random.Random(seed)
+    idx = list(range(len(enc_tr.prompts)))
+    rng.shuffle(idx)
+    idx = idx[:n]
+    try:
+        model.gradient_checkpointing_enable()  # same memory regime as the main training
+        model.config.use_cache = False
+        for p in model.parameters():
+            p.requires_grad_(True)
+        opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
+        model.train()
+        for s in range(0, len(idx), batch):
+            ids, att, lab, _ = train_batch(enc_tr, idx[s:s + batch], pad, device)
+            loss = lm_loss(model, ids, att, lab)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+        del opt
+        model.eval()
+        acc = accuracy(model, enc_va, pad, device, eval_batch)
+    finally:
+        model.load_state_dict(state)
+        model.zero_grad(set_to_none=True)
+        for nm, p in model.named_parameters():
+            p.requires_grad_(req[nm])
+        if not ckpt:
+            model.gradient_checkpointing_disable()
+        model.config.use_cache = cache
+        model.train(was)
+    return acc
+
+
 def probe_accuracy(xtr, ytr, xva, yva, n_classes: int, steps: int = 300, wd: float = 1e-3) -> float:
     """Multinomial logistic regression on standardised features (full-batch, Adam); validation accuracy."""
     mu, sd = xtr.mean(0), xtr.std(0) + 1e-6
@@ -130,6 +201,10 @@ def main():
     ap.add_argument("--warmup", type=float, default=0.06)
     ap.add_argument("--max-len", type=int, default=256)
     ap.add_argument("--eval-batch", type=int, default=32)
+    ap.add_argument("--rec-n", type=int, default=200,
+                    help="exploratory recovery test: examples of the old task's training set (one epoch)")
+    ap.add_argument("--no-recovery", action="store_true")
+    ap.add_argument("--no-layer-probe", action="store_true")
     ap.add_argument("--out", default=os.environ.get("NP_RUN_DIR", "outputs/x3"))
     a = ap.parse_args()
 
@@ -161,8 +236,26 @@ def main():
                                         n_cls[n]), 2)
         return r
 
+    def probe_layers_all():
+        """Exploratory: probe accuracy at every layer (embeddings first), per task."""
+        model.eval()
+        r = {}
+        for n in order:
+            tr, va = data[n]
+            ftr, fva = layer_features(model, tr, pad, dev), layer_features(model, va, pad, dev)
+            r[n] = [round(probe_accuracy(ftr[i], tr.y, fva[i], va.y, n_cls[n]), 2) for i in range(ftr.shape[0])]
+        return r
+
+    def rec(name, k):
+        return round(recover(model, data[name][0], data[name][1], pad, dev, a.rec_n, a.lr, a.batch,
+                             seed=10_000 * a.seed + 100 * k + order.index(name), eval_batch=a.eval_batch), 2)
+
     t0 = time.time()
     acc, probe = {"before": eval_all()}, {"before": probe_all()}
+    probe_layers = {} if a.no_layer_probe else {"before": probe_layers_all()}
+    # Recovery from the pretrained model: what the same brief fine-tune teaches with no earlier training
+    # on the task. Recovery after forgetting is read against this baseline.
+    recovery = {} if a.no_recovery else {"before": {n: rec(n, 0) for n in order}}
     lesions, snaps, maps, change = {}, {}, {}, {}
     width, n_layers = neurons.width, neurons.n
     n_k = round(K_PCT / 100 * width)
@@ -212,8 +305,12 @@ def main():
             lesions[name] = res
             maps[name] = {sc: m[sc] for sc in SCORES}
             snaps[name] = snapshot(model)
+        if not a.no_layer_probe:
+            probe_layers[stage] = probe_layers_all()
+        if not a.no_recovery and k > 0:  # every earlier task, after each later stage
+            recovery[stage] = {t: rec(t, k + 1) for t in order[:k]}
         print(f"{stage}: acc {acc[stage]} probe {probe[stage]} lesion {lesions.get(name)} "
-              f"({time.time() - t0:.0f}s)", flush=True)
+              f"recovery {recovery.get(stage)} ({time.time() - t0:.0f}s)", flush=True)
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -222,6 +319,7 @@ def main():
                 "change": {p: v.half() for p, v in change.items()}}, out / f"x3_{tag}.pt")
     (out / f"x3_{tag}.json").write_text(json.dumps({
         "config": vars(a), "order": order, "acc": acc, "probe": probe, "lesions": lesions,
+        "probe_layers": probe_layers, "recovery": recovery,
         "n_per_layer": n_k, "seconds": round(time.time() - t0, 1), "split": "val",
         "gpu_mem_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if dev == "cuda" else None}, indent=1))
     print(f"done {tag} in {time.time() - t0:.0f}s", flush=True)

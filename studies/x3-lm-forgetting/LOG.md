@@ -1,6 +1,32 @@
 <!-- Lab log for study `x3-lm-forgetting`. Newest entry first.
      Add an entry with `record.py log x3-lm-forgetting`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-11 — Exploratory recovery test and best-layer probe added before any x3 result
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Code | `experiments/x3_maps.py` (`recover`, `layer_features`, `--rec-n`, `--no-recovery`, `--no-layer-probe`), `experiments/x3_analyse.py` (`explore_recovery`) | Owner approved the addition. Added before any x3 map, lesion, change or probe result existed |
+| Tests (laptop CPU) | `.venv-lm/bin/python -m pytest -q tests/` | 82 passed. The 2 new tests check that recovery restores weights, `requires_grad`, mode and checkpointing exactly and leaves the global RNGs untouched; that layer features match the final features; and the arithmetic of the recovery split |
+
+## Findings
+- **Locked parts unchanged.** M, P1, P2, the verdict rules, the training procedure and the original final-layer probe are as locked. The main run's random sequence is untouched, because recovery uses its own RNG and restores the model exactly.
+- **Recovery test** (after Zheng 2025):
+  - **When and how:** after each stage s, every earlier task t is fine-tuned from a copy of the current weights. The fine-tune covers all parameters, for one epoch on a fixed set of 200 of t's training examples (25 steps, batch 8, constant lr 1e-5, clipping 1.0). Then t's validation accuracy is measured, and the model is restored.
+  - **Baseline:** the same test is run from the pretrained model ("before"). This is how much the brief fine-tune teaches by itself.
+  - **Split:**
+    - F_recov = recovered − current accuracy (the part that comes back);
+    - F_resid = accuracy right after t − recovered accuracy (the part that does not come back);
+    - rec_adv = recovered − pretrained-model recovery (what survives beyond relearning).
+  - Each run gets 10 recoveries (4 baseline + 6 pairs).
+- **Best-layer probe** (after Luo 2026): the same logistic probe is fitted on the last-token hidden state of the embeddings and each of the 12 layers, at every stage. The best-layer forgetting is max over layers at t minus max over layers at s. Choosing the maximum on validation data is optimistic, so it is reported as exploratory.
+- **Exploratory analysis:** P1/P2 are recomputed on F_resid, F_recov and the best-layer probe forgetting, with the same bootstrap. All of it is outside the verdict.
+- **Expected cost:** about +30–40% run time (≈250 extra fine-tune steps per run, plus 13-layer probes). This is an estimate, to be measured on the first run.
+
+## Next
+- [ ] Wait for the GPU (owner's instruction). Then pull on the server, run a short real-model smoke test of the new code paths, and start `run_x3.sh`.
+
 # 2026-12-11 — Closest papers read in full: none does x3; all four predict trouble for P1/P2
 Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
 

@@ -60,14 +60,47 @@ def pair_table(runs: list[dict], score: str) -> list[dict]:
             for j in range(i + 1, len(order)):
                 s = order[j]
                 d = r["change"][f"{t}->{s}"].float()
-                rows.append({
+                row = {
                     "run": r["tag"], "t": t, "s": s,
                     "F": acc[stages[i]][t] - acc[stages[j]][t],
                     "F_probe": r["probe"][stages[i]][t] - r["probe"][stages[j]][t],
                     "W": weighted_change(imp, d), "A": float(d.double().mean()),
                     "R": float(np.mean([weighted_change(imp.flatten()[p].reshape(imp.shape), d) for p in perms])),
-                })
+                }
+                # exploratory (added before any x3 result): recovery split and best-layer probe
+                rec = r.get("recovery") or {}
+                if stages[j] in rec and t in rec[stages[j]]:
+                    got = rec[stages[j]][t]
+                    row["rec"] = got
+                    row["F_recov"] = got - acc[stages[j]][t]      # comes back after the brief fine-tune
+                    row["F_resid"] = acc[stages[i]][t] - got      # does not come back
+                    if t in rec.get("before", {}):
+                        row["rec_adv"] = got - rec["before"][t]   # beyond what the fine-tune teaches from scratch
+                pl = r.get("probe_layers") or {}
+                if stages[i] in pl and stages[j] in pl:
+                    row["F_probe_best"] = max(pl[stages[i]][t]) - max(pl[stages[j]][t])
+                rows.append(row)
     return rows
+
+
+def explore_recovery(rows, n_boot: int) -> dict:
+    """Exploratory: how much forgetting comes back, and P1/P2 recomputed on each part."""
+    out = {}
+    if rows and all("F_resid" in r for r in rows):
+        F = np.array([r["F"] for r in rows])
+        out["mean_F"] = float(F.mean())
+        out["mean_F_recov"] = float(np.mean([r["F_recov"] for r in rows]))
+        out["mean_F_resid"] = float(np.mean([r["F_resid"] for r in rows]))
+        if all("rec_adv" in r for r in rows):
+            out["mean_rec_adv"] = float(np.mean([r["rec_adv"] for r in rows]))
+        for y in ("F_resid", "F_recov"):
+            out[f"{y}_P1"] = boot_diff(rows, "W", "A", y, n_boot=n_boot)
+            out[f"{y}_P2"] = boot_diff(rows, "W", "R", y, n_boot=n_boot)
+    if rows and all("F_probe_best" in r for r in rows):
+        out["mean_F_probe_best"] = float(np.mean([r["F_probe_best"] for r in rows]))
+        out["probe_best_P1"] = boot_diff(rows, "W", "A", "F_probe_best", n_boot=n_boot)
+        out["probe_best_P2"] = boot_diff(rows, "W", "R", "F_probe_best", n_boot=n_boot)
+    return out
 
 
 def rho(rows, x, y="F") -> float:
@@ -116,7 +149,8 @@ def analyse(runs: list[dict], n_boot: int = N_BOOT) -> dict:
     p1, p2 = c1["diff"] > 0 and c1["lo"] > 0, c2["diff"] > 0 and c2["lo"] > 0
     explore = {"probe_P1": boot_diff(rows, "W", "A", "F_probe", n_boot=n_boot),
                "probe_P2": boot_diff(rows, "W", "R", "F_probe", n_boot=n_boot),
-               "other_scores": {sc: {"rho_W": rho(pair_table(runs, sc), "W")} for sc in SCORES if sc != primary}}
+               "other_scores": {sc: {"rho_W": rho(pair_table(runs, sc), "W")} for sc in SCORES if sc != primary},
+               "recovery_and_layer_probe": explore_recovery(rows, n_boot)}
     return {"primary": primary, "lesion_summary": summ, "n_runs": len(runs), "n_pairs": len(rows),
             "M": m, "P1": p1, "P2": p2, "P1_detail": c1, "P2_detail": c2, "exploratory": explore,
             **verdict(m, p1, p2)}, rows
@@ -133,7 +167,7 @@ def main():
     res, rows = analyse(load_runs(runs_dir))
     (out / "x3_verdict.json").write_text(json.dumps(res, indent=2))
     with open(out / "x3_pairs.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w = csv.DictWriter(fh, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
         w.writeheader()
         w.writerows(rows)
     print(json.dumps(res, indent=2))

@@ -252,6 +252,65 @@ def test_x3_maps_change_and_probe():
     assert x3.probe_accuracy(x[:150], y[:150], x[150:], y[150:], 2) > 90
 
 
+def test_x3_recovery_restores_model_and_layer_features():
+    import random as pyrandom
+
+    x3 = _load("x3_maps")
+    tok, model = CharTok(), tiny(12)
+    texts, ys = ["aaa", "bbb", "ccc"] * 6, [0, 1, 2] * 6
+    tr = encode(tok, SPEC, texts, ys, max_len=40)
+    va = encode(tok, SPEC, texts[:6], ys[:6], max_len=40)
+    for n, p in model.named_parameters():
+        if "embed_in" in n:
+            p.requires_grad_(False)
+    req = {n: p.requires_grad for n, p in model.named_parameters()}
+    before = {k: v.clone() for k, v in model.state_dict().items()}
+    acc0 = accuracy(model, va, tok.pad_token_id)
+    pyrandom.seed(5)
+    torch.manual_seed(5)
+    r_py, r_t = pyrandom.random(), torch.rand(1)
+    pyrandom.seed(5)
+    torch.manual_seed(5)
+    trained = {}
+    restore = model.load_state_dict
+
+    def spy(sd, *args, **kw):  # called once, at the restore: record whether the fine-tune moved the weights
+        trained["moved"] = any(not torch.equal(before[k], v) for k, v in model.state_dict().items())
+        return restore(sd, *args, **kw)
+
+    model.load_state_dict = spy
+    got = x3.recover(model, tr, va, tok.pad_token_id, "cpu", n=18, lr=1e-2, batch=2, seed=0)
+    model.load_state_dict = restore
+    assert pyrandom.random() == r_py and torch.equal(torch.rand(1), r_t)  # global RNGs untouched
+    assert trained["moved"] and 0.0 <= got <= 100.0  # the brief fine-tune changed the weights
+    assert all(torch.equal(before[k], v) for k, v in model.state_dict().items())  # restored exactly
+    assert {n: p.requires_grad for n, p in model.named_parameters()} == req
+    assert not model.training and not getattr(model, "is_gradient_checkpointing", False)
+    assert accuracy(model, va, tok.pad_token_id) == acc0
+    lf = x3.layer_features(model, tr, tok.pad_token_id, "cpu", batch=4)
+    assert lf.shape == (3, 18, 32)  # embeddings + 2 layers
+    assert torch.allclose(lf[-1], x3.features(model, tr, tok.pad_token_id, "cpu"), atol=1e-5)
+
+
+def test_x3_analysis_recovery_split():
+    xa = _load("x3_analyse")
+    order = ("a", "b", "c")
+    st = [f"after_{k + 1}_{n}" for k, n in enumerate(order)]
+    acc = {st[0]: {"a": 90, "b": 0, "c": 0}, st[1]: {"a": 60, "b": 90, "c": 0}, st[2]: {"a": 50, "b": 70, "c": 90}}
+    rec = {"before": {"a": 40, "b": 40, "c": 40}, st[1]: {"a": 85}, st[2]: {"a": 80, "b": 88}}
+    pl = {s: {t: [10.0, 20.0, 30.0] for t in order} for s in st}
+    pl[st[2]]["a"] = [10.0, 25.0, 5.0]
+    maps = {t: {sc: torch.rand(2, 10) for sc in xa.SCORES} for t in order[:2]}
+    change = {f"{t}->{s}": torch.rand(2, 10) for i, t in enumerate(order) for s in order[i + 1:]}
+    run = {"order": order, "acc": acc, "probe": acc, "maps": maps, "change": change, "tag": "r0",
+           "recovery": rec, "probe_layers": pl}
+    rows = {(r["t"], r["s"]): r for r in xa.pair_table([run], "activation")}
+    r = rows[("a", "c")]
+    assert r["F"] == 40 and r["F_recov"] == 30 and r["F_resid"] == 10 and r["rec_adv"] == 40
+    assert r["F_probe_best"] == 5.0
+    assert rows[("b", "c")]["F_recov"] == 18 and rows[("b", "c")]["F_resid"] == 2
+
+
 def test_x3_analysis_rules():
     xa = _load("x3_analyse")
     outs = {(m, p1, p2): xa.verdict(m, p1, p2)["verdict"] for m in (0, 1) for p1 in (0, 1) for p2 in (0, 1)}
