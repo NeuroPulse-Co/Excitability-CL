@@ -1,6 +1,33 @@
 <!-- Lab log for study `x4-use-maps`. Newest entry first.
      Add an entry with `record.py log x4-use-maps`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-11 — x4 scored: NARROW (use map valid and stable, about 10× weaker than activation, Taylor and Fisher)
+Study: x4-use-maps · Author: Dewmina Wijekoon · Host: server · Commit: b14a5e4 · Runs: 20261211-1713-server-maps
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Full run | `record.py run x4-use-maps --tag maps -- experiments/run_x4.sh` → 20261211-1713-server-maps | 17:13 to 18:57, exit code 0 (started automatically after the x3 pilot in tmux `x3`) |
+| Harvest | `record.py harvest x4-use-maps` | lesion table, intact scores and verdict copied to `results/`; the map files (.pt) stay on the server |
+| Scoring | `experiments/x4_analyse.py` (part of the run) | L1 true, L2 false, L3 true → NARROW |
+
+## Findings
+- **Intact model:** Pile-validation loss 3.293; ARC-Easy 46.2, SciQ 76.6, PIQA 63.0.
+- **At 2% per layer, damage** (increase in Pile loss, nats per token, mean of 3 seeds):
+  - use 0.202
+  - random 0.057
+  - Taylor 1.594
+  - Fisher-neuron 1.444
+  - activation 2.287
+- **L1 passes** on every seed (3.1–3.9× random). **L2 fails** on every seed (use is 0.09× the best). **L3 passes** (Spearman 0.92–0.99).
+- The ranking (activation > Taylor ≈ Fisher > use > random) holds at k = 1, 2 and 5%, and for the zero-shot drop.
+- **Hypothesis, untested:** the use trace ignores activation magnitude, and pretrained transformers have a few high-magnitude neurons that matter most.
+- **Unexplained:** seeds 0–2 agree at 0.99 against 0.92 for the other pairs.
+
+## Next
+- [x] FINDINGS.md, study.yaml set to closed-inconclusive, check passes.
+- [ ] Owner decides whether stage 2 (protection, with the activation map, against 1% replay) is worth pre-registering. Novelty would rest on lesion validation, the pretraining corpus and the replay comparison.
+
 # 2026-12-11 — Code written; evaluation set fixed before the first run
 Study: x4-use-maps · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
 

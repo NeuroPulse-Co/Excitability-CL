@@ -3,9 +3,10 @@
 id: x4-use-maps
 title: "Does a use map computed from a language model's own pretraining data mark the neurons its general ability depends on?"
 workstream: W7
-status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: closed-inconclusive            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-11
+closed: 2026-12-11
 summary: >-
   We run Pythia-160M over a sample of the text it was trained on and give every neuron of its feed-forward layers a
   "use" score: how active it is times how much the loss depends on it. Then we silence the highest-scoring neurons and
@@ -69,6 +70,44 @@ success_criterion: >-
   of any benchmark is not read.
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
 code: [exccl/lm/neurons.py, exccl/lm/evals.py, experiments/x4_maps.py, experiments/x4_analyse.py, experiments/run_x4.sh]
+verdict: >-
+  NARROW: the use map is valid and stable but much weaker than the other scores. Silencing the top 2% of neurons per
+  layer by the use map raises Pile-validation loss by 0.20 nats per token, 3.1 to 3.9 times the random mean on every
+  map seed (L1 passes), and use maps from disjoint Pile samples agree at Spearman 0.92 to 0.99 (L3 passes). But the
+  same lesion by the activation score (NeuPAT-style) costs 2.29 nats, by Taylor 1.59 and by Fisher-neuron 1.44, so the
+  use map reaches only 9% of the best alternative (L2 needed 90%). The x1 use trace does not transfer to a pretrained
+  transformer as a general-ability map: scores that include activation magnitude mark far more critical neurons.
+  Following the locked rule, stage 2 may proceed with the best-scoring map, and the claim that the use trace is
+  special in language models is dropped.
+key_results:
+  - label: "L1: Pile loss increase, top 2% per layer by the use map (mean of 3 map seeds)"
+    value: 0.202
+    unit: "nats per token"
+    split: val
+    n_seeds: 3
+    compare: {label: "random 2% per layer (mean of 30 draws)", value: 0.057}
+  - label: "L2: same lesion by the activation score (NeuPAT-style), the best alternative"
+    value: 2.287
+    unit: "nats per token"
+    split: val
+    n_seeds: 3
+    compare: {label: "use map", value: 0.202}
+  - label: "L2: same lesion by Taylor |h dL/dh|"
+    value: 1.594
+    unit: "nats per token"
+    split: val
+    n_seeds: 3
+  - label: "L3: Spearman correlation of use maps between map seeds (lowest pair)"
+    value: 0.924
+    unit: "Spearman rho"
+    split: val
+    n_seeds: 3
+  - label: "Zero-shot accuracy drop (ARC-Easy, SciQ, PIQA mean), top 2% by activation"
+    value: 9.87
+    unit: "accuracy points"
+    split: val
+    n_seeds: 3
+    compare: {label: "use map", value: 2.49}
 # Filled when the study closes:
 # closed: YYYY-MM-DD
 # verdict: >-

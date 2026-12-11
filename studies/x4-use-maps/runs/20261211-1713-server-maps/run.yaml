@@ -1,0 +1,18 @@
+id: 20261211-1713-server-maps
+study: x4-use-maps
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-11T17:13:06+05:30'
+finished: '2026-12-11T18:56:52+05:30'
+exit_code: 0
+commit: b14a5e4
+branch: main
+dirty: false
+command: experiments/run_x4.sh
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x4-use-maps/20261211-1713-server-maps
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+duration_min: 103.77

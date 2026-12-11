@@ -1,0 +1,50 @@
+{
+  "per_seed": {
+    "0": {
+      "use": 0.2047,
+      "random_mean": 0.053598999999999994,
+      "random_max": 0.06557,
+      "taylor": 1.61128,
+      "activation": 2.28393,
+      "fisher": 1.01854,
+      "ratio_to_random": 3.819101102632512,
+      "ratio_to_best_alternative": 0.0896262144636657,
+      "L1": true,
+      "L2": false
+    },
+    "1": {
+      "use": 0.20561,
+      "random_mean": 0.053355,
+      "random_max": 0.05996,
+      "taylor": 1.46784,
+      "activation": 2.29484,
+      "fisher": 1.18526,
+      "ratio_to_random": 3.853621966076281,
+      "ratio_to_best_alternative": 0.08959666033361802,
+      "L1": true,
+      "L2": false
+    },
+    "2": {
+      "use": 0.19709,
+      "random_mean": 0.062773,
+      "random_max": 0.1089,
+      "taylor": 1.70327,
+      "activation": 2.28363,
+      "fisher": 2.12897,
+      "ratio_to_random": 3.139725678237459,
+      "ratio_to_best_alternative": 0.08630557489610838,
+      "L1": true,
+      "L2": false
+    }
+  },
+  "spearman_use": {
+    "0-1": 0.9240804360565715,
+    "0-2": 0.9915603563269209,
+    "1-2": 0.9252160571903285
+  },
+  "L1": true,
+  "L2": false,
+  "L3": true,
+  "verdict": "NARROW",
+  "status": "closed-inconclusive"
+}

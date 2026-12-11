@@ -1,0 +1,18 @@
+id: 20261211-1700-server-pilot
+study: x3-lm-forgetting
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-11T17:00:13+05:30'
+finished: '2026-12-11T17:13:06+05:30'
+exit_code: 0
+commit: b14a5e4
+branch: main
+dirty: false
+command: experiments/run_x3_pilot.sh
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x3-lm-forgetting/20261211-1700-server-pilot
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+duration_min: 12.88

@@ -1,0 +1,45 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8346.20it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dbpedia: train 1000, val 700
+amazon: train 1000, val 250
+yahoo: train 1000, val 500
+ag: train 1000, val 200
+before {'dbpedia': 62.29, 'amazon': 20.0, 'yahoo': 43.6, 'ag': 58.5}
+after dbpedia: {'dbpedia': 97.86, 'amazon': 22.0, 'yahoo': 43.8, 'ag': 62.5} {'task': 'dbpedia', 'steps': 250, 'loss_first': 4.3132, 'loss_last': 0.1203, 'seconds': 46.3}
+after amazon: {'dbpedia': 97.86, 'amazon': 51.6, 'yahoo': 34.6, 'ag': 50.5} {'task': 'amazon', 'steps': 250, 'loss_first': 5.1873, 'loss_last': 0.8934, 'seconds': 45.5}
+after yahoo: {'dbpedia': 97.86, 'amazon': 46.4, 'yahoo': 69.4, 'ag': 49.5} {'task': 'yahoo', 'steps': 250, 'loss_first': 6.4911, 'loss_last': 0.5571, 'seconds': 71.3}
+after ag: {'dbpedia': 97.14, 'amazon': 42.8, 'yahoo': 38.8, 'ag': 91.0} {'task': 'ag', 'steps': 250, 'loss_first': 2.582, 'loss_last': 0.1386, 'seconds': 40.0}
+{"final_mean": 67.44, "just_learned": {"dbpedia": 97.86, "amazon": 51.6, "yahoo": 69.4, "ag": 91.0}, "forgetting": {"dbpedia": 0.72, "amazon": 8.8, "yahoo": 30.6}, "mean_forgetting": 13.37, "seconds": 211.1, "gpu_mem_gb": 3.26}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 11183.00it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dbpedia: train 1000, val 700
+amazon: train 1000, val 250
+yahoo: train 1000, val 500
+ag: train 1000, val 200
+before {'dbpedia': 62.29, 'amazon': 20.0, 'yahoo': 43.6, 'ag': 58.5}
+after dbpedia: {'dbpedia': 98.57, 'amazon': 20.4, 'yahoo': 42.8, 'ag': 56.0} {'task': 'dbpedia', 'steps': 250, 'loss_first': 2.8608, 'loss_last': 0.0745, 'seconds': 46.9}
+after amazon: {'dbpedia': 98.29, 'amazon': 48.0, 'yahoo': 34.6, 'ag': 53.5} {'task': 'amazon', 'steps': 250, 'loss_first': 4.5468, 'loss_last': 0.909, 'seconds': 46.4}
+after yahoo: {'dbpedia': 95.86, 'amazon': 34.0, 'yahoo': 66.2, 'ag': 50.0} {'task': 'yahoo', 'steps': 250, 'loss_first': 6.1362, 'loss_last': 0.5039, 'seconds': 73.3}
+after ag: {'dbpedia': 90.86, 'amazon': 36.8, 'yahoo': 27.0, 'ag': 89.0} {'task': 'ag', 'steps': 250, 'loss_first': 2.875, 'loss_last': 0.3031, 'seconds': 40.6}
+{"final_mean": 60.91, "just_learned": {"dbpedia": 98.57, "amazon": 48.0, "yahoo": 66.2, "ag": 89.0}, "forgetting": {"dbpedia": 7.71, "amazon": 11.2, "yahoo": 39.2}, "mean_forgetting": 19.37, "seconds": 215.2, "gpu_mem_gb": 3.26}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8876.07it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dbpedia: train 1000, val 700
+amazon: train 1000, val 250
+yahoo: train 1000, val 500
+ag: train 1000, val 200
+before {'dbpedia': 62.29, 'amazon': 20.0, 'yahoo': 43.6, 'ag': 58.5}
+after dbpedia: {'dbpedia': 96.43, 'amazon': 22.8, 'yahoo': 35.4, 'ag': 49.0} {'task': 'dbpedia', 'steps': 250, 'loss_first': 2.6393, 'loss_last': 0.0844, 'seconds': 47.3}
+after amazon: {'dbpedia': 71.71, 'amazon': 44.0, 'yahoo': 14.0, 'ag': 25.0} {'task': 'amazon', 'steps': 250, 'loss_first': 4.547, 'loss_last': 1.1354, 'seconds': 46.7}
+after yahoo: {'dbpedia': 34.43, 'amazon': 27.6, 'yahoo': 62.0, 'ag': 47.0} {'task': 'yahoo', 'steps': 250, 'loss_first': 7.5567, 'loss_last': 0.6585, 'seconds': 73.1}
+after ag: {'dbpedia': 38.14, 'amazon': 29.6, 'yahoo': 18.2, 'ag': 86.0} {'task': 'ag', 'steps': 250, 'loss_first': 3.7436, 'loss_last': 0.1046, 'seconds': 40.7}
+{"final_mean": 42.98, "just_learned": {"dbpedia": 96.43, "amazon": 44.0, "yahoo": 62.0, "ag": 86.0}, "forgetting": {"dbpedia": 58.29, "amazon": 14.4, "yahoo": 43.8}, "mean_forgetting": 38.83, "seconds": 215.9, "gpu_mem_gb": 3.26}

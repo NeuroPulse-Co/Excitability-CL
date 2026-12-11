@@ -1,6 +1,31 @@
 <!-- Lab log for study `x3-lm-forgetting`. Newest entry first.
      Add an entry with `record.py log x3-lm-forgetting`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-11 — Pilot done: forgetting is clearly measurable (gate passes)
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: server · Commit: b14a5e4 · Runs: 20261211-1700-server-pilot
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Pilot | `record.py run x3-lm-forgetting --tag pilot -- experiments/run_x3_pilot.sh` → 20261211-1700-server-pilot | 17:00 to 17:13, exit code 0; about 3.5 min per learning rate; peak GPU memory 3.26 GB |
+
+## Findings
+Order O1 (dbpedia → amazon → yahoo → ag), seed 0, validation accuracy:
+
+| Learning rate | Zero-shot before | Just after learning | Final | Mean forgetting (first 3 tasks) |
+|---|---|---|---|---|
+| 1e-5 | dbp 62.3, amz 20.0, yah 43.6, ag 58.5 | 97.9 / 51.6 / 69.4 / 91.0 | 97.1 / 42.8 / 38.8 / 91.0 | 13.4 |
+| 3e-5 | same | 98.6 / 48.0 / 66.2 / 89.0 | 90.9 / 36.8 / 27.0 / 89.0 | 19.4 |
+| 1e-4 | same | 96.4 / 44.0 / 62.0 / 86.0 | 38.1 / 29.6 / 18.2 / 86.0 | 38.8 |
+
+- **Forgetting is clearly measurable** at every learning rate, and grows with the learning rate. The gate passes.
+- Some old tasks fall *below* their zero-shot accuracy: at 1e-4, yahoo drops from 43.6 to 18.2. So this is more than just losing the fine-tuning gain.
+- **At 1e-5, DBpedia is barely forgotten** (97.9 → 97.1) while Yahoo loses 30.6. Forgetting is very uneven across tasks, which is useful for a forgetting map.
+- One seed and one order: this is a pilot, not evidence for any claim.
+
+## Next
+- [ ] Draft the x3 pre-registration (maps of what each task depends on, the spurious-forgetting probe control, three orders × seeds), informed by x4: include the activation and Taylor scores, not only the use trace.
+
 # 2026-12-11 — Study opened; tooling, data loaders and the forgetting pilot prepared
 Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
 
