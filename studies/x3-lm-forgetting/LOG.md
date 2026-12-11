@@ -1,6 +1,33 @@
 <!-- Lab log for study `x3-lm-forgetting`. Newest entry first.
      Add an entry with `record.py log x3-lm-forgetting`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-11 — Closest papers read in full: none does x3; all four predict trouble for P1/P2
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Full-text reading (agent, arXiv HTML incl. appendices) | Zheng 2025, Luo 2026, Jiang 2025, Leng & Xiong 2024 | Cards in knowledge-base/papers updated to `verified: read` (agent; figures seen as captions only) |
+
+## Findings
+- **None of the four does x3**, which maps each task right after training and tests whether later change to its lesion-validated neurons predicts its forgetting. Leng & Xiong come closest: lesion-validated feed-forward neurons on **the same four datasets and O-LoRA orders** (Llama-2-7b, sequential fine-tuning 47.1, NCFT 71.3, O-LoRA 76.1). But they use the neurons for isolation and assume the interference premise rather than testing it.
+- **All four point away from "forgetting = overwriting important MLP neurons":**
+
+  | Paper | Where it puts the loss |
+  |---|---|
+  | Zheng | the early loss is alignment, undone in the first ~150 steps and located in the bottom layers and embeddings; EWC's Fisher importance does not flag it |
+  | Luo | fast behavioural suppression, followed by slow, untargeted drift driven by noise |
+  | Jiang | attention-head routing (under q/v LoRA); global L2 change is a weak predictor |
+
+  This matches the prior written earlier today.
+- **Our probe is weaker than the standard.** Zheng measures knowledge by recovery: a short fine-tune on half of the old task's data, tested on the other half. Luo probes every layer and takes the best. Our final-layer probe can under-count retained knowledge.
+
+## Next
+- [ ] **Owner decision.** Add two exploratory measures to x3 before it runs; they are outside the verdict, and the locked criteria are unchanged:
+  - (a) Zheng-style recovery accuracy for each (t, s) pair;
+  - (b) the best-layer probe.
+  - These would split each forgetting score into a recoverable part and an erased part, with P1/P2 recomputed on each as exploratory analysis.
+
 # 2026-12-11 — Prediction written before any x3 result: x3 tests our premise (overwriting vs lost alignment)
 Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: uncommitted · Runs: none
 
