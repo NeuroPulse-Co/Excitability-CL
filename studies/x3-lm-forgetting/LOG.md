@@ -14,6 +14,11 @@ Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: u
 | Server environment | `~/NeuroPulseCo/Excitability-CL/.venv-lm` | torch 2.6.0+cu124 on the RTX 2080 (transformers 5.20 needs torch ≥ 2.6; driver 535 runs CUDA 12.4 wheels), 7 tests passed before the sampler test was added |
 
 ## Findings
+- **Server smoke test (commit abc4a43) ran out of GPU memory.**
+  - Evaluation built full vocabulary logits (64 × 256 × 50k ≈ 3.3 GB).
+  - Another project's process (Radiance, same account) holds about 3 GB of the GPU, so x3 has to fit in about 4.8 GB.
+  - Fix: `lm_loss` and `label_scores` now project only the positions they need through the output layer.
+  - New test: both match the full-logit computation exactly (9 tests pass).
 - **Novelty checks** (knowledge base, private): H-forgetting-map, H-forgetting-forecast and H-use-maps. None is killed; each is narrowed. The closest prior work is Leng & Xiong 2024 (task neurons with a lesion check) and NeuPAT 2026 (an activation-based neuron map from general text, not lesion-checked).
 - **Pilot design.** The approved x3 plan (10 Dec) says the pilot measures forgetting only.
   - Pythia-160M deduped at the final checkpoint (step143000), order O1, seed 0.

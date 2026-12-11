@@ -67,11 +67,19 @@ def train_batch(enc: Encoded, idx, pad_id: int, device="cpu"):
     return ids.to(device), att.to(device), lab.to(device), tok_mask.to(device)
 
 
+def _hidden(model, ids, att) -> torch.Tensor:
+    """Final hidden states (batch, length, d). The vocabulary projection is applied only where needed,
+    because full logits (batch x length x 50k) dominate memory for small models."""
+    return model.base_model(input_ids=ids, attention_mask=att).last_hidden_state
+
+
 def lm_loss(model, ids, att, lab) -> torch.Tensor:
     """Mean cross-entropy over label tokens (shifted, as in causal LM training)."""
-    logits = model(input_ids=ids, attention_mask=att).logits
-    return F.cross_entropy(logits[:, :-1].reshape(-1, logits.shape[-1]).float(), lab[:, 1:].reshape(-1),
-                           ignore_index=-100)
+    h = _hidden(model, ids, att)[:, :-1]
+    tgt = lab[:, 1:]
+    keep = tgt != -100
+    logits = model.get_output_embeddings()(h[keep])
+    return F.cross_entropy(logits.float(), tgt[keep])
 
 
 @torch.no_grad()
@@ -90,9 +98,11 @@ def label_scores(model, enc: Encoded, idx, pad_id: int, device="cpu") -> torch.T
             ids[r, :len(p)] = torch.tensor(p)
             att[r, :len(p)] = 1
             last[r] = len(p) - 1
-        logp = model(input_ids=ids.to(device), attention_mask=att.to(device)).logits.float().log_softmax(-1)
+        h = _hidden(model, ids.to(device), att.to(device))
+        h_last = h[torch.arange(len(idx), device=h.device), last.to(h.device)]
+        logp = model.get_output_embeddings()(h_last).float().log_softmax(-1)
         first = torch.tensor([t[0] for t in enc.label_tokens], device=logp.device)
-        out[:] = logp[torch.arange(len(idx), device=logp.device), last.to(logp.device)][:, first].cpu()
+        out[:] = logp[:, first].cpu()
         return out
     for c, lt in enumerate(enc.label_tokens):  # general case: one pass per class
         seqs = [enc.prompts[i] + lt for i in idx]
@@ -102,10 +112,12 @@ def label_scores(model, enc: Encoded, idx, pad_id: int, device="cpu") -> torch.T
         for r, s in enumerate(seqs):
             ids[r, :len(s)] = torch.tensor(s)
             att[r, :len(s)] = 1
-        logp = model(input_ids=ids.to(device), attention_mask=att.to(device)).logits.float().log_softmax(-1).cpu()
+        h = _hidden(model, ids.to(device), att.to(device))
+        head = model.get_output_embeddings()
         for r, i in enumerate(idx):
             p = len(enc.prompts[i])
-            out[r, c] = sum(float(logp[r, p - 1 + k, lt[k]]) for k in range(len(lt)))
+            logp = head(h[r, p - 1:p - 1 + len(lt)]).float().log_softmax(-1)
+            out[r, c] = float(sum(logp[k, lt[k]] for k in range(len(lt))))
     return out
 
 

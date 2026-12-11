@@ -138,3 +138,22 @@ def test_balanced_split_disjoint_and_balanced():
     with pytest.raises(ValueError):
         balanced_split(labels, 3, n_train=300, n_val_per_class=5, seed=0)
     assert all(set(o) <= set(TASKS) for o in ORDERS.values())
+
+
+def test_partial_vocab_projection_matches_full_logits():
+    """lm_loss and label_scores project only the needed positions; check against full logits."""
+    tok, model = CharTok(), tiny(3)
+    spec = TaskSpec("toy2", "T: {text}\nL:", ("ab", "c", "dd"))  # multi-token labels: general path
+    enc = encode(tok, spec, ["xy", "hello", "q"], [0, 2, 1], max_len=40)
+    ids, att, lab, _ = train_batch(enc, [0, 1, 2], tok.pad_token_id)
+    full = model(input_ids=ids, attention_mask=att).logits
+    ref = torch.nn.functional.cross_entropy(full[:, :-1].reshape(-1, full.shape[-1]), lab[:, 1:].reshape(-1),
+                                            ignore_index=-100)
+    assert torch.allclose(lm_loss(model, ids, att, lab), ref, atol=1e-5)
+    s = label_scores(model, enc, [0, 1, 2], tok.pad_token_id)
+    for c, lt in enumerate(enc.label_tokens):
+        for r in range(3):
+            seq = enc.prompts[r] + lt
+            lp = model(input_ids=torch.tensor([seq])).logits[0].log_softmax(-1)
+            p = len(enc.prompts[r])
+            assert abs(float(s[r, c]) - sum(float(lp[p - 1 + k, lt[k]]) for k in range(len(lt)))) < 1e-4
