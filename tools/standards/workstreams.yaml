@@ -50,3 +50,9 @@
   question: Can one slow, self-regulating excitability state per unit decide where new tasks are learned, link related tasks, protect what is in use and keep the network able to learn, without task labels?
   repos: [Excitability-CL]
   owner: TBD
+
+- id: W8
+  title: Learning in the wild
+  question: Can a small device keep learning from what it sees, without labels and without a server, and know when its own learning is making it worse?
+  repos: [Edge-CL]
+  owner: TBD
