@@ -1,6 +1,34 @@
 <!-- Lab log for study `x3-lm-forgetting`. Newest entry first.
      Add an entry with `record.py log x3-lm-forgetting`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-12 — x3 closed NO-GO: maps are real, but forgetting is a readout effect they don't see
+Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: laptop · Commit: 561ec85 (run) · Runs: 20261212-0220-server-main
+
+## Run
+| What | Command or run id | Result |
+|---|---|---|
+| Main run | 20261212-0220-server-main | Finished 04:10, exit code 0, 109.3 min. 9 runs at 648–717 s each, with no retries. The recovery test and layer probes added about 3× the pilot's 213 s per run, not the estimated 30–40% |
+| Harvest | `uv run tools/record.py harvest x3-lm-forgetting --from yutharsan@intellisense08-ewispro9900g:/home/yutharsan/np_outputs` | JSONs and results copied. The `.pt` maps and change tensors (>2 MB) stay on the server |
+| Analysis | `x3_analyse.py` (run by `run_x3.sh`) | `results/x3_verdict.json` and `results/x3_pairs.csv` copied to `studies/x3-lm-forgetting/results/` |
+
+## Findings
+- **M passes.** The primary map is Fisher-neuron: lesion-valid in 27/27 cases, with a mean drop of 20.6 points. The others: activation 26/27 (18.6), Taylor 27/27 (16.5), use 25/27 (6.6).
+- **P1 fails:** +0.013 [−0.025, 0.059]. **P2 fails:** +0.015 [−0.024, 0.062]. Spearman(W, F) is 0.289, against 0.276 for overall change and 0.274 for random maps. **Verdict: NO-GO** (closed-negative).
+- **Exploratory (defined before the run):**
+  - Mean forgetting 7.17 points: 4.12 comes back after a 25-step re-tune and 3.05 does not, which is within the re-tune's own floor of 1.3–4.2 on pairs with no forgetting.
+  - 10 of 54 pairs carry 72% of forgetting. 9 of them are AG News ↔ Yahoo, and 87% of their loss comes back.
+  - Probe forgetting is 0.28 at the last layer and 0.86 at the best layer.
+  - Probes before any fine-tuning are already near their post-training level (DBpedia 97.2 → 98.4, AG 86.2 → 89.5).
+- **Interpretation:** in this benchmark, fine-tuning teaches a label readout on top of pretrained features, and forgetting is that readout being re-pointed by a task with overlapping label words. It matches the prior written before the run (GO ≈ 30%) and Zheng 2025.
+- **Post hoc, within each task:** Spearman(W, F) ≈ Spearman(A, F) (DBpedia 0.42/0.39, Amazon 0.52/0.49, Yahoo 0.19/0.19, AG 0.14/0.26).
+- **Closed** with study.yaml (status, verdict, key_results) and FINDINGS.md. `record.py check` passes.
+
+## Next
+- [ ] Owner decides the next study (FINDINGS, "What this means"):
+  - (a) replicate the readout finding on Pythia-410M;
+  - (b) a benchmark with genuinely new knowledge, to test overwriting where it can occur;
+  - (c) localise the readout loss (x5, lost-alignment branch).
+
 # 2026-12-12 — GPU free; smoke test passed; main x3 run started
 Study: x3-lm-forgetting · Author: Dewmina Wijekoon · Host: server · Commit: 561ec85 · Runs: 20261212-0220-server-main
 

@@ -3,7 +3,7 @@
 id: x3-lm-forgetting
 title: "Where does forgetting live in a small pretrained language model?"
 workstream: W7
-status: running            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: closed-negative    # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-11
 summary: >-
@@ -68,13 +68,47 @@ success_criterion: >-
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
 code: [exccl/lm/tasks.py, exccl/lm/data.py, exccl/lm/neurons.py, experiments/x3_pilot.py, experiments/run_x3_pilot.sh,
        experiments/x3_maps.py, experiments/x3_analyse.py, experiments/run_x3.sh]
-# Filled when the study closes:
-# closed: YYYY-MM-DD
-# verdict: >-
-#   What we concluded, in two or three sentences.
-# key_results:
-#   - {label: "...", value: 0.0, unit: "accuracy points", split: val, n_seeds: 3, std: 0.0,
-#       compare: {label: "paper", value: 0.0}}
+closed: 2026-12-12
+verdict: >-
+  NO-GO. The task maps are real: silencing the top 2% of neurons per layer by the Fisher-neuron score (the primary
+  map) cut the task's accuracy by at least three times the random drop in all 27 cases (M passes; activation 26/27,
+  Taylor 27/27, use 25/27). But forgetting is not explained by change to those neurons beyond overall change:
+  over 54 task pairs in 9 runs, Spearman(importance-weighted change, forgetting) is 0.289 against 0.276 for overall
+  change (P1 difference +0.013, 95% interval -0.025 to 0.059) and 0.274 for random maps (P2 +0.015, -0.024 to
+  0.062). Exploratory measurements, added before the run, explain why: most forgetting is lost readout, not lost
+  information. Ten pairs (mostly AG News and Yahoo Answers, which share label words) carry 72% of all forgetting,
+  and a 25-step re-tune brings back 87% of it; a linear probe on the hidden states loses under 1 point on average.
+  In this benchmark the fine-tuning largely teaches the label mapping on top of pretrained features, so forgetting
+  here is a readout effect that neuron-level importance does not see.
+key_results:
+  - label: "M: primary map (Fisher-neuron) lesion-valid cases"
+    value: 27
+    unit: "of 27 (task, run) cases"
+    split: val
+    n_seeds: 9
+  - label: "P1: Spearman(importance-weighted change, forgetting) minus Spearman(overall change, forgetting)"
+    value: 0.013
+    unit: "Spearman rho difference"
+    ci95: [-0.025, 0.059]
+    split: val
+    n_seeds: 9
+  - label: "P2: same, against change weighted by random maps"
+    value: 0.015
+    unit: "Spearman rho difference"
+    ci95: [-0.024, 0.062]
+    split: val
+    n_seeds: 9
+  - label: "Exploratory: share of forgetting brought back by a 25-step re-tune (10 pairs with forgetting of 10+ points)"
+    value: 0.87
+    unit: "fraction"
+    split: val
+    n_seeds: 9
+  - label: "Exploratory: mean forgetting measured by the best-layer linear probe"
+    value: 0.86
+    unit: "accuracy points"
+    split: val
+    n_seeds: 9
+    compare: {label: "label-scoring accuracy forgetting", value: 7.17}
 # Diagrams, charts, tables and figures for the study page, in reading order (RECORDS.md, Evidence):
 # evidence:
 #   - type: diagram          # an Excalidraw drawing with its scene embedded (standards/DIAGRAMS.md)

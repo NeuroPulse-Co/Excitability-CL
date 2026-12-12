@@ -1,0 +1,200 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 9985.63it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+after_1_dbpedia: acc {'dbpedia': 98.43, 'amazon': 23.2, 'yahoo': 35.0, 'ag': 62.0} probe {'dbpedia': 98.86, 'amazon': 36.0, 'yahoo': 58.2, 'ag': 90.5} lesion {'base': 98.43, 'activation': 13.71, 'taylor': 7.43, 'use': 1.43, 'fisher': 5.86, 'random': [-0.29, -0.14, 0.14, 0.0, 0.14, 0.0, -0.14, 0.14, 0.0, -0.29]} recovery None (250s)
+after_2_amazon: acc {'dbpedia': 98.29, 'amazon': 44.8, 'yahoo': 28.4, 'ag': 49.0} probe {'dbpedia': 98.57, 'amazon': 43.6, 'yahoo': 56.0, 'ag': 86.0} lesion {'base': 44.8, 'activation': 18.0, 'taylor': 16.8, 'use': 6.0, 'fisher': 16.0, 'random': [-1.2, -2.0, -2.0, -1.6, -0.4, -3.6, -2.0, 1.6, -1.2, -3.2]} recovery {'dbpedia': 97.29} (386s)
+after_3_yahoo: acc {'dbpedia': 96.57, 'amazon': 47.2, 'yahoo': 68.2, 'ag': 48.5} probe {'dbpedia': 98.57, 'amazon': 46.0, 'yahoo': 66.0, 'ag': 79.5} lesion {'base': 68.2, 'activation': 28.6, 'taylor': 22.6, 'use': 8.4, 'fisher': 19.0, 'random': [1.2, 0.6, 0.4, 0.8, -0.4, 1.2, 0.8, 1.8, 2.0, 1.2]} recovery {'dbpedia': 97.57, 'amazon': 43.6} (598s)
+after_4_ag: acc {'dbpedia': 96.29, 'amazon': 43.6, 'yahoo': 32.6, 'ag': 92.5} probe {'dbpedia': 98.86, 'amazon': 43.2, 'yahoo': 66.0, 'ag': 90.0} lesion None recovery {'dbpedia': 96.71, 'amazon': 42.0, 'yahoo': 64.0} (717s)
+done O1_s2 in 717s
+[run_x3] O2_s0 attempt 1 (02:58)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 13137.44it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+after_1_dbpedia: acc {'dbpedia': 97.86, 'amazon': 22.0, 'ag': 62.5, 'yahoo': 43.8} probe {'dbpedia': 98.29, 'amazon': 39.2, 'ag': 84.0, 'yahoo': 60.8} lesion {'base': 97.86, 'activation': 10.86, 'taylor': 3.57, 'use': 0.14, 'fisher': 9.14, 'random': [-0.14, -0.14, -0.43, 0.29, -0.14, -0.14, 0.14, -0.14, 0.0, 0.14]} recovery None (247s)
+after_2_amazon: acc {'dbpedia': 97.86, 'amazon': 51.6, 'ag': 50.5, 'yahoo': 34.6} probe {'dbpedia': 98.29, 'amazon': 46.0, 'ag': 87.0, 'yahoo': 59.0} lesion {'base': 51.6, 'activation': 24.4, 'taylor': 18.8, 'use': 8.4, 'fisher': 14.4, 'random': [-0.4, 2.0, -1.2, 0.0, 2.4, -1.6, 0.8, 0.0, 2.0, 2.4]} recovery {'dbpedia': 96.86} (384s)
+after_3_ag: acc {'dbpedia': 98.14, 'amazon': 47.6, 'ag': 89.5, 'yahoo': 23.0} probe {'dbpedia': 98.14, 'amazon': 43.6, 'ag': 90.0, 'yahoo': 61.4} lesion {'base': 89.5, 'activation': 10.5, 'taylor': 11.5, 'use': 0.0, 'fisher': 26.5, 'random': [0.0, -0.5, 0.5, -1.0, 1.0, 0.0, 0.5, -0.5, 0.5, 0.0]} recovery {'dbpedia': 97.43, 'amazon': 46.0} (511s)
+after_4_yahoo: acc {'dbpedia': 94.86, 'amazon': 47.6, 'ag': 56.0, 'yahoo': 68.6} probe {'dbpedia': 98.29, 'amazon': 44.8, 'ag': 88.0, 'yahoo': 67.4} lesion None recovery {'dbpedia': 91.14, 'amazon': 46.0, 'ag': 85.0} (653s)
+done O2_s0 in 653s
+[run_x3] O2_s1 attempt 1 (03:10)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 9686.31it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+after_1_dbpedia: acc {'dbpedia': 98.43, 'amazon': 23.6, 'ag': 55.0, 'yahoo': 43.0} probe {'dbpedia': 98.43, 'amazon': 38.0, 'ag': 86.5, 'yahoo': 62.8} lesion {'base': 98.43, 'activation': 19.14, 'taylor': 11.57, 'use': 2.0, 'fisher': 5.57, 'random': [0.14, 0.71, 0.0, 0.29, 0.0, -0.14, 0.29, 0.0, -0.14, 0.0]} recovery None (247s)
+after_2_amazon: acc {'dbpedia': 98.14, 'amazon': 47.6, 'ag': 44.5, 'yahoo': 36.0} probe {'dbpedia': 98.57, 'amazon': 44.8, 'ag': 85.5, 'yahoo': 63.8} lesion {'base': 47.6, 'activation': 25.6, 'taylor': 25.6, 'use': 9.6, 'fisher': 23.2, 'random': [1.6, 1.6, 1.2, 7.2, -1.2, 2.0, 0.8, 2.4, -0.4, 1.2]} recovery {'dbpedia': 96.29} (381s)
+after_3_ag: acc {'dbpedia': 96.43, 'amazon': 46.8, 'ag': 89.0, 'yahoo': 23.4} probe {'dbpedia': 97.71, 'amazon': 48.4, 'ag': 87.0, 'yahoo': 62.0} lesion {'base': 89.0, 'activation': 17.5, 'taylor': 16.0, 'use': 2.0, 'fisher': 37.5, 'random': [0.5, 1.0, 1.5, 0.5, -0.5, -0.5, 0.0, 0.0, -0.5, 0.0]} recovery {'dbpedia': 94.14, 'amazon': 46.8} (507s)
+after_4_yahoo: acc {'dbpedia': 94.43, 'amazon': 40.4, 'ag': 59.5, 'yahoo': 71.2} probe {'dbpedia': 97.71, 'amazon': 43.2, 'ag': 90.0, 'yahoo': 69.4} lesion None recovery {'dbpedia': 97.0, 'amazon': 44.4, 'ag': 88.0} (648s)
+done O2_s1 in 648s
+[run_x3] O2_s2 attempt 1 (03:21)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 11023.92it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+after_1_dbpedia: acc {'dbpedia': 98.43, 'amazon': 23.2, 'ag': 62.0, 'yahoo': 35.0} probe {'dbpedia': 98.86, 'amazon': 36.0, 'ag': 90.5, 'yahoo': 58.2} lesion {'base': 98.43, 'activation': 13.71, 'taylor': 7.43, 'use': 1.43, 'fisher': 5.86, 'random': [-0.29, -0.14, 0.14, 0.0, 0.14, 0.0, -0.14, 0.14, 0.0, -0.29]} recovery None (248s)
+after_2_amazon: acc {'dbpedia': 98.29, 'amazon': 44.8, 'ag': 49.0, 'yahoo': 28.4} probe {'dbpedia': 98.57, 'amazon': 43.6, 'ag': 86.0, 'yahoo': 56.0} lesion {'base': 44.8, 'activation': 18.0, 'taylor': 16.8, 'use': 6.0, 'fisher': 16.0, 'random': [-1.2, -2.0, -2.0, -1.6, -0.4, -3.6, -2.0, 1.6, -1.2, -3.2]} recovery {'dbpedia': 97.29} (384s)
+after_3_ag: acc {'dbpedia': 97.57, 'amazon': 48.8, 'ag': 91.0, 'yahoo': 22.6} probe {'dbpedia': 99.0, 'amazon': 45.2, 'ag': 90.0, 'yahoo': 63.2} lesion {'base': 91.0, 'activation': 9.5, 'taylor': 8.0, 'use': 0.5, 'fisher': 21.5, 'random': [1.5, 0.0, 1.0, 1.0, 2.0, 0.0, 1.5, 1.0, 0.5, 0.0]} recovery {'dbpedia': 96.43, 'amazon': 44.4} (512s)
+after_4_yahoo: acc {'dbpedia': 89.86, 'amazon': 44.4, 'ag': 51.0, 'yahoo': 67.0} probe {'dbpedia': 98.71, 'amazon': 46.0, 'ag': 90.5, 'yahoo': 66.0} lesion None recovery {'dbpedia': 95.86, 'amazon': 44.4, 'ag': 88.0} (653s)
+done O2_s2 in 653s
+[run_x3] O3_s0 attempt 1 (03:33)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 7593.54it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+after_1_yahoo: acc {'yahoo': 67.4, 'amazon': 18.4, 'ag': 49.0, 'dbpedia': 54.43} probe {'yahoo': 65.8, 'amazon': 36.0, 'ag': 85.5, 'dbpedia': 97.29} lesion {'base': 67.4, 'activation': 14.4, 'taylor': 19.4, 'use': 12.4, 'fisher': 21.6, 'random': [1.2, 0.8, 1.2, 1.0, -0.6, 0.0, -0.2, 0.0, 0.2, 0.6]} recovery None (291s)
+after_2_amazon: acc {'yahoo': 66.0, 'amazon': 51.6, 'ag': 49.0, 'dbpedia': 60.71} probe {'yahoo': 65.0, 'amazon': 48.8, 'ag': 85.5, 'dbpedia': 97.57} lesion {'base': 51.6, 'activation': 23.2, 'taylor': 23.6, 'use': 12.4, 'fisher': 20.8, 'random': [0.8, 0.0, 3.2, 1.2, 0.4, -0.4, 0.8, 1.2, 2.4, 0.8]} recovery {'yahoo': 65.8} (431s)
+after_3_ag: acc {'yahoo': 41.2, 'amazon': 51.2, 'ag': 91.5, 'dbpedia': 62.86} probe {'yahoo': 64.6, 'amazon': 46.4, 'ag': 90.5, 'dbpedia': 96.86} lesion {'base': 91.5, 'activation': 1.5, 'taylor': 4.0, 'use': 4.5, 'fisher': 13.0, 'random': [0.5, 0.0, 2.0, 2.5, 0.0, 0.0, 0.0, 2.0, 1.0, 2.5]} recovery {'yahoo': 61.4, 'amazon': 46.8} (561s)
+after_4_dbpedia: acc {'yahoo': 58.8, 'amazon': 48.8, 'ag': 89.5, 'dbpedia': 98.29} probe {'yahoo': 63.0, 'amazon': 42.8, 'ag': 88.5, 'dbpedia': 98.57} lesion None recovery {'yahoo': 61.6, 'amazon': 49.6, 'ag': 90.5} (685s)
+done O3_s0 in 685s
+[run_x3] O3_s1 attempt 1 (03:45)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 11361.89it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+after_1_yahoo: acc {'yahoo': 71.0, 'amazon': 25.6, 'ag': 50.0, 'dbpedia': 63.0} probe {'yahoo': 66.6, 'amazon': 40.4, 'ag': 88.5, 'dbpedia': 95.71} lesion {'base': 71.0, 'activation': 28.0, 'taylor': 28.2, 'use': 21.8, 'fisher': 40.6, 'random': [0.0, 1.0, 1.8, 5.2, 0.6, 2.0, 0.0, 1.0, 0.2, 0.6]} recovery None (288s)
+after_2_amazon: acc {'yahoo': 69.6, 'amazon': 48.4, 'ag': 56.5, 'dbpedia': 61.0} probe {'yahoo': 66.8, 'amazon': 45.2, 'ag': 87.5, 'dbpedia': 96.86} lesion {'base': 48.4, 'activation': 20.4, 'taylor': 22.8, 'use': 10.0, 'fisher': 23.6, 'random': [0.0, 0.8, -1.2, 6.0, -2.8, 3.2, 1.2, 7.2, 0.0, -0.4]} recovery {'yahoo': 70.2} (424s)
+after_3_ag: acc {'yahoo': 51.4, 'amazon': 49.2, 'ag': 89.0, 'dbpedia': 72.43} probe {'yahoo': 66.6, 'amazon': 46.4, 'ag': 88.0, 'dbpedia': 96.86} lesion {'base': 89.0, 'activation': 8.5, 'taylor': 5.5, 'use': 4.0, 'fisher': 31.0, 'random': [0.0, 0.5, 0.0, 0.5, -0.5, 0.5, 0.0, 0.5, 0.0, 0.0]} recovery {'yahoo': 69.8, 'amazon': 46.4} (552s)
+after_4_dbpedia: acc {'yahoo': 60.4, 'amazon': 42.8, 'ag': 86.0, 'dbpedia': 97.86} probe {'yahoo': 68.2, 'amazon': 46.0, 'ag': 86.5, 'dbpedia': 97.0} lesion None recovery {'yahoo': 67.0, 'amazon': 44.0, 'ag': 87.0} (674s)
+done O3_s1 in 674s
+[run_x3] O3_s2 attempt 1 (03:57)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 148/148 [00:00<00:00, 12043.95it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+after_1_yahoo: acc {'yahoo': 67.6, 'amazon': 21.2, 'ag': 49.0, 'dbpedia': 61.43} probe {'yahoo': 66.0, 'amazon': 35.2, 'ag': 84.0, 'dbpedia': 97.14} lesion {'base': 67.6, 'activation': 16.4, 'taylor': 20.6, 'use': 9.8, 'fisher': 32.2, 'random': [-0.4, 0.2, -0.8, 1.2, 1.0, -0.4, -1.2, -0.2, 0.2, 0.8]} recovery None (292s)
+after_2_amazon: acc {'yahoo': 65.6, 'amazon': 48.0, 'ag': 53.0, 'dbpedia': 63.29} probe {'yahoo': 66.6, 'amazon': 42.4, 'ag': 90.0, 'dbpedia': 97.43} lesion {'base': 48.0, 'activation': 20.0, 'taylor': 22.0, 'use': 6.4, 'fisher': 20.8, 'random': [2.0, 3.6, 4.0, -0.4, 4.4, 2.4, 1.6, 1.2, 1.6, 0.8]} recovery {'yahoo': 66.2} (431s)
+after_3_ag: acc {'yahoo': 42.6, 'amazon': 45.6, 'ag': 92.5, 'dbpedia': 70.29} probe {'yahoo': 64.2, 'amazon': 44.8, 'ag': 91.0, 'dbpedia': 97.14} lesion {'base': 92.5, 'activation': 16.0, 'taylor': 18.0, 'use': 3.0, 'fisher': 16.5, 'random': [0.5, 0.0, 0.5, 0.0, 1.0, 0.0, -0.5, 0.0, 1.5, 0.0]} recovery {'yahoo': 63.8, 'amazon': 42.4} (562s)
+after_4_dbpedia: acc {'yahoo': 57.6, 'amazon': 41.2, 'ag': 88.5, 'dbpedia': 97.86} probe {'yahoo': 66.4, 'amazon': 39.6, 'ag': 92.5, 'dbpedia': 98.57} lesion None recovery {'yahoo': 59.8, 'amazon': 37.6, 'ag': 89.0} (684s)
+done O3_s2 in 684s
+{
+  "primary": "fisher",
+  "lesion_summary": {
+    "activation": {
+      "valid": 26,
+      "n": 27,
+      "frac": 0.9629629629629629,
+      "mean_drop": 18.56740740740741
+    },
+    "taylor": {
+      "valid": 27,
+      "n": 27,
+      "frac": 1.0,
+      "mean_drop": 16.494074074074074
+    },
+    "use": {
+      "valid": 25,
+      "n": 27,
+      "frac": 0.9259259259259259,
+      "mean_drop": 6.597777777777778
+    },
+    "fisher": {
+      "valid": 27,
+      "n": 27,
+      "frac": 1.0,
+      "mean_drop": 20.55333333333333
+    }
+  },
+  "n_runs": 9,
+  "n_pairs": 54,
+  "M": true,
+  "P1": false,
+  "P2": false,
+  "P1_detail": {
+    "diff": 0.012891416207603201,
+    "lo": -0.024976803543407707,
+    "hi": 0.05864128163383011,
+    "rho_x": 0.28864567413947223,
+    "rho_base": 0.27575425793186903
+  },
+  "P2_detail": {
+    "diff": 0.014950991578048745,
+    "lo": -0.02396489235318916,
+    "hi": 0.06230913704685213,
+    "rho_x": 0.28864567413947223,
+    "rho_base": 0.2736946825614235
+  },
+  "exploratory": {
+    "probe_P1": {
+      "diff": 0.023705931684396497,
+      "lo": -0.024600010858708204,
+      "hi": 0.05814930132100888,
+      "rho_x": 0.21644546320535926,
+      "rho_base": 0.19273953152096276
+    },
+    "probe_P2": {
+      "diff": 0.02069020124467455,
+      "lo": -0.026058661493624513,
+      "hi": 0.05521961539274842,
+      "rho_x": 0.21644546320535926,
+      "rho_base": 0.1957552619606847
+    },
+    "other_scores": {
+      "activation": {
+        "rho_W": 0.3081353595894287
+      },
+      "taylor": {
+        "rho_W": 0.29947751497663005
+      },
+      "use": {
+        "rho_W": 0.30832606101261806
+      }
+    },
+    "recovery_and_layer_probe": {
+      "mean_F": 7.17,
+      "mean_F_recov": 4.116296296296296,
+      "mean_F_resid": 3.0537037037037056,
+      "mean_rec_adv": 5.377037037037037,
+      "F_resid_P1": {
+        "diff": -0.004233652371969376,
+        "lo": -0.04151619361948348,
+        "hi": 0.030148915468681568,
+        "rho_x": 0.3113832249077326,
+        "rho_base": 0.315616877279702
+      },
+      "F_resid_P2": {
+        "diff": -0.006369549064134172,
+        "lo": -0.04095923348459485,
+        "hi": 0.02646401946053223,
+        "rho_x": 0.3113832249077326,
+        "rho_base": 0.3177527739718668
+      },
+      "F_recov_P1": {
+        "diff": 0.034751767265947836,
+        "lo": -0.014315316983895428,
+        "hi": 0.0944332298280241,
+        "rho_x": 0.13530682600693406,
+        "rho_base": 0.10055505874098622
+      },
+      "F_recov_P2": {
+        "diff": 0.0366972558834707,
+        "lo": -0.0134380533783484,
+        "hi": 0.09581097646768344,
+        "rho_x": 0.13530682600693406,
+        "rho_base": 0.09860957012346336
+      },
+      "mean_F_probe_best": 0.8644444444444439,
+      "probe_best_P1": {
+        "diff": -0.022254901811878947,
+        "lo": -0.0764583592725914,
+        "hi": 0.01836887216852351,
+        "rho_x": 0.08390441540739273,
+        "rho_base": 0.10615931721927167
+      },
+      "probe_best_P2": {
+        "diff": -0.02431624777730171,
+        "lo": -0.0799786673208028,
+        "hi": 0.017782572129711117,
+        "rho_x": 0.08390441540739273,
+        "rho_base": 0.10822066318469444
+      }
+    }
+  },
+  "verdict": "NO-GO",
+  "status": "closed-negative"
+}
