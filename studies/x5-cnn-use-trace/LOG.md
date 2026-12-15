@@ -1,6 +1,72 @@
 <!-- Lab log for study `x5-cnn-use-trace`. Newest entry first.
      Add an entry with `record.py log x5-cnn-use-trace`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-15 — Diagnostic (exploratory): the signals find the right channels, but freezing 30% of channels does not protect
+Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: server · Commit: 415c2c4 · Runs: 20261215-2017-intellisense08-EWISPro9900G-diag
+
+## Run
+- `experiments/x5_diag.py --seeds 0 1 2`, on the GPU, about 50 s per seed.
+- Two Split CIFAR-100 tasks of 5 classes (x5 main order), reduced ResNet-18, SGD at lr 0.03 with momentum 0.9, 5 epochs per task.
+- Validation data only. Exploratory: no criterion, and nothing here is part of x5's verdict.
+
+## Findings
+Means over 3 seeds; the seed values are in `x5_diag.json`. Task-1 accuracy after training is 57.3 (54.8–60.8).
+
+**1. The use trace is not mostly early noise.** 26% of it is gathered in the first 20% of steps, only slightly front-loaded. Candidate reason 2 is not supported.
+
+**2. Every signal finds important channels in a CNN.** Silencing the top 10% of channels per layer drops task-1 accuracy by:
+
+| Signal | Drop |
+|---|---|
+| taylor | 35.9 |
+| act | 34.0 |
+| use_late | 32.0 |
+| use | 31.1 |
+| taylor_end | 31.1 |
+| act_end | 29.5 |
+| fisher_end | 26.4 |
+| random | 17.9 |
+
+All signals beat random, and the gaps between signals are within seed noise. The use trace is lesion-valid in the CNN, so the signal is not the problem.
+
+**3. Per-task batch-norm statistics make forgetting worse under plain SGD.**
+- Shared BN: forgetting 11.2.
+- Restoring task 1's statistics after task 2: 24.8.
+- Per-task statistics (part C, "none"): 27.5.
+
+Old statistics no longer match weights that have moved. Per-task statistics only help when the weights are frozen. This argues **against** the x5 draft's per-task BN.
+
+**4. Hard-freezing the top 30% of channels per layer does not reduce forgetting beyond random.**
+
+| Channels frozen | Forgetting | Task-2 accuracy |
+|---|---|---|
+| none | 27.5 | — |
+| random | 23.2 | — |
+| use | 25.2 | — |
+| taylor_end | 26.4 | — |
+| fisher_end | 23.9 | — |
+| act | 29.3 | — |
+| all shared layers | 0.0 | 62.4 |
+
+The seed spread is about ±8. Even the best signal, with a perfect freeze, barely protects at the channel level. Candidate reason 3 (channel-level protection is too coarse or leaky) is supported.
+- A likely mechanism: a frozen channel's inputs come from unfrozen upstream channels, and its output is read by unfrozen downstream weights, so its function still changes.
+
+**Caveats:** 3 seeds, 2 tasks, a low base accuracy, and the B and C models are trained separately.
+
+**Implications for the x5 draft:**
+- The phase-1 signal sweep targets the wrong variable.
+- Per-task BN should go.
+- The question becomes whether *any* per-unit scheme can protect in a CNN: larger fractions, gating outgoing as well as incoming weights (path protection), and EWC as the reference.
+
+## Next
+- [ ] A second diagnostic (owner's call):
+  - shared BN;
+  - freeze fractions of 30%, 50% and 70%;
+  - incoming-only vs incoming-and-outgoing gating;
+  - EWC at a few λ;
+  - 5 seeds.
+- [ ] Redraft the x5 criteria with the owner after that.
+
 # 2026-12-15 — Odds reviewed; code for a two-phase design; a diagnostic before locking
 Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: laptop · Commit: — · Runs: none
 
