@@ -1,0 +1,70 @@
+# Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md
+# DRAFT 2026-12-15: criteria await the owner's approval. Nothing runs before approval.
+id: x5-cnn-use-trace
+title: "Does use-trace protection carry over from a small MLP to a CNN?"
+workstream: W7
+status: planned
+owner: [Dewmina Wijekoon]
+started: 2026-12-15
+summary: >-
+  In x1, slowing the learning of heavily used units reduced forgetting in a small fully connected network over 100
+  tasks. A supervisor asked whether it also works in a convolutional network. We test it on 20 image tasks, against
+  the standard methods and against the same gate fed by other importance signals.
+question: >-
+  In a convolutional network learning Split CIFAR-100 task by task, does gating each channel's plasticity by its
+  use trace (x1's rule) reduce forgetting compared with plain training and with EWC, SI, UPGD and NPC? Is the use
+  trace itself what helps, compared with the same gate fed by activation or Taylor importance?
+hypothesis: >-
+  x1 showed the use trace protects in an MLP (retention 51.3 against EWC 44.5 and UPGD 40.4) and passed its lesion
+  check. In x1 Part B's CNN, with 2 tasks and shared batch normalisation, it forgot as much as SGD (21.1 against
+  21.5) while EWC forgot about half as much (11.0). We expect that per-task normalisation statistics and a 20-task
+  stream let the trace build up and protect, so it beats SGD clearly. We do not expect it to beat EWC or NPC; NPC
+  (Paik et al. 2020) is a published per-neuron rule of the same kind, tested on CNNs.
+success_criterion: >-
+  DRAFT, for owner approval. Setting: Split CIFAR-100, 20 tasks of 5 classes in a fixed class order, task-incremental
+  (one output head per task, task identity given at test time). Reduced ResNet-18 (20 base channels, as in GEM and
+  A-GEM; channels are the units). Per-task batch-normalisation statistics; affine parameters shared and gated with
+  their channel. 5 epochs per task, plain SGD. 250 images per task are held out as validation. Tuning uses
+  validation data only, with 20 random configurations per method on seeds 0 and 1. Confirmation runs use seeds 42
+  to 46. The test split is read once, after confirmation.
+
+  Arms:
+  - SGD
+  - EWC
+  - SI
+  - UPGD
+  - NPC
+  - UT, x1's use-trace gate only: u += rate × mean|dL/dh|, plasticity exp(−u/κ), no homeostasis, no boost
+  - UT-shuffled, the control: UT's plasticity values, randomly permuted across the channels of each layer at every
+    step
+  - UT-act, the same gate with u += mean|h|
+  - UT-taylor, the same gate with u += mean|h · dL/dh|
+
+  Metrics on validation data:
+  - ACC: mean final accuracy over the 20 tasks.
+  - Forgetting: mean over tasks 1–19 of best accuracy minus final accuracy.
+  - Plasticity: mean accuracy on each task right after training it.
+
+  Checks. All paired by seed (n = 5), with t-distribution 95% confidence intervals:
+  - C1, it helps: UT's ACC is higher than SGD's, and the CI excludes zero.
+  - C2, mechanism: UT's ACC is higher than UT-shuffled's, and the CI excludes zero. Otherwise the gain comes from
+    an overall slower learning rate, not from which channels are protected.
+  - C3, validity by lesion: after task 10, silencing the 10% of channels whose trace grew most during task 10
+    lowers task-10 accuracy more than silencing random 10% sets (mean of 20 draws), on every seed.
+  - C4, affordable: UT's plasticity is at most 2.0 points below SGD's (mean).
+  - C5, competitive: the lower end of the CI of UT's ACC minus the best of EWC, SI, UPGD and NPC is above −1.0.
+
+  Signal comparison, reported but not part of the verdict: ACC and forgetting of UT, UT-act and UT-taylor, and the
+  C3 lesion check run for each.
+
+  Verdict rules:
+  - GO (closed-positive) if C1 to C5 hold. Use-trace protection carries over to CNNs at a competitive level.
+  - NARROW if C1 to C4 hold and C5 fails. It works in CNNs but is not competitive with the published methods. We
+    report the use trace as MLP-strong and CNN-weak.
+  - NO-GO (closed-negative) if C1 or C2 fails. The x1 result does not carry over to CNNs, and the x1 claim is
+    narrowed to MLPs. If UT-act or UT-taylor passes C1, it is reported as exploratory.
+  - Any other combination is closed-inconclusive.
+  x5 is a W7 study on its own. Its verdict does not change the design of d1 (Edge-CL), by the owner's decision of
+  2026-12-15.
+criterion: pre_registered
+code: [exccl/layers.py, exccl/resnet.py, exccl/cifar_pairs.py, experiments/x1_link.py]

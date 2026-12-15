@@ -23,16 +23,17 @@ class Feeder:
 
 
 class BasicBlock(nn.Module):
-    def __init__(self, cin: int, planes: int, stride: int, act: Callable[[int], nn.Module], reg: list):
+    def __init__(self, cin: int, planes: int, stride: int, act: Callable[[int], nn.Module], reg: list,
+                 norm: Callable[[int], nn.Module] = nn.BatchNorm2d):
         super().__init__()
         self.conv1 = nn.Conv2d(cin, planes, 3, stride, 1, bias=False)
-        self.bn1 = nn.BatchNorm2d(planes)
+        self.bn1 = norm(planes)
         self.act1 = act(planes)
         self.conv2 = nn.Conv2d(planes, planes, 3, 1, 1, bias=False)
-        self.bn2 = nn.BatchNorm2d(planes)
+        self.bn2 = norm(planes)
         self.shortcut = nn.Sequential()
         if stride != 1 or cin != planes:
-            self.shortcut = nn.Sequential(nn.Conv2d(cin, planes, 1, stride, bias=False), nn.BatchNorm2d(planes))
+            self.shortcut = nn.Sequential(nn.Conv2d(cin, planes, 1, stride, bias=False), norm(planes))
         self.act2 = act(planes)
         self._reg = reg
 
@@ -54,17 +55,17 @@ class ReducedResNet18(nn.Module):
     """Multi-head reduced ResNet-18; `task` selects the output head (task-incremental)."""
 
     def __init__(self, act: Callable[[int], nn.Module] = lambda c: nn.ReLU(), n_heads: int = 2,
-                 n_classes: int = 5, nf: int = 20):
+                 n_classes: int = 5, nf: int = 20, norm: Callable[[int], nn.Module] = nn.BatchNorm2d):
         super().__init__()
         self.units: list[tuple[nn.Module, list[Feeder]]] = []
         self.conv1 = nn.Conv2d(3, nf, 3, 1, 1, bias=False)
-        self.bn1 = nn.BatchNorm2d(nf)
+        self.bn1 = norm(nf)
         self.act1 = act(nf)
         self.units.append((self.act1, [Feeder(self.conv1, None), Feeder(self.bn1, None)]))
         blocks, cin, prev = [], nf, self.act1
         for planes, stride in ((nf, 1), (2 * nf, 2), (4 * nf, 2), (8 * nf, 2)):
             for s in (stride, 1):
-                b = BasicBlock(cin, planes, s, act, self.units)
+                b = BasicBlock(cin, planes, s, act, self.units, norm)
                 prev = b.register(prev)
                 blocks.append(b)
                 cin = planes
