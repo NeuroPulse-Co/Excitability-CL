@@ -1,0 +1,6 @@
+check,pass,value,threshold,detail
+A1,False,90.34880000000001,91.71860000000001,"P exc 90.35 vs max(lbn 91.18, cbp 92.72) - 1"
+A2 vs lbn,True,16.892360000000004,0.0,"R diff 16.89 [13.42, 20.36]"
+A2 vs upgd,True,10.88786,0.0,"R diff 10.89 [6.88, 14.89]"
+A3,True,19.77728,0.0,"R exc - no_trace 19.78 [14.81, 24.75]"
+A4,True,73.9139,0.0,s42: top 79.83 vs random 6.78; s43: top 80.82 vs random 6.39; s44: top 79.30 vs random 4.73; s45: top 80.87 vs random 8.85; s46: top 81.06 vs random 5.56

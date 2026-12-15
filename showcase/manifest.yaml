@@ -1,5 +1,64 @@
 repo: Excitability-CL
-generated_by: record.py 1.0.0
-workstreams: []
-studies: []
-posts: []
+generated_by: record.py 1.1.0
+workstreams:
+- W7
+studies:
+- id: x1-excitability-pilot
+  title: Can one excitability state per unit allocate, link, protect and keep learning?
+  workstream: W7
+  status: closed-inconclusive
+  summary: Brains recruit their most excitable neurons when they store a new memory, and that excitability
+    lingers, so memories learned close together share neurons. We give every unit of a deep network a
+    self-regulating excitability, plus a slow trace of how much the unit has been used, and test whether
+    these two variables alone let the network keep learning over a long stream of tasks, remember old
+    tasks, and reuse recent units for related tasks. It needs no task labels, masks, resets or weight
+    penalties.
+  page: studies/x1-excitability-pilot.md
+- id: x2-unit-cascade
+  title: Can a multi-timescale use trace per unit release capacity without forgetting?
+  workstream: W7
+  status: closed-negative
+  summary: In x1, a trace of how much each unit had been used, which slowed learning on busy units, protected
+    old tasks well but never let go, so the network slowly ran out of room for new tasks. Synapses in
+    the brain consolidate memories through a chain of hidden variables on many timescales, which lets
+    them forget slowly and gracefully. We give each unit such a chain and test whether it keeps the protection,
+    frees capacity, and beats a single forgetting rate.
+  page: studies/x2-unit-cascade.md
+- id: x3-lm-forgetting
+  title: Where does forgetting live in a small pretrained language model?
+  workstream: W7
+  status: closed-negative
+  summary: When a pretrained language model is fine-tuned on one task after another, it loses earlier
+    skills, and some far more than others. After each task we map which neurons the task depends on, check
+    the map by silencing those neurons, and then ask whether forgetting is explained by how much later
+    training changed exactly those neurons, rather than by how much the network changed overall.
+  page: studies/x3-lm-forgetting.md
+- id: x4-use-maps
+  title: Does a use map computed from a language model's own pretraining data mark the neurons its general
+    ability depends on?
+  workstream: W7
+  status: closed-inconclusive
+  summary: 'We run Pythia-160M over a sample of the text it was trained on and give every neuron of its
+    feed-forward layers a "use" score: how active it is times how much the loss depends on it. Then we
+    silence the highest-scoring neurons and check whether the model''s general language ability suffers
+    far more than when random neurons are silenced, and at least as much as for other ways of scoring
+    neurons. Only a map that passes this test is worth using to protect a model during later fine-tuning.'
+  page: studies/x4-use-maps.md
+posts:
+- file: posts/2026-12-15-x1-excitability-pilot.md
+  title: Can one excitability state per unit allocate, link, protect and keep learning?
+  date: '2026-12-15'
+  draft: true
+- file: posts/2026-12-15-x2-unit-cascade.md
+  title: Can a multi-timescale use trace per unit release capacity without forgetting?
+  date: '2026-12-15'
+  draft: true
+- file: posts/2026-12-15-x3-lm-forgetting.md
+  title: Where does forgetting live in a small pretrained language model?
+  date: '2026-12-15'
+  draft: true
+- file: posts/2026-12-15-x4-use-maps.md
+  title: Does a use map computed from a language model's own pretraining data mark the neurons its general
+    ability depends on?
+  date: '2026-12-15'
+  draft: true
