@@ -1,0 +1,19 @@
+id: 20261215-2038-intellisense08-EWISPro9900G-diag2
+study: x5-cnn-use-trace
+author: Dewmina Wijekoon
+host: intellisense08-EWISPro9900G
+started: '2026-12-15T20:38:45+05:30'
+finished: '2026-12-15T20:49:29+05:30'
+exit_code: 0
+commit: 42669c9
+branch: main
+dirty: false
+command: bash -c /home/yutharsan/NeuroPulseCo/Excitability-CL/.venv-lm/bin/python experiments/x5_diag2.py
+  --seeds 0 1 2 3 4 --data /home/yutharsan/NeuroPulseCo/ASF-S/cifar100/data --out $NP_RUN_DIR
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x5-cnn-use-trace/20261215-2038-intellisense08-EWISPro9900G-diag2
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+duration_min: 10.73

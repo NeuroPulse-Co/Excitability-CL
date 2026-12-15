@@ -1,6 +1,74 @@
 <!-- Lab log for study `x5-cnn-use-trace`. Newest entry first.
      Add an entry with `record.py log x5-cnn-use-trace`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-15 — Diagnostic 2 (exploratory): with shared batch norm, use-trace channel protection works; diagnostic 1's negative was mostly a per-task-BN artefact
+Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: server · Commit: 42669c9 · Runs: 20261215-2038-intellisense08-EWISPro9900G-diag2
+
+## Run
+- `experiments/x5_diag2.py --seeds 0 1 2 3 4`: two tasks, **shared** BatchNorm, 10 epochs per task, about 2 min per seed. Validation only, exploratory.
+- Task-1 accuracy is 64.4 (59.6–68.4).
+
+## Findings
+**Forgetting of task 1, and task-2 accuracy.** Mean ± sd over 5 seeds.
+
+| Arm | Forgetting | Task-2 acc |
+|---|---|---|
+| none (SGD) | 15.6 ± 3.6 | 83.0 |
+| all frozen (shared-BN drift floor) | 4.4 ± 2.7 | 68.0 |
+| EWC λ=10 | 12.3 ± 4.9 | 83.4 |
+| EWC λ=100 | 12.8 ± 4.0 | 79.5 |
+| EWC λ=1000 | 7.5 ± 3.0 | 76.2 |
+| EWC λ=10000 | 44.4 ± 3.3 | 20.0 (diverged) |
+
+**Hard freeze of the top x% of channels per layer.** Forgetting, with task-2 accuracy in brackets:
+
+| Fraction | use (in / inout) | taylor (in / inout) | random (in / inout) |
+|---|---|---|---|
+| 30% | 11.1 / 9.3 | 11.8 / 10.2 | 14.7 / 14.6 |
+| 50% | 9.1 / 6.2 (80.6) | 10.5 / 8.0 | 12.4 / 10.4 |
+| 70% | 5.6 (81.5) / 4.1 (80.2) | 7.9 / 5.0 | 9.0 / 5.8 |
+
+**Use minus random, paired 95% CI (forgetting):**
+
+| Setting | Difference |
+|---|---|
+| 30 in | −3.6 [−7.7, +0.5] |
+| 30 inout | −5.3 [−10.8, +0.2] |
+| 50 in | −3.3 [−6.6, 0.0] |
+| 50 inout | −4.2 [−7.8, −0.6] |
+| 70 in | −3.4 [−5.5, −1.3] |
+| 70 inout | −1.7 [−5.2, +1.8] |
+
+Taylor 30 in: −3.0 [−4.3, −1.6].
+
+**What this shows:**
+- **Which channels are protected matters.** The use trace beats random by about 3–5 points at most fractions, and several CIs exclude 0.
+- **Protecting enough of the network works.** Use, 70%, incoming only: forgetting 15.6 → 5.6, near the drift floor of 4.4, at a cost of 1.5 points of task-2 accuracy. That is a better trade than the best EWC (7.5 forgetting for 6.8 points of task-2 accuracy).
+- **Path gating (incoming + outgoing) helps by about 2 points on average.** Most CIs include 0.
+- **The use trace is as good as or better than Taylor here.**
+
+**Correction to diagnostic 1.** "Channel-level protection does not work" was wrong as a general claim. With per-task BN statistics and 5 epochs it failed. With shared BN and 10 epochs it works. The per-task statistics, which go stale as the weights move, are the likely cause.
+
+**Revised suspects for x1 Part B's CNN failure** (that run used shared BN):
+- the soft gate's strength (κ was tuned on an accuracy objective over 2 tasks);
+- the homeostatic threshold and boost, which change what units output.
+
+Neither is in x5's plain gate.
+
+**Caveats:**
+- Only two tasks.
+- A hard freeze chosen after task 1, not EXC's soft gate. Over 20 tasks, freezing 70% per task is not sustainable; capacity is the real question.
+- EWC was searched over only 4 values of λ.
+- n = 5.
+
+**Implications for the x5 draft:**
+- Use shared BN.
+- Use a plain gate.
+- Focus on protection strength and capacity over 20 tasks, not on the choice of signal.
+
+## Next
+- [ ] Redraft the x5 criteria with the owner: shared BN, fewer signal variants, κ range covering strong protection, and capacity measures.
+
 # 2026-12-15 — Diagnostic (exploratory): the signals find the right channels, but freezing 30% of channels does not protect
 Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: server · Commit: 415c2c4 · Runs: 20261215-2017-intellisense08-EWISPro9900G-diag
 

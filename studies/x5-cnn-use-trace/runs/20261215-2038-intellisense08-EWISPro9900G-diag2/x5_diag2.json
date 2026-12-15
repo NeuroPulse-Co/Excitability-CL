@@ -1,0 +1,517 @@
+[
+ {
+  "seed": 0,
+  "acc1": 64.8,
+  "runs": {
+   "none": {
+    "forgetting": 12.0,
+    "acc2": 83.2
+   },
+   "all": {
+    "forgetting": 5.599999999999994,
+    "acc2": 67.2
+   },
+   "ewc_10": {
+    "forgetting": 8.799999999999997,
+    "acc2": 86.8
+   },
+   "ewc_100": {
+    "forgetting": 10.799999999999997,
+    "acc2": 75.2
+   },
+   "ewc_1000": {
+    "forgetting": 7.199999999999996,
+    "acc2": 75.6
+   },
+   "ewc_10000": {
+    "forgetting": 44.8,
+    "acc2": 20.0
+   },
+   "use_30_in": {
+    "forgetting": 10.799999999999997,
+    "acc2": 84.8
+   },
+   "use_30_inout": {
+    "forgetting": 8.399999999999999,
+    "acc2": 81.2
+   },
+   "taylor_30_in": {
+    "forgetting": 12.0,
+    "acc2": 81.2
+   },
+   "taylor_30_inout": {
+    "forgetting": 9.199999999999996,
+    "acc2": 82.8
+   },
+   "random_30_in": {
+    "forgetting": 14.799999999999997,
+    "acc2": 82.8
+   },
+   "random_30_inout": {
+    "forgetting": 14.799999999999997,
+    "acc2": 82.8
+   },
+   "use_50_in": {
+    "forgetting": 12.0,
+    "acc2": 82.0
+   },
+   "use_50_inout": {
+    "forgetting": 4.799999999999997,
+    "acc2": 79.6
+   },
+   "taylor_50_in": {
+    "forgetting": 13.599999999999994,
+    "acc2": 81.2
+   },
+   "taylor_50_inout": {
+    "forgetting": 10.0,
+    "acc2": 82.8
+   },
+   "random_50_in": {
+    "forgetting": 13.199999999999996,
+    "acc2": 85.6
+   },
+   "random_50_inout": {
+    "forgetting": 8.799999999999997,
+    "acc2": 80.8
+   },
+   "use_70_in": {
+    "forgetting": 6.799999999999997,
+    "acc2": 78.4
+   },
+   "use_70_inout": {
+    "forgetting": 4.399999999999999,
+    "acc2": 78.0
+   },
+   "taylor_70_in": {
+    "forgetting": 12.0,
+    "acc2": 81.6
+   },
+   "taylor_70_inout": {
+    "forgetting": 5.199999999999996,
+    "acc2": 80.8
+   },
+   "random_70_in": {
+    "forgetting": 9.199999999999996,
+    "acc2": 83.2
+   },
+   "random_70_inout": {
+    "forgetting": 6.399999999999999,
+    "acc2": 80.4
+   }
+  },
+  "seconds": 129.13506960868835
+ },
+ {
+  "seed": 1,
+  "acc1": 63.2,
+  "runs": {
+   "none": {
+    "forgetting": 14.0,
+    "acc2": 80.4
+   },
+   "all": {
+    "forgetting": 4.800000000000004,
+    "acc2": 71.6
+   },
+   "ewc_10": {
+    "forgetting": 6.0,
+    "acc2": 80.8
+   },
+   "ewc_100": {
+    "forgetting": 8.800000000000004,
+    "acc2": 77.6
+   },
+   "ewc_1000": {
+    "forgetting": 7.200000000000003,
+    "acc2": 76.0
+   },
+   "ewc_10000": {
+    "forgetting": 43.2,
+    "acc2": 20.0
+   },
+   "use_30_in": {
+    "forgetting": 13.200000000000003,
+    "acc2": 79.6
+   },
+   "use_30_inout": {
+    "forgetting": 9.600000000000001,
+    "acc2": 82.0
+   },
+   "taylor_30_in": {
+    "forgetting": 9.200000000000003,
+    "acc2": 80.8
+   },
+   "taylor_30_inout": {
+    "forgetting": 10.0,
+    "acc2": 80.4
+   },
+   "random_30_in": {
+    "forgetting": 12.800000000000004,
+    "acc2": 80.4
+   },
+   "random_30_inout": {
+    "forgetting": 9.200000000000003,
+    "acc2": 75.6
+   },
+   "use_50_in": {
+    "forgetting": 9.200000000000003,
+    "acc2": 82.0
+   },
+   "use_50_inout": {
+    "forgetting": 8.400000000000006,
+    "acc2": 78.4
+   },
+   "taylor_50_in": {
+    "forgetting": 12.0,
+    "acc2": 84.0
+   },
+   "taylor_50_inout": {
+    "forgetting": 9.200000000000003,
+    "acc2": 80.0
+   },
+   "random_50_in": {
+    "forgetting": 10.400000000000006,
+    "acc2": 81.6
+   },
+   "random_50_inout": {
+    "forgetting": 12.0,
+    "acc2": 81.6
+   },
+   "use_70_in": {
+    "forgetting": 7.200000000000003,
+    "acc2": 82.0
+   },
+   "use_70_inout": {
+    "forgetting": 4.400000000000006,
+    "acc2": 82.8
+   },
+   "taylor_70_in": {
+    "forgetting": 8.0,
+    "acc2": 80.8
+   },
+   "taylor_70_inout": {
+    "forgetting": 5.200000000000003,
+    "acc2": 81.2
+   },
+   "random_70_in": {
+    "forgetting": 11.200000000000003,
+    "acc2": 84.0
+   },
+   "random_70_inout": {
+    "forgetting": 4.0,
+    "acc2": 78.4
+   }
+  },
+  "seconds": 128.19247555732727
+ },
+ {
+  "seed": 2,
+  "acc1": 66.0,
+  "runs": {
+   "none": {
+    "forgetting": 16.0,
+    "acc2": 84.0
+   },
+   "all": {
+    "forgetting": 8.0,
+    "acc2": 68.8
+   },
+   "ewc_10": {
+    "forgetting": 13.600000000000001,
+    "acc2": 80.0
+   },
+   "ewc_100": {
+    "forgetting": 11.600000000000001,
+    "acc2": 81.6
+   },
+   "ewc_1000": {
+    "forgetting": 10.0,
+    "acc2": 75.6
+   },
+   "ewc_10000": {
+    "forgetting": 46.0,
+    "acc2": 20.0
+   },
+   "use_30_in": {
+    "forgetting": 11.600000000000001,
+    "acc2": 82.0
+   },
+   "use_30_inout": {
+    "forgetting": 11.600000000000001,
+    "acc2": 82.4
+   },
+   "taylor_30_in": {
+    "forgetting": 11.600000000000001,
+    "acc2": 82.0
+   },
+   "taylor_30_inout": {
+    "forgetting": 11.200000000000003,
+    "acc2": 82.4
+   },
+   "random_30_in": {
+    "forgetting": 13.200000000000003,
+    "acc2": 82.8
+   },
+   "random_30_inout": {
+    "forgetting": 14.799999999999997,
+    "acc2": 84.4
+   },
+   "use_50_in": {
+    "forgetting": 8.399999999999999,
+    "acc2": 83.6
+   },
+   "use_50_inout": {
+    "forgetting": 9.200000000000003,
+    "acc2": 81.6
+   },
+   "taylor_50_in": {
+    "forgetting": 7.600000000000001,
+    "acc2": 83.6
+   },
+   "taylor_50_inout": {
+    "forgetting": 11.600000000000001,
+    "acc2": 82.4
+   },
+   "random_50_in": {
+    "forgetting": 14.399999999999999,
+    "acc2": 80.8
+   },
+   "random_50_inout": {
+    "forgetting": 9.200000000000003,
+    "acc2": 83.2
+   },
+   "use_70_in": {
+    "forgetting": 4.0,
+    "acc2": 82.0
+   },
+   "use_70_inout": {
+    "forgetting": 8.799999999999997,
+    "acc2": 82.0
+   },
+   "taylor_70_in": {
+    "forgetting": 8.0,
+    "acc2": 82.0
+   },
+   "taylor_70_inout": {
+    "forgetting": 9.600000000000001,
+    "acc2": 76.4
+   },
+   "random_70_in": {
+    "forgetting": 9.600000000000001,
+    "acc2": 80.4
+   },
+   "random_70_inout": {
+    "forgetting": 7.600000000000001,
+    "acc2": 81.2
+   }
+  },
+  "seconds": 128.54955744743347
+ },
+ {
+  "seed": 3,
+  "acc1": 68.4,
+  "runs": {
+   "none": {
+    "forgetting": 21.60000000000001,
+    "acc2": 84.0
+   },
+   "all": {
+    "forgetting": 2.4000000000000057,
+    "acc2": 65.6
+   },
+   "ewc_10": {
+    "forgetting": 18.400000000000006,
+    "acc2": 86.4
+   },
+   "ewc_100": {
+    "forgetting": 13.600000000000009,
+    "acc2": 84.8
+   },
+   "ewc_1000": {
+    "forgetting": 10.400000000000006,
+    "acc2": 76.8
+   },
+   "ewc_10000": {
+    "forgetting": 48.400000000000006,
+    "acc2": 20.0
+   },
+   "use_30_in": {
+    "forgetting": 15.600000000000009,
+    "acc2": 84.4
+   },
+   "use_30_inout": {
+    "forgetting": 13.200000000000003,
+    "acc2": 84.8
+   },
+   "taylor_30_in": {
+    "forgetting": 17.60000000000001,
+    "acc2": 85.2
+   },
+   "taylor_30_inout": {
+    "forgetting": 12.800000000000004,
+    "acc2": 84.4
+   },
+   "random_30_in": {
+    "forgetting": 20.000000000000007,
+    "acc2": 82.8
+   },
+   "random_30_inout": {
+    "forgetting": 18.800000000000004,
+    "acc2": 82.8
+   },
+   "use_50_in": {
+    "forgetting": 11.200000000000003,
+    "acc2": 84.8
+   },
+   "use_50_inout": {
+    "forgetting": 8.400000000000006,
+    "acc2": 81.2
+   },
+   "taylor_50_in": {
+    "forgetting": 14.800000000000004,
+    "acc2": 85.2
+   },
+   "taylor_50_inout": {
+    "forgetting": 3.200000000000003,
+    "acc2": 87.2
+   },
+   "random_50_in": {
+    "forgetting": 12.800000000000004,
+    "acc2": 86.4
+   },
+   "random_50_inout": {
+    "forgetting": 13.600000000000009,
+    "acc2": 88.4
+   },
+   "use_70_in": {
+    "forgetting": 8.800000000000004,
+    "acc2": 82.0
+   },
+   "use_70_inout": {
+    "forgetting": 2.8000000000000114,
+    "acc2": 81.6
+   },
+   "taylor_70_in": {
+    "forgetting": 8.800000000000004,
+    "acc2": 86.0
+   },
+   "taylor_70_inout": {
+    "forgetting": 5.200000000000003,
+    "acc2": 80.4
+   },
+   "random_70_in": {
+    "forgetting": 10.000000000000007,
+    "acc2": 84.8
+   },
+   "random_70_inout": {
+    "forgetting": 8.800000000000004,
+    "acc2": 82.4
+   }
+  },
+  "seconds": 127.84578847885132
+ },
+ {
+  "seed": 4,
+  "acc1": 59.6,
+  "runs": {
+   "none": {
+    "forgetting": 14.399999999999999,
+    "acc2": 83.6
+   },
+   "all": {
+    "forgetting": 1.2000000000000028,
+    "acc2": 66.8
+   },
+   "ewc_10": {
+    "forgetting": 14.800000000000004,
+    "acc2": 83.2
+   },
+   "ewc_100": {
+    "forgetting": 19.200000000000003,
+    "acc2": 78.4
+   },
+   "ewc_1000": {
+    "forgetting": 2.8000000000000043,
+    "acc2": 77.2
+   },
+   "ewc_10000": {
+    "forgetting": 39.6,
+    "acc2": 20.0
+   },
+   "use_30_in": {
+    "forgetting": 4.399999999999999,
+    "acc2": 84.0
+   },
+   "use_30_inout": {
+    "forgetting": 3.6000000000000014,
+    "acc2": 84.8
+   },
+   "taylor_30_in": {
+    "forgetting": 8.399999999999999,
+    "acc2": 84.8
+   },
+   "taylor_30_inout": {
+    "forgetting": 7.600000000000001,
+    "acc2": 80.8
+   },
+   "random_30_in": {
+    "forgetting": 12.800000000000004,
+    "acc2": 82.4
+   },
+   "random_30_inout": {
+    "forgetting": 15.200000000000003,
+    "acc2": 82.4
+   },
+   "use_50_in": {
+    "forgetting": 4.800000000000004,
+    "acc2": 82.8
+   },
+   "use_50_inout": {
+    "forgetting": 0.3999999999999986,
+    "acc2": 82.4
+   },
+   "taylor_50_in": {
+    "forgetting": 4.399999999999999,
+    "acc2": 85.2
+   },
+   "taylor_50_inout": {
+    "forgetting": 6.0,
+    "acc2": 82.8
+   },
+   "random_50_in": {
+    "forgetting": 11.200000000000003,
+    "acc2": 83.6
+   },
+   "random_50_inout": {
+    "forgetting": 8.399999999999999,
+    "acc2": 82.0
+   },
+   "use_70_in": {
+    "forgetting": 1.2000000000000028,
+    "acc2": 83.2
+   },
+   "use_70_inout": {
+    "forgetting": 0.0,
+    "acc2": 76.4
+   },
+   "taylor_70_in": {
+    "forgetting": 2.8000000000000043,
+    "acc2": 81.2
+   },
+   "taylor_70_inout": {
+    "forgetting": -0.3999999999999986,
+    "acc2": 77.2
+   },
+   "random_70_in": {
+    "forgetting": 5.200000000000003,
+    "acc2": 83.6
+   },
+   "random_70_inout": {
+    "forgetting": 2.0,
+    "acc2": 81.6
+   }
+  },
+  "seconds": 127.5614264011383
+ }
+]

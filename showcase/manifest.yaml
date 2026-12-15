@@ -45,6 +45,10 @@ studies:
     neurons. Only a map that passes this test is worth using to protect a model during later fine-tuning.'
   page: studies/x4-use-maps.md
 posts:
+- file: posts/2026-12-15-use-trace-in-a-cnn-feasibility.md
+  title: Does the use trace work in a convolutional network? Two feasibility tests
+  date: '2026-12-15'
+  draft: false
 - file: posts/2026-12-15-x1-excitability-pilot.md
   title: Can one excitability state per unit allocate, link, protect and keep learning?
   date: '2026-12-15'
