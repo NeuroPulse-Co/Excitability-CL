@@ -1,6 +1,79 @@
 <!-- Lab log for study `x5-cnn-use-trace`. Newest entry first.
      Add an entry with `record.py log x5-cnn-use-trace`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-17 — study.yaml redrafted: two stages, headline is lesion validity vs protection (awaiting approval)
+Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: laptop · Commit: — · Runs: —
+
+## Run
+- No runs. study.yaml rewritten after discussion with the owner (x5 first; discuss direction after it closes).
+
+## Findings
+- Changes from the 2026-12-15 draft: shared BN (per-task BN dropped); headline question changed from "does the use-trace gate carry over" to "does lesion validity predict protection"; two stages:
+  - Stage A, 2 tasks, set-level: 6 measures (use, taylor, act, fisher, magnitude, lesion oracle) + random sets, 3 budgets; lesion damage (mean-ablation) and protection (forgetting reduction from freezing the set) measured on the same sets; A1 = within-budget Spearman, A2 = best measure beats random (stopping rule).
+  - Stage B, 20 tasks: hard freeze with equal per-task share by the best stage-A measures, random, use; soft use gate; SGD, EWC, SI, NPC, PackNet. Held-out 10-task order.
+- Decisions taken by default (owner may change): AGS-CL represented by the activation measure, UCL not implemented; domain-incremental setting left to a later study; class-incremental readout reported as exploratory.
+- Known weakness: the "inout" freeze leaves free→frozen inputs changeable (leak), identical for all measures; PackNet's masking is the only leak-free arm.
+
+- **Owner decisions (2026-12-17):** "don't let any leak, do the study full with making no mistakes". Chosen: fix every artefact leak in all arms, keep stage A's partial freeze (its remaining change is the measured forgetting), make stage B's freeze arms fully leak-free isolation; keep the A2 stopping rule.
+- Leak audit of the diagnostic-2 freeze: (1) shared BN running statistics of frozen channels kept updating (the 4.4-point "all frozen" floor); (2) momentum/weight decay: not a leak there (new optimiser per task, no decay) but now guarded by snapshot restore; (3) no exactness check existed. Two further leak paths found for leak-free isolation: identity shortcuts in the ResNet (channels joined by a shortcut must share an owner) and shared BN statistics across tasks (isolation arms use per-task BN). Also fixed: the oracle measure now uses training images, not validation.
+- study.yaml updated with the leak-control, partial-freeze and isolation specifications, and the checks (bit-identical frozen tensors; "all" arm forgetting < 0.1; old-task logits unchanged within 1e-4).
+
+- A2 corrected before any data: testing the "best" measure picked from the same data inflates the result; now each of the five non-oracle measures is tested against random (one-sided paired t, Holm over five, alpha 0.05).
+- Stage A code written: `exccl/x5a.py` (ProbeUnit, FreezableBN2d, Freezer with grad masking + snapshot restore + bit-identity check, measures incl. oracle on training images), `experiments/x5_stageA.py` (runner, resumable, deterministic cuDNN, `--timing` mode reports seconds only, uses seed 0), `experiments/x5_stageA_analyse.py` (A1, A2 as pre-registered).
+- Tests: `tests/test_x5a.py`, 16 tests, full suite 132 + new pass. They cover: FreezableBN equals BatchNorm2d when nothing is frozen; frozen BN channels keep and use stored stats; freezer bit-identity with momentum and with weight decay; all-frozen gives identical old-task outputs; the check detects movement; mean/zero ablation and clearing; oracle equals a manual lesion; set sizes; end-to-end runner on fake tasks (protection arithmetic, determinism); analyser STRONG/ABSENT on synthetic data; Holm.
+- Bug caught by the tests before any run: the channel-means forward hook returned a value, which PyTorch uses as the module output; it would have corrupted the ablation means. Fixed.
+
+## Next
+- [ ] Owner approves the final criteria text.
+- [ ] Owner commits and pushes; server pulls; timing run (seed 0, seconds only) decides any pre-registered reduction.
+- [ ] Implement: measures (fisher, magnitude, oracle), mean-ablation lesion, set-level stage A runner, per-task-share freeze, PackNet; tests.
+- [ ] Timing run, then stage A on the server.
+
+# 2026-12-17 — Closest work read in full (UCL, AGS-CL, PackNet): novelty narrower than claimed; lesion check already exists in AGS-CL
+Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: laptop · Commit: — · Runs: —
+
+## Run
+- No runs. Cards rewritten from full text (agent): `knowledge-base/papers/{ahn-2019-ucl,jung-2020-ags-cl,mallya-2018-packnet}.md`; synthesis `knowledge-base/research_notes/x5-closest-work.md`. NPC AAAI version not reachable; card unchanged (arXiv v1 read).
+
+## Findings
+- **AGS-CL already lesion-tests its importance measure** (pruning by highest vs lowest vs random importance). So "lesion-validate importance before protecting" is not new as a check. What may still be open: whether lesion validity *across measures* predicts protection quality. Not yet searched.
+- AGS-CL importance is mean ReLU activation (our firing-rate factor without the gradient); it freezes important nodes and zeroes the outgoing weights of unimportant ones. Our diagnostic-2 freeze lacks that step: frozen channels still receive input from changing free channels, a likely source of the leftover 5.6 forgetting.
+- UCL protects incoming and outgoing weights; its ablation shows incoming-only forgets more. It also has an explicit plasticity-restoring term; without it accuracy collapses after about 3 tasks. Our no-decay soft gate can only close: most predictable failure over 20 tasks.
+- PackNet: masks later-task weights at inference (forgetting exactly 0 by construction); BN frozen after task 1; magnitude never compared with random. Its channel-level (Taylor) variant did much worse than weight-level magnitude.
+- No paper tests 20 tasks or a ResNet on CIFAR. Nearest reference: 10-task Split CIFAR-100, 6-conv no-BN net: AGS-CL 64.1, UCL 63.4, EWC ≈ 60.
+- Disagreement with the agent's recommendation of per-task BN for every arm: diagnostic 1 showed per-task statistics raise forgetting under partial protection (27.5 vs 11.2 shared). Redraft keeps shared BN, with BN frozen after task 1 as a robustness check.
+- A 70% freeze after task 1 cannot reach 20 tasks; the freeze budget per task must be a pre-registered schedule.
+
+- **Novelty check (agent, `knowledge-base/research_notes/lesion-vs-protection-novelty.md`): open but narrow.** No 2015–2026 work measures both lesion damage and forgetting reduction across several importance measures and relates them. Each half exists alone: AGS-CL lesion-tests one measure (and names comparing measures as future work); Yang 2024 does the same for LLM task neurons; van de Ven 2025, TriRE 2023 and Sun 2026 compare measures on forgetting without lesions. "Is Oracle Pruning the True Oracle?" (2024) warns lesion damage need not predict later outcomes. Use distinct measures (not EWC/MAS/SI, which approximate each other).
+
+## Next
+- [x] Literature check: open, narrow (above).
+- [ ] Redraft study.yaml with the owner.
+
+# 2026-12-16 — Design direction before redraft: hard isolation as the main arm, lesion validity vs protection as the analysis; closest work being read in full
+Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: laptop · Commit: — · Runs: —
+
+## Run
+- No runs. Supervisor emailed with the feasibility results and links (2026-12-16).
+- Reading in progress (rule 3, before locking): UCL (Ahn 2019), AGS-CL (Jung 2020), PackNet (Mallya 2018) in full; NPC card already read from arXiv v1.
+
+## Findings
+- study.yaml (first draft, 2026-12-15) is outdated: it specifies per-task BN, which diagnostics 1 and 2 showed is harmful. It will be redrafted and approved before any result-producing run.
+- Proposed direction for the redraft (owner to approve):
+  - Setting: reduced ResNet-18, **shared BN**, Split CIFAR-100 20 tasks (task-incremental, multi-head) plus a held-out 10-task order.
+  - Main arms: **hard freeze with a per-task budget** of still-free channels, ranked by use / Taylor / activation / random; baselines PackNet, EWC, SI, SGD. Diagnostic 2 is the reason: the hard freeze worked, the soft gate is untested with shared BN.
+  - Secondary arms: soft gate (use trace, NPC), the version that works online without task boundaries.
+  - Measures: ACC, forgetting, plasticity, capacity left at task 20; analysis: **does an importance measure's lesion validity predict its protection quality?** This holds whatever the use-vs-Taylor outcome.
+  - Excitability parts (threshold, boost, linking) are dropped.
+- From the NPC card: NPC replaced BN with instance norm because BN statistics drift across tasks (consistent with our diagnostics), and tested only 5 tasks.
+- Domain-incremental online stream: a separate study after x5, not inside it (one question at a time).
+- d1 is unchanged by x5 (owner decision). If the use idea ever goes to the edge, an activation-only trace (forward pass, no labels) is the better fit.
+
+## Next
+- [ ] Finish reading cards; write `knowledge-base/research_notes/x5-closest-work.md`.
+- [ ] Redraft study.yaml; owner approves criteria.
+- [ ] Implement PackNet and the per-task-budget freeze; tests; then phase 1 on the server.
+
 # 2026-12-15 — Diagnostic 2 (exploratory): with shared batch norm, use-trace channel protection works; diagnostic 1's negative was mostly a per-task-BN artefact
 Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: server · Commit: 42669c9 · Runs: 20261215-2038-intellisense08-EWISPro9900G-diag2
 

@@ -1,70 +1,144 @@
 # Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md
-# DRAFT 2026-12-15: criteria await the owner's approval. Nothing runs before approval.
+# REDRAFT 2026-12-17 (replaces the 2026-12-15 draft, which used per-task BN). Criteria await the owner's approval.
+# Nothing result-producing runs before approval. Id kept so published links stay valid.
 id: x5-cnn-use-trace
-title: "Does use-trace protection carry over from a small MLP to a CNN?"
+title: "Does an importance measure's lesion validity predict how well it protects against forgetting? (CNN, Split CIFAR-100)"
 workstream: W7
 status: planned
 owner: [Dewmina Wijekoon]
 started: 2026-12-15
 summary: >-
-  In x1, slowing the learning of heavily used units reduced forgetting in a small fully connected network over 100
-  tasks. A supervisor asked whether it also works in a convolutional network. We test it on 20 image tasks, against
-  the standard methods and against the same gate fed by other importance signals.
+  Continual-learning methods protect the units they think are important, but almost none check that the importance
+  is causally right. We test, in a convolutional network, whether a set of channels whose silencing hurts a task more
+  is also a set whose protection stops that task being forgotten more, across six importance measures including our
+  use trace. A second stage checks the best measures over a 20-task stream against the standard methods.
 question: >-
-  In a convolutional network learning Split CIFAR-100 task by task, does gating each channel's plasticity by its
-  use trace (x1's rule) reduce forgetting compared with plain training and with EWC, SI, UPGD and NPC? Is the use
-  trace itself what helps, compared with the same gate fed by activation or Taylor importance?
+  In a reduced ResNet-18 learning Split CIFAR-100 task by task: (A) across sets of channels chosen by different
+  importance measures and at random, does a set's lesion damage predict the protection that freezing it gives?
+  (B) Over 20 tasks, does freezing by the best measures beat random selection and stay competitive with EWC, SI,
+  NPC and PackNet; and where does the use trace rank?
 hypothesis: >-
-  x1 showed the use trace protects in an MLP (retention 51.3 against EWC 44.5 and UPGD 40.4) and passed its lesion
-  check. In x1 Part B's CNN, with 2 tasks and shared batch normalisation, it forgot as much as SGD (21.1 against
-  21.5) while EWC forgot about half as much (11.0). We expect that per-task normalisation statistics and a 20-task
-  stream let the trace build up and protect, so it beats SGD clearly. We do not expect it to beat EWC or NPC; NPC
-  (Paik et al. 2020) is a published per-neuron rule of the same kind, tested on CNNs.
+  Prior: x1 and x2 found the use trace lesion-valid in MLPs; diagnostic 1 found use, Taylor and activation all far
+  above random in this CNN (top-10% lesion drops 31-36 against 18); diagnostic 2 found hard freezing by use trace
+  cut 2-task forgetting from 15.6 to 5.6 against 9.0 for random channels. We expect a positive but imperfect link
+  between lesion damage and protection (our prior of 2026-12-17: about 35% strong, 35% partial, 30% absent).
+  Lesion damage need not predict later outcomes ("Is Oracle Pruning the True Oracle?", 2024), so a null is
+  plausible. No published work relates the two across measures (knowledge-base/research_notes/
+  lesion-vs-protection-novelty.md); AGS-CL lesion-tests one measure only. We do not expect the use trace to beat
+  Taylor clearly.
 success_criterion: >-
-  DRAFT, for owner approval. Setting: Split CIFAR-100, 20 tasks of 5 classes in a fixed class order, task-incremental
-  (one output head per task, task identity given at test time). Reduced ResNet-18 (20 base channels, as in GEM and
-  A-GEM; channels are the units). Per-task batch-normalisation statistics; affine parameters shared and gated with
-  their channel. 5 epochs per task, plain SGD. 250 images per task are held out as validation. Tuning uses
-  validation data only, with 20 random configurations per method on seeds 0 and 1. Confirmation runs use seeds 42
-  to 46. The test split is read once, after confirmation.
+  DRAFT, for owner approval.
 
-  Arms:
+  Common setting. Split CIFAR-100, main split of 20 tasks x 5 classes (class order seed 20261215), task-incremental:
+  one 5-way head per task, task identity given at test. Reduced ResNet-18 (20 base channels, as in GEM/A-GEM),
+  shared batch normalisation. SGD, lr 0.03, momentum 0.9, batch 64, 10 epochs per task, fast crop/flip
+  augmentation (as in diagnostic 2). 50 training images per class are held out as validation; every number below
+  is validation accuracy unless marked test. The test split is read once, after stage B confirmation, for ACC only.
+  Units are output channels of conv layers. Sets are chosen per layer (top b% of each layer's channels), so a budget
+  b freezes the same fraction of parameters in every layer for every measure.
+
+  Importance measures, all computed per channel on the task being protected:
+  - use: sum over its training steps of firing rate x mean|dL/dh| (x1's trace)
+  - taylor: sum over its training steps of mean|h x dL/dh| (NPC's signal)
+  - act: sum over its training steps of mean ReLU output (AGS-CL's signal)
+  - fisher: sum over its training steps of the summed squared gradients of the channel's incoming weights
+  - magnitude: L1 norm of the channel's incoming weights at the end of the task (PackNet's signal, channel level)
+  - oracle: increase in validation loss when that single channel is mean-ablated (the lesion target itself)
+  - random
+
+  All measures, including the oracle, use the task's training images only; validation images are used only to score
+  lesion damage, forgetting and accuracy.
+
+  Lesion: a set is mean-ablated (each channel replaced by its mean activation over the task's training images, BN in
+  eval mode); lesion damage L(S) = drop in that task's validation accuracy. Zero-ablation is reported as secondary.
+
+  Leak control (applies to every arm that freezes anything). These remove every way a frozen value can move other
+  than the one a design measures on purpose:
+  - Frozen parameters (conv weights, BN affine, old heads) are copied back from a snapshot after every optimiser
+    step, so momentum, weight decay or numerical drift cannot move them. Weight decay is 0. A new optimiser is
+    created for each task.
+  - Frozen channels' BN running statistics are fixed: in training, those channels are normalised with their stored
+    statistics, which are never updated.
+  - Each run asserts, after every later task, that all frozen tensors are bit-identical to their snapshot. A run that
+    fails the assertion is a bug, not a result; it is fixed and rerun.
+
+  Partial freeze (stage A): the set's incoming conv weights, BN affine and statistics, and outgoing weights into the
+  next layer are frozen with the leak control above. The set still receives input from channels that keep learning,
+  and the old head still reads those channels. That remaining change is the forgetting stage A measures; it is the
+  same mechanism for every measure. Check: freezing every channel (the "all" arm) must give forgetting below 0.1.
+
+  Isolation (stage B, leak-free by construction, PackNet-style at channel level):
+  - Ownership. Each channel is free or owned by one task. Channels joined by an identity shortcut share one owner
+    (in the reduced ResNet-18: the stem and the two block outputs of stage 1 form one group; the two block outputs of
+    each later stage form one group; each block's internal channels form their own group). Scores for a group are the
+    sum over its layers of each layer's scores divided by that layer's mean.
+  - Training task t: free channels and channels owned by earlier tasks are active. A weight is frozen once both of
+    its endpoints are owned by tasks before t; every other weight trains. Each task has its own BN statistics and
+    affine parameters (per-task BN), initialised from the previous task's.
+  - End of task t: the measure (scored during task t) picks 1/(T-t+1) of each group's still-free channels (an equal
+    share, 1/T of every group, for each task); they become owned by t. Then 2 epochs of retraining with every channel
+    not owned by tasks <= t masked to zero.
+  - Inference for task s: every channel not owned by tasks <= s is masked to zero, with task s's BN and head.
+  - Check: after each later task, task s's logits on 256 fixed validation images must match those stored at the end
+    of task s (max difference <= 1e-4, identical predictions); otherwise the run is a bug. Forgetting is then zero by
+    construction, and arms differ in accuracy and remaining capacity.
+
+  STAGE A: set-level study, 2 tasks. Task pairs (1,2) and (3,4) of the main split; seeds 42-46. For each
+  (pair, seed): train task 1; compute all measures; build sets at budgets b in {10, 30, 50}%: the top set of each of
+  the 6 non-random measures (18 sets) plus 20 random sets per budget (60 sets). For every set S, measure L(S) on
+  the trained network, then train task 2 with S frozen and measure the forgetting of task 1. Protection
+  P(S) = forgetting with no freeze minus forgetting with S frozen (same pair, seed and task-2 data order). A timing
+  run fixes the cost first; if stage A would exceed 10 GPU-hours, random sets per budget drop to 10, then pair (3,4)
+  drops, in that order, before any result is seen.
+
+  - A1 (headline), lesion predicts protection: within each (pair, seed, budget), Spearman rho between L(S) and P(S)
+    over all 26 sets. Average over budgets and pairs per seed; 95% CI by t-distribution over the 5 seeds.
+    STRONG if the CI's lower end is above 0.3; ABSENT if its upper end is below 0.3; PARTIAL otherwise.
+  - A2, measures beat random: at b = 30%, for each of the five non-oracle measures, P of its top set minus the mean
+    P of the random sets, averaged over the pairs per seed (n = 5 seeds); one-sided paired t-test, Holm-corrected
+    over the five measures at alpha 0.05. Passes if at least one measure survives. (Testing a "best" measure
+    picked from the same data would inflate the result.) If A2 fails, stage B is not run (the measure does not
+    matter here) and the study closes on stage A. The two measures carried to stage B are the two with the highest
+    mean P at b = 30% among those that survive (or the single survivor plus the next highest mean P).
+  - Reported, not in the verdict: measure-level ranking by mean L and by mean P; oracle versus the best other
+    measure; the use trace's rank; zero-ablation version of A1.
+
+  STAGE B: 20-task stream (run only if A2 passes). Arms:
   - SGD
   - EWC
   - SI
-  - UPGD
-  - NPC
-  - UT, x1's use-trace gate only: u += rate × mean|dL/dh|, plasticity exp(−u/κ), no homeostasis, no boost
-  - UT-shuffled, the control: UT's plasticity values, randomly permuted across the channels of each layer at every
-    step
-  - UT-act, the same gate with u += mean|h|
-  - UT-taylor, the same gate with u += mean|h · dL/dh|
+  - NPC (Paik et al. 2020, soft, per channel)
+  - PackNet (weight magnitude, weight level, the same isolation rules at weight level: equal share 1/(T-t+1) of the
+    free weights per task, 2 retraining epochs, masked inference, per-task BN, the same logit check)
+  - isolation by the two best non-oracle measures from stage A's A1/A2 ranking
+  - isolation by random
+  - isolation by use, if not already among the two best
+  - soft gate by use trace: gradient x exp(-u/kappa), no decay
+  Soft arms (SGD, EWC, SI, NPC, soft gate) freeze nothing, so their forgetting is the result; their BN mode (shared
+  or per-task) is part of their tuning space. Tuning: 12 random configurations per method on tasks 1-5 of the main
+  split, seeds 0-1, validation only; the same budget for every method (isolation arms tune learning rate only).
+  Confirmation: seeds 42-46 on the main split, and seeds 42-44 on the held-out split (10 tasks x 10 classes, class
+  order seed 20261216).
+  Metrics: ACC (mean final accuracy), forgetting (best minus final, tasks 1 to T-1), plasticity (accuracy right after
+  each task), free channels left at the end, the full accuracy matrix.
 
-  Metrics on validation data:
-  - ACC: mean final accuracy over the 20 tasks.
-  - Forgetting: mean over tasks 1–19 of best accuracy minus final accuracy.
-  - Plasticity: mean accuracy on each task right after training it.
+  - B1, measure beats random over a stream: ACC of isolation by the best stage-A measure minus isolation by random,
+    paired by seed, CI excludes zero, on the main split; same sign on the held-out split.
+  - B2, competitive: lower end of the CI of (best isolation arm's ACC minus the best of EWC, SI, NPC and PackNet) is
+    above -1.0 on the main split.
+  - Reported, not in the verdict: the use trace's rank among isolation measures; soft-gate plasticity against SGD
+    (capacity); a class-incremental readout (each test image goes to the most confident head; exploratory).
 
-  Checks. All paired by seed (n = 5), with t-distribution 95% confidence intervals:
-  - C1, it helps: UT's ACC is higher than SGD's, and the CI excludes zero.
-  - C2, mechanism: UT's ACC is higher than UT-shuffled's, and the CI excludes zero. Otherwise the gain comes from
-    an overall slower learning rate, not from which channels are protected.
-  - C3, validity by lesion: after task 10, silencing the 10% of channels whose trace grew most during task 10
-    lowers task-10 accuracy more than silencing random 10% sets (mean of 20 draws), on every seed.
-  - C4, affordable: UT's plasticity is at most 2.0 points below SGD's (mean).
-  - C5, competitive: the lower end of the CI of UT's ACC minus the best of EWC, SI, UPGD and NPC is above −1.0.
-
-  Signal comparison, reported but not part of the verdict: ACC and forgetting of UT, UT-act and UT-taylor, and the
-  C3 lesion check run for each.
+  Stopping rule (owner's decision, 2026-12-17): if A2 fails, stage B is not run.
 
   Verdict rules:
-  - GO (closed-positive) if C1 to C5 hold. Use-trace protection carries over to CNNs at a competitive level.
-  - NARROW if C1 to C4 hold and C5 fails. It works in CNNs but is not competitive with the published methods. We
-    report the use trace as MLP-strong and CNN-weak.
-  - NO-GO (closed-negative) if C1 or C2 fails. The x1 result does not carry over to CNNs, and the x1 claim is
-    narrowed to MLPs. If UT-act or UT-taylor passes C1, it is reported as exploratory.
-  - Any other combination is closed-inconclusive.
-  x5 is a W7 study on its own. Its verdict does not change the design of d1 (Edge-CL), by the owner's decision of
-  2026-12-15.
+  - GO (closed-positive): A1 STRONG, A2 and B1 pass. Lesion validity predicts protection, and the measure that best
+    passes it protects best over a stream.
+  - NARROW (closed-positive, narrowed): A1 STRONG or PARTIAL with A2 passing, and at least one of B1/B2 failing; or
+    A1 PARTIAL with A2 and B1 passing.
+  - NO-GO (closed-negative): A1 ABSENT, or A2 fails.
+  - Any other combination: closed-inconclusive.
+  B2 decides only how the result is described (competitive or not), not the verdict.
+  x5's verdict does not change the design of d1 (Edge-CL), by the owner's decision of 2026-12-15.
 criterion: pre_registered
-code: [exccl/layers.py, exccl/resnet.py, exccl/cifar_pairs.py, experiments/x1_link.py]
+code: [exccl/x5a.py, exccl/x5.py, exccl/resnet.py, experiments/x5_stageA.py, experiments/x5_stageA_analyse.py, tests/test_x5a.py]
