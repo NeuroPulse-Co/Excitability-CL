@@ -1,6 +1,63 @@
 <!-- Lab log for study `x5-cnn-use-trace`. Newest entry first.
      Add an entry with `record.py log x5-cnn-use-trace`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-18 — Stage A: NO-GO. Lesion validity does not predict protection (A1 ABSENT) and no measure protects better than random (A2 fails); stage B not run
+Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: intellisense08-EWISPro9900G · Commit: c2294fe · Runs: 20261217-2113-intellisense08-EWISPro9900G-stageA
+
+## Run
+- `experiments/x5_stageA.py --seeds 42 43 44 45 46 --pairs 0 1`: 10 (pair, seed) blocks, 139 min, exit 0, clean tree.
+- Results rsynced to `runs/20261217-2113-intellisense08-EWISPro9900G-stageA/results/` and scored with
+  `experiments/x5_stageA_analyse.py`, which wrote `results/stageA_checks.json`.
+- Leak control on real data: the all-frozen arm's forgetting is exactly 0.0 in all 10 blocks.
+- Task A accuracy is 66.1 (5 classes, chance 20). No-protection forgetting is 20.2 (range 3.2–31.2). Freezing
+  everything costs task B 15.6 points (75.7 → 60.1).
+
+## Findings
+- **A1 ABSENT:** Spearman(lesion damage, protection) within budget, mean over seeds 0.013, 95% CI [−0.099, 0.126].
+  The upper end is below the 0.3 line.
+- **A2 fails:** at b = 30%, protection of each measure's top set minus random's mean, n = 5 seeds:
+
+  | Measure | Difference | 95% CI |
+  |---|---|---|
+  | fisher | +1.96 | [−3.81, 7.72] |
+  | taylor | +1.76 | [−4.01, 7.52] |
+  | use | +1.36 | [−2.87, 5.59] |
+  | magnitude | +1.24 | [−1.98, 4.45] |
+  | act | +0.88 | [−3.45, 5.20] |
+
+  One-sided p is 0.17–0.30, and none survives Holm.
+- **Verdict by the pre-registered rules: NO-GO (closed-negative).** By the stopping rule, stage B is not run.
+- Reported, not in the verdict:
+  - Ranking at b = 30% by protection: fisher 6.52, taylor 6.32, use 5.92, magnitude 5.80, oracle 5.60, act 5.44,
+    random 4.56. Every measure is about 1–2 points above random, with seed noise several times larger.
+  - The lesion oracle does not protect best (5.60, fifth of six measures).
+  - Zero-ablation A1 is 0.046 [−0.133, 0.226], also ABSENT.
+- **Ceiling artefact in the design (it does not change the verdict):**
+  - At b = 30% and 50%, almost every set, random included, drives task A to chance: lesion damage ≈ 46 points against
+    the 66.1 − 20 = 46.1 available.
+  - So lesion hardly varies across sets (mean SD 2.15 and 0.30 points). There are 8 constant cells, which the
+    registered code scores as rho = 0.
+  - Only b = 10% discriminates. There the measures do 31–36 points of damage against random's 21.8, so they are
+    lesion-valid. The descriptive A1 at b = 10% alone is 0.174 [0.009, 0.340], which would be PARTIAL.
+  - A2 fails independently of this, so the verdict is NO-GO under every variant (NaN cells dropped: 0.028
+    [−0.112, 0.168]).
+- **A2 is underpowered (added after a robustness check, same day):** every measure's mean protection is above random
+  at every budget (18 of 18, +0.3 to +2.9 points), but accuracies are measured on 250 validation images per task
+  (±3.0 points), random sets of equal size differ by about 3 points, and at the observed effect (+1.96, seed SD 4.65)
+  the registered test would need about 30–50 seeds. So A2 means "not detected", not "absent". A1 is a clear negative.
+- **Reading (point estimates; see the power caveat above): how many channels are frozen matters much more than which.**
+  - Freezing a set cuts forgetting roughly in proportion to its size, whatever the measure: protection is about 2,
+    5.5 and 10 points at 10%, 30% and 50%.
+  - The measures that identify the most damaging channels do not protect more.
+  - This matches diagnostic 2 (use, taylor and random within noise) and the warning in "Is Oracle Pruning the True
+    Oracle?" (2024).
+
+## Next
+- [x] Stage A scored; verdict NO-GO; stage B not run (stopping rule).
+- [ ] Owner: confirm the close, then discuss direction (owner's rule: revisit direction only when a study closes).
+- [ ] Owner: commit the stage A run folder, this entry, study.yaml and FINDINGS.md. The stage B code
+  (`exccl/x5b.py`, `experiments/x5_stageB.py`, the driver and tests) stays as written but unused.
+
 # 2026-12-17 — study.yaml redrafted: two stages, headline is lesion validity vs protection (awaiting approval)
 Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: laptop · Commit: — · Runs: —
 
@@ -24,8 +81,12 @@ Study: x5-cnn-use-trace · Author: Dewmina Wijekoon · Host: laptop · Commit: �
 - Bug caught by the tests before any run: the channel-means forward hook returned a value, which PyTorch uses as the module output; it would have corrupted the ablation means. Fixed.
 
 ## Next
-- [ ] Owner approves the final criteria text.
-- [ ] Owner commits and pushes; server pulls; timing run (seed 0, seconds only) decides any pre-registered reduction.
+- [x] Owner pushed the criteria and code (commit c2294fe), taken as approval of the criteria (2026-12-17). Criteria locked.
+- [x] Server: pulled c2294fe; `tests/test_x5a.py` 16 passed (Python 3.10).
+- [x] Timing run `20261217-2057-intellisense08-EWISPro9900G-stageA-timing` (seed 0, not a confirmation seed; seconds only, exit 0): task A + measures 97 s (oracle 81 s), 9.0 s per protection run, about 820 s per (pair, seed), so about 2.3 GPU-hours for stage A. Under the 10-hour cap: no reductions. The all-frozen leak assertion passed on real data.
+- [ ] Stage A running: tmux `x5stageA`, started 21:13, run tag `stageA`. First (pair, seed) block done at about 14 min, as projected.
+- [x] Stage B code written while stage A runs (no stage B data exists): `exccl/x5b.py` (IsoUnit, TaskBN2d, residual groups, ChannelIso, WeightIso = PackNet, snapshot restore, logit check), `experiments/x5_stageB.py` (one run; soft arms through `x5_run.run_cnn` at 10 epochs; `build_cnn` gained a `bn` option, default unchanged), `experiments/x5_stageB_driver.py` (tune / select / confirm / analyse; refuses to run if A2 failed). Tests `tests/test_x5b.py` (20): residual groups, equal shares, per-task BN rows, exactly zero forgetting and logit drift <= 1e-4 over a 3-task stream for iso_use / fisher / magnitude / random and PackNet, the leak and frozen checks detect deliberate movement, isolation still trains free channels, config spaces, soft arms with either BN mode, driver stopping rule and B1/B2 arithmetic. Full suite: 156 pass.
+- Implementation details the criteria left open, fixed now before any stage B data: tuning objective = mean ACC over the first 5 main tasks and seeds 0-1; soft arms reuse the existing seeded x5 search spaces (first 12 configurations) with BN mode alternating shared/per-task by index; isolation arms draw lr log-uniformly from [1e-3, 1e-1]; free channels/weights keep their values between tasks (not re-initialised), as in PackNet; B2's "best" arms are chosen by mean main ACC (B2 is descriptive only).
 - [ ] Implement: measures (fisher, magnitude, oracle), mean-ablation lesion, set-level stage A runner, per-task-share freeze, PackNet; tests.
 - [ ] Timing run, then stage A on the server.
 

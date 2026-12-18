@@ -4,9 +4,10 @@
 id: x5-cnn-use-trace
 title: "Does an importance measure's lesion validity predict how well it protects against forgetting? (CNN, Split CIFAR-100)"
 workstream: W7
-status: planned
+status: closed-negative    # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-15
+closed: 2026-12-18
 summary: >-
   Continual-learning methods protect the units they think are important, but almost none check that the importance
   is causally right. We test, in a convolutional network, whether a set of channels whose silencing hurts a task more
@@ -141,4 +142,40 @@ success_criterion: >-
   B2 decides only how the result is described (competitive or not), not the verdict.
   x5's verdict does not change the design of d1 (Edge-CL), by the owner's decision of 2026-12-15.
 criterion: pre_registered
-code: [exccl/x5a.py, exccl/x5.py, exccl/resnet.py, experiments/x5_stageA.py, experiments/x5_stageA_analyse.py, tests/test_x5a.py]
+code: [exccl/x5a.py, exccl/x5b.py, exccl/x5.py, exccl/resnet.py, experiments/x5_stageA.py, experiments/x5_stageA_analyse.py, experiments/x5_stageB.py, experiments/x5_stageB_driver.py, experiments/x5_run.py, tests/test_x5a.py, tests/test_x5b.py]
+verdict: >-
+  NO-GO (stage A; stage B not run by the stopping rule). Lesion validity does not predict protection: within-budget
+  Spearman between a set's lesion damage and the forgetting its freeze prevents is 0.013 (95% CI -0.099 to 0.126),
+  so A1 is ABSENT. No measure protects task A better than random channel sets at a 30% freeze: differences of +0.9 to
+  +2.0 points with intervals well across zero, none surviving Holm, so A2 fails. Leak control held exactly (freezing
+  everything gives 0.0 forgetting). The design saturates at 30% and 50% (almost every set, random included, drives
+  task A to chance), but at 10%, where the measures are clearly lesion-valid (31-36 points of damage against 21.8 for
+  random), the lesion-protection correlation is still only 0.17, and A2 fails regardless. A2 is underpowered: every
+  measure's mean is above random at every budget (+0.3 to +2.9), but with 250 validation images per task (±3.0 points
+  per accuracy) the design could only detect advantages of about 5 points; A2's failure means not detected, not absent.
+  Frozen-set size has a large, clear effect (about 2, 5.5 and 10 points of protection at 10, 30 and 50%).
+key_results:
+  - label: "A1: Spearman(lesion damage, protection) within budget, mean over seeds"
+    value: 0.013
+    unit: "rho"
+    split: val
+    n_seeds: 5
+    ci95: [-0.099, 0.126]
+  - label: "A2: protection at 30% freeze, best measure (fisher) minus random sets"
+    value: 1.96
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [-3.81, 7.72]
+  - label: "A2: protection at 30% freeze, use trace minus random sets"
+    value: 1.36
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    ci95: [-2.87, 5.59]
+  - label: "Lesion damage at 10% removal, use trace's top set"
+    value: 31.8
+    unit: "accuracy points"
+    split: val
+    n_seeds: 5
+    compare: {label: "random 10% sets", value: 21.8}

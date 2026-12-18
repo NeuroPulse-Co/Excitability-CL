@@ -402,8 +402,11 @@ def build_cnn(method: str, cfg: dict, seed: int, n_tasks: int, n_classes: int, d
     base = base_method(method)
     torch.manual_seed(seed)
     act = _act_factory(method, cfg, seed, cfg["lr"])
-    model = ReducedResNet18(act=act, n_heads=n_tasks, n_classes=n_classes,
-                            norm=lambda c: TaskBatchNorm2d(c, n_tasks))
+    if cfg.get("bn", "pertask") == "shared":   # stage B tunes the BN mode of soft arms
+        norm = nn.BatchNorm2d
+    else:
+        norm = lambda c: TaskBatchNorm2d(c, n_tasks)  # noqa: E731
+    model = ReducedResNet18(act=act, n_heads=n_tasks, n_classes=n_classes, norm=norm)
     ctl = None
     if gate_spec(method) is not None or base == "npc":
         ctl = ExcController([([f.module for f in feeders], u) for u, feeders in model.units])
