@@ -1,0 +1,189 @@
+# Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md (v1.2, design gates §3a and §3b)
+# DRAFT 2026-12-18 (second draft: re-centred from "savings" to the recovery cost curve), for owner approval.
+# Nothing result-producing runs before approval; stage 0 comes first.
+# Background:
+#   knowledge-base/hypotheses/H-retrieval.md
+#   research_notes/hnf-repo-audit.md
+#   research_notes/cost-curve-novelty.md
+# Byte bound: design/BOUND.md
+id: x6-recovery-cost
+title: "When a condition comes back to a network that kept learning, what is the cheapest way to recover it?"
+workstream: W7
+status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+owner: [Dewmina Wijekoon]
+started: 2026-12-18
+summary: >-
+  A device that keeps learning keeps meeting the same conditions again. When one comes back, it can restore a small
+  stored piece of the network, replay a few stored images, relearn from a few new labels, or do nothing. We measure
+  how much performance each option buys back per kilobyte, label and training step, how that changes with time
+  since the condition was last seen, and what restoring does to everything learned since.
+question: >-
+  In a reduced ResNet-18 that keeps learning a stream of recurring Split CIFAR-100 conditions, with one stored head
+  per condition, the following options are compared at matched memory budgets (3, 12, 50, 180 and 1,100 KB per
+  condition):
+  - stored parameter keys (BN only, low-rank or sparse changes, whole stages), restored by replacing or by adding;
+  - raw replay;
+  - relearning from a few new labels.
+  For each: what fraction of the lost accuracy does it recover, how does that depend on time since the condition
+  was last seen, and how much does it damage the other conditions?
+hypothesis: >-
+  Prior work on the same network and data (how-networks-forget H6) found:
+  - the loss lies in the body, not the head: restoring the head ≈ 0, restoring the body 0.97–1.00;
+  - recalibrating BN from images ≈ 0;
+  - a short fine-tune is the strongest cheap key.
+  Chaudhury (arXiv 2606.02860) recovered 92% / 71% / 50% by stitching old late stages. NSR (arXiv 2606.30067)
+  restores stored LoRA in 1.3 steps instead of 13.3, but on a frozen backbone, where keys cannot go stale. Nobody
+  compares keys at matched bytes on a backbone that keeps learning (research_notes/cost-curve-novelty.md).
+  We expect:
+  - BN-only keys to recover little;
+  - the decisive competition at 50 KB, between a low-rank change of stage 4, about 3 replayed images per class, and
+    3-shot relearning;
+  - additive keys to go stale as the gap grows, and replace keys to stay valid but interfere.
+  Priors (2026-12-18):
+  - C1 (a ≤ 50 KB key recovers ≥ 0.5): 0.55;
+  - additive keys go stale measurably: 0.65;
+  - replay wins at 50 KB: 0.35; a stored-delta key wins: 0.35; relearning wins: 0.3.
+success_criterion: >-
+  DRAFT, for owner approval.
+
+  Setting (part A; part B below):
+  - Reduced ResNet-18 (width 20 or 32, fixed in calibration), random init, shared BN, one 5-way head per condition,
+    stored after each visit.
+  - Split CIFAR-100 as 20 conditions of 5 classes. Per class: 400 training images and 100 validation images, so 500
+    validation images per condition. The test split is not used.
+  - Stream: 100 segments; each segment trains one condition for a fixed number of SGD steps (set in calibration).
+    In each seed, 16 conditions recur with random gaps, and 4, rotated across seeds, never appear.
+  - Weight decay: 0 and 5e-4 as two arms.
+
+  Keys. At the end of each visit to condition A, the stream stores one key of each type below. The type is
+  serialised, and its real size is asserted against its budget.
+  - none: A's stored head only.
+  - replace keys (put stored values back): stage-4 BN; all BN; full stage 4; full body (upper bound).
+  - additive keys (add the change Δ = weights after the visit − weights before it):
+    - BN Δ;
+    - low-rank Δ, ranks 4 and 8, of stage 4 and of the whole body;
+    - sparse Δ (top 1% and 5% of the body);
+    - all quantised to int8.
+  - repaired key: the best additive key at 50 KB, plus 10 steps on 3 labelled images per class.
+  - replay: B/3,072 stored images of A, with labels, chosen at random at the end of the visit; k fine-tuning
+    steps, k ∈ {10, 30, 100}.
+  - relearn: n new labelled images per class (n ∈ {3, 5, 20}), k steps, 0 stored bytes.
+  - pooled-feature replay: a cheap negative reference.
+
+  Measurement:
+  - Every 5 segments, each seen condition A is scored on a copy of the network with each key.
+  - Recovery R_key(A, g) = (acc_key − acc_none) / (acc_end_of_visit − acc_none), where acc_none uses A's stored
+    head on the current body, g is the gap in segments, and acc_end_of_visit is A's accuracy at the end of its last
+    visit.
+  - Only (A, g) pairs with lost accuracy ≥ 0.2 are scored; the others are reported.
+  - Interference I_key = the mean change in the other seen conditions' accuracy (their stored heads) after A's key
+    is applied.
+  - Learning-based keys (replay, relearn) are also run on never-seen conditions, to separate memory from generic
+    learning.
+  - 95% percentile bootstrap over confirmation seeds, 10,000 resamples, on ratios of means.
+
+  Checks, at medium gaps (5 to 10 segments since last seen):
+  - C1 (cheap keys exist): at the 50 KB budget, the best stored key (replace, additive or replay) has mean R ≥ 0.5,
+    95% CI lower bound > 0.3, and exceeds its wrong-key control by ≥ 0.2.
+  - C2 (the curve has a shape that changes a decision): at 50 KB, the best key family (stored parameters, replay,
+    or relearning at equal labels) beats the next one by ≥ 0.1, with the CI of the difference excluding 0.
+
+  Outcome classes, preregistered and not exclusive (each maps to a next step in H-retrieval.md, 'Where each outcome
+  leads'):
+  - A, compact and lasting: the best stored-parameter key at ≤ 50 KB has R ≥ 0.6, and its R at gaps 15–20 is ≥ 0.8
+    × its R at gaps 1–3.
+  - B, stale but repairable: an additive key's R at gaps 15–20 is < 0.8 × its R at gaps 1–3, but the repaired key
+    has R ≥ 0.6.
+  - C, replay wins: replay beats the best stored-parameter key at 50 KB by ≥ 0.1 (CI excludes 0).
+  - D, relearning wins: relearning with n = 3, k = 30 (0 bytes) is within 0.05 of, or above, the best stored key at
+    50 KB.
+  - E, nothing cheap: no key under 1.1 MB reaches R ≥ 0.4.
+
+  Reported, not gated:
+  - the full curves (R against budget, by gap);
+  - interference by key;
+  - the never-seen comparisons;
+  - weight-decay arms;
+  - INT8 vs fp16 for the best key;
+  - FLOPs and wall-clock per key.
+
+  Verdict:
+  - positive: C1 and C2 hold in both weight-decay arms;
+  - negative: C1's CI upper bound < 0.3 in both arms;
+  - inconclusive: anything else.
+  The outcome classes are reported in every case.
+
+  Part B (real recurrence, after part A):
+  - The same keys and checks on CORe50 (objects in recurring sessions; frames downscaled), with latent replay
+    added.
+  - Its constants are set in a logged amendment before its own stage 0.
+criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
+code: [exccl/x6.py, experiments/x6_stream.py]   # to be written; the stage-0 pilot uses the same files
+design:
+  bound: >-
+    See design/BOUND.md (exact counts from exccl/resnet.py).
+    - Width-20 body: 1,093,140 parameters; stage 4 is 75% of them.
+    - Key sizes (int8):
+      - stage-4 BN: 3.2 KB;
+      - all BN: 6 KB;
+      - rank-4 Δ of stage 4: 24 KB;
+      - rank-4 Δ of the whole body: 45 KB;
+      - 1% sparse Δ: 55 KB;
+      - full body: 1.09 MB.
+    - A raw image is 3,072 B, so 50 KB holds about 16 images (about 3 per class). Latent replay at the stage-3
+      output costs 5 KB per sample, more than a raw image, so on CIFAR it is dropped from the main grid.
+    - **The decisive budget is 50 KB**, where a compressed Δ, ≈ 3-shot replay and 3-shot relearning compete.
+    - R needs room: only pairs with lost accuracy ≥ 0.2 are scored.
+    - Accuracy on 500 images has a binomial SE ≤ 2.2 points, so R on a 0.2 loss is noisy per pair and must be
+      averaged over pairs and seeds.
+    - A replace key is valid for its condition at any gap (H6: body restore ≈ 1 at every lag); its cost shows up
+      only as interference.
+  power: >-
+    - Planned: 10 confirmation seeds per weight-decay arm, with many (condition, gap) pairs per seed. Seeds are the
+      unit of resampling.
+    - The stage-0 pilot (3 seeds) measures the seed-to-seed spread of R for the leading keys at 50 KB. The seed
+      count is then set so the CI half-width of a difference between two keys is ≤ 0.05. That is enough to resolve
+      C2's 0.1 margin.
+    - If that needs more than 20 seeds, the setup is shrunk (fewer segments or keys, or a narrower network); the
+      decisive 50 KB comparison is never dropped.
+  inference: >-
+    - A positive result shows which key families recover a returning condition cheaply in this setup, for the gaps
+      and budgets measured.
+    - A key that fails shows only that this key, at this size, failed; it does not show the memory is gone.
+    - Results are for one small ResNet on CIFAR-scale data until part B replicates them on CORe50.
+    - Device costs are byte counts and FLOPs, not on-device measurements.
+  controls:
+    - name: wrong key
+      expect: "applying another seen condition's key of the same type to A recovers about nothing"
+      limit: "|mean R| <= 0.15 at every budget, so recovery is condition-specific"
+    - name: random delta
+      expect: "a random additive Δ with the same rank or sparsity and norm recovers about nothing"
+      limit: "|mean R| <= 0.15"
+    - name: planted memory
+      expect: "replacing the whole body with A's stored body recovers everything"
+      limit: "R >= 0.95"
+    - name: never-seen learning
+      expect: "replay or relearning run on a never-seen condition measures generic learning, not memory"
+      limit: "reported beside every learning key; A's advantage over it is the memory part"
+    - name: byte audit
+      expect: "every stored key's serialised size is within its budget"
+      limit: "assertion; a violation is a bug, fixed and rerun"
+  seeds:
+    calibration: [700, 701, 702]
+    confirmation: [800, 801, 802, 803, 804, 805, 806, 807, 808, 809]
+  stage0:
+    status: planned
+    checks:
+      - "Calibration picks, by a rule fixed beforehand and without computing any key's R on any later network: learning rate in {0.01, 0.03}, steps per segment in {150, 300, 600}, width in {20, 32}. Rule: the smallest steps and width where first-visit accuracy is at least 0.5 for every condition, then the highest mean first-visit accuracy."
+      - "There is forgetting to study: at least half of the (condition, gap 5–10) pairs have lost accuracy of at least 0.2."
+      - "All five controls pass their limits on the pilot seeds."
+      - "Every key type serialises within its budget, and the stream with all keys fits the timing target: the full part A within 24 GPU hours."
+      - "The pilot's spread sets the confirmation seed count (power rule above)."
+    runs: []
+# Filled when the study closes (every key result needs a `source`, RECORDS.md §3b):
+# closed: YYYY-MM-DD
+# verdict: >-
+#   ...
+# key_results:
+#   - {label: "...", value: 0.0, unit: "fraction of lost accuracy recovered", split: val, n_seeds: 10,
+#      ci95: [0.0, 0.0], source: {file: "runs/<run-id>/summary.json", key: "wd0.b50.best_key.R_mean"}}

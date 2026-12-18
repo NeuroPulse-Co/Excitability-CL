@@ -44,10 +44,14 @@ except ImportError:  # pragma: no cover
     sys.exit("record.py needs PyYAML. Run it as `uv run tools/record.py ...` "
              "or install it with `pip install pyyaml`.")
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 ORG = "NeuroPulse-Co"
 RAW_BASE = f"https://raw.githubusercontent.com/{ORG}/.github/main"
 ADOPTION_DATE = dt.date(2026, 11, 25)   # LOG entries from this date on must use the new header
+DESIGN_DATE = dt.date(2026, 12, 18)     # studies with code started on or after this date need `design` (RECORDS.md §3a)
+STAGE0_STATUSES = ["planned", "passed", "failed", "waived"]
+DESIGN_TEXT = ["bound", "power", "inference"]
+AGGS = ["mean", "median", "sum", "min", "max", "count"]
 
 STATUSES = ["planned", "running", "closed-positive", "closed-negative",
             "closed-inconclusive", "abandoned"]
@@ -234,13 +238,29 @@ success_criterion: >-
   TODO: the measurable result that would make the hypothesis true. Write it before running.
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
 code: []                   # paths (relative to the repo root) of the code this study uses
+# Design gates (RECORDS.md §3a). Required for studies with code; fill before the first run.
+design:
+  bound: >-
+    TODO: what results are arithmetically reachable, and the noise floor (e.g. binomial SE of each accuracy).
+  power: >-
+    TODO: seeds and evaluation size, and the effect they can detect (from a pilot's variance where possible).
+  inference: >-
+    TODO: what a positive result licenses, and what a negative one does NOT (a failed key proves only that key failed).
+  controls:                # known-answer controls; each is also a gate
+    - {{name: "TODO sham", expect: "TODO e.g. reads 0", limit: "TODO e.g. |x| <= 0.15"}}
+  seeds: {{calibration: [], confirmation: []}}   # disjoint; constants are chosen on calibration seeds only
+  stage0:
+    status: planned        # planned | passed | failed | waived (waived/failed need `reason`)
+    checks: []             # preset checks the pilot must pass: metric can move, controls read as expected
+    runs: []               # run ids of the pilot, once passed
 # Filled when the study closes:
 # closed: YYYY-MM-DD
 # verdict: >-
 #   What we concluded, in two or three sentences.
 # key_results:
 #   - {{label: "...", value: 0.0, unit: "accuracy points", split: val, n_seeds: 3, std: 0.0,
-#       compare: {{label: "paper", value: 0.0}}}}
+#       compare: {{label: "paper", value: 0.0}},
+#       source: {{file: "runs/<run-id>/results.json", key: "a.b"}}}}   # recomputed by `check` (§3b)
 # Diagrams, charts, tables and figures for the study page, in reading order (RECORDS.md, Evidence):
 # evidence:
 #   - type: diagram          # an Excalidraw drawing with its scene embedded (standards/DIAGRAMS.md)
@@ -560,6 +580,175 @@ def check_key_results(rep, path, krs):
             rep.err(path, f + ".compare", "must have label and value")
 
 
+# ----------------------------------------------------------- design gates (RECORDS.md §3a, §3b)
+
+def _decimals(v) -> int:
+    """Decimal places of a number as written (0.013 -> 3), so a reported value is checked at its own precision."""
+    s = repr(float(v)) if not isinstance(v, int) else str(v)
+    if "e" in s or "E" in s:
+        return 6
+    return len(s.split(".")[1].rstrip("0")) if "." in s else 0
+
+
+def _dig(data, key: str):
+    """Follow a dotted path (`a.b.0.c`) through mappings and lists."""
+    cur = data
+    for part in str(key).split("."):
+        if isinstance(cur, list) and re.fullmatch(r"-?\d+", part):
+            cur = cur[int(part)]
+        elif isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        else:
+            raise KeyError(part)
+    return cur
+
+
+def recompute(sdir: Path, src: dict):
+    """The number a key_results `source` points to, recomputed from the stored file."""
+    p = sdir / str(src["file"])
+    if p.suffix == ".csv":
+        _, rows = read_csv_rows(p)
+        rows = [r for r in rows if row_matches(r, src.get("filter") or {})]
+        agg = src.get("agg", "mean")
+        if agg == "count":
+            return float(len(rows))
+        vals = [float(r[src["column"]]) for r in rows if str(r.get(src["column"], "")).strip() != ""]
+        if not vals:
+            raise ValueError("no rows left after the filter")
+        if agg == "mean":
+            return sum(vals) / len(vals)
+        if agg == "median":
+            v = sorted(vals)
+            n = len(v)
+            return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+        return {"sum": sum, "min": min, "max": max}[agg](vals)
+    import json
+    text = p.read_text(encoding="utf-8")
+    data = json.loads(text) if p.suffix == ".json" else yaml.safe_load(text)
+    v = _dig(data, src["key"])
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        raise ValueError(f"'{src['key']}' is not a number")
+    return float(v)
+
+
+def check_kr_sources(rep, path, sdir: Path, krs, required: bool):
+    """Every reported number must be recomputable from the stored results (§3b)."""
+    if not isinstance(krs, list):
+        return
+    for i, kr in enumerate(krs):
+        if not isinstance(kr, dict):
+            continue
+        f = f"key_results[{i}].source"
+        src = kr.get("source")
+        if src is None:
+            if required:
+                rep.err(path, f, "missing: closed studies under the design gates must point each number "
+                                 "to the stored file it comes from")
+            continue
+        if not isinstance(src, dict) or "file" not in src:
+            rep.err(path, f, "must be a mapping with `file` (and `key` for json/yaml, `column` for csv)")
+            continue
+        p = sdir / str(src["file"])
+        if not p.exists():
+            rep.err(path, f, f"file '{src['file']}' does not exist")
+            continue
+        if p.suffix == ".csv":
+            if "column" not in src:
+                rep.err(path, f, "a csv source needs `column`")
+                continue
+            if src.get("agg", "mean") not in AGGS:
+                rep.err(path, f + ".agg", f"must be one of {AGGS}")
+                continue
+        elif p.suffix in (".json", ".yaml", ".yml"):
+            if "key" not in src:
+                rep.err(path, f, "a json/yaml source needs `key` (a dotted path)")
+                continue
+        else:
+            rep.err(path, f, "file must be .csv, .json, .yaml or .yml")
+            continue
+        if not isinstance(kr.get("value"), (int, float)):
+            continue
+        try:
+            got = recompute(sdir, src)
+        except (KeyError, IndexError, ValueError, TypeError) as e:
+            rep.err(path, f, f"could not recompute the value: {e}")
+            continue
+        tol = src.get("tolerance")
+        if tol is None:
+            tol = 0.5 * 10 ** (-_decimals(kr["value"])) + 1e-12
+        if abs(got - float(kr["value"])) > float(tol):
+            rep.err(path, f"key_results[{i}].value",
+                    f"{kr['value']} does not match the stored data ({got:.6g} from {src['file']}, "
+                    f"tolerance {tol:.3g})")
+
+
+def check_design(rep, path, sdir: Path, s: dict):
+    """Design gates for studies started on or after DESIGN_DATE (§3a)."""
+    st = s.get("status")
+    planned = st == "planned"
+    d = s.get("design")
+    if d is None:
+        (rep.warn if planned else rep.err)(
+            path, "design", "missing (required for studies with code started on or after "
+                            f"{DESIGN_DATE.isoformat()}; see RECORDS.md §3a)")
+        return
+    if not isinstance(d, dict):
+        rep.err(path, "design", "must be a mapping")
+        return
+    soft = rep.warn if planned else rep.err
+    for k in DESIGN_TEXT:
+        v = d.get(k)
+        if not isinstance(v, str) or not v.strip():
+            soft(path, f"design.{k}", "missing or empty")
+        elif PLACEHOLDER_RE.search(v):
+            soft(path, f"design.{k}", "still contains a TODO placeholder")
+    ctrls = d.get("controls")
+    if not isinstance(ctrls, list) or not ctrls:
+        soft(path, "design.controls", "needs at least one known-answer control")
+    else:
+        for i, c in enumerate(ctrls):
+            if not isinstance(c, dict):
+                rep.err(path, f"design.controls[{i}]", "must be a mapping")
+                continue
+            for k in ("name", "expect", "limit"):
+                if c.get(k) in (None, ""):
+                    soft(path, f"design.controls[{i}].{k}", "missing")
+    seeds = d.get("seeds")
+    if not isinstance(seeds, dict) or not seeds.get("calibration") or not seeds.get("confirmation"):
+        soft(path, "design.seeds", "needs non-empty `calibration` and `confirmation` lists")
+    else:
+        cal, con = seeds["calibration"], seeds["confirmation"]
+        if not (isinstance(cal, list) and isinstance(con, list)):
+            rep.err(path, "design.seeds", "calibration and confirmation must be lists")
+        elif set(map(str, cal)) & set(map(str, con)):
+            rep.err(path, "design.seeds", "calibration and confirmation seeds must be disjoint: "
+                                          f"{sorted(set(map(str, cal)) & set(map(str, con)))}")
+    s0 = d.get("stage0")
+    if not isinstance(s0, dict):
+        soft(path, "design.stage0", "missing (a pilot with positive controls before any full run)")
+        return
+    s0st = s0.get("status")
+    if s0st not in STAGE0_STATUSES:
+        rep.err(path, "design.stage0.status", f"must be one of {STAGE0_STATUSES}")
+        return
+    if not s0.get("checks"):
+        soft(path, "design.stage0.checks", "list the preset checks the pilot must pass")
+    if s0st in ("waived", "failed") and not str(s0.get("reason") or "").strip():
+        rep.err(path, "design.stage0.reason", f"a {s0st} stage 0 must say why")
+    if s0st == "passed":
+        runs = s0.get("runs") or []
+        if not runs:
+            rep.err(path, "design.stage0.runs", "a passed stage 0 must name its run ids")
+        for r in runs:
+            if not (sdir / "runs" / str(r)).is_dir():
+                rep.err(path, "design.stage0.runs", f"run '{r}' not found in runs/")
+    if st == "running" or st in CLOSED:
+        if s0st not in ("passed", "waived"):
+            rep.err(path, "design.stage0.status",
+                    f"is '{s0st}', but the study is '{st}': no full run before stage 0 passes "
+                    "(or is waived with a reason)")
+
+
 def read_csv_rows(path: Path):
     with path.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
@@ -729,8 +918,13 @@ def check_study(ctx, rep, sdir: Path):
             _need(rep, f, s, ["key_results"])
             if not (sdir / "FINDINGS.md").exists():
                 rep.err(sdir / "FINDINGS.md", "", "a closed study needs FINDINGS.md")
+    gated = bool(s.get("code")) and as_date(s.get("started")) is not None \
+        and as_date(s["started"]) >= DESIGN_DATE
+    if gated and st != "abandoned":
+        check_design(rep, f, sdir, s)
     if "key_results" in s:
         check_key_results(rep, f, s["key_results"])
+        check_kr_sources(rep, f, sdir, s["key_results"], required=gated and st in CLOSED)
     if "evidence" in s:
         check_evidence(rep, f, sdir, s["evidence"])
     if st != "planned":
