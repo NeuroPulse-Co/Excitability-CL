@@ -34,6 +34,9 @@ Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · 
   viewed.
 - study.yaml code list updated.
 
+## Findings
+- None yet. The analysis is fixed and committed before any exploration result exists.
+
 ## Next
 1. When exploration finishes: harvest, copy the Part A arrays, seal (log the key hash here), analyse blind.
 2. The owner and Claude write predictions from the blind results, then log them with the commit hash.
