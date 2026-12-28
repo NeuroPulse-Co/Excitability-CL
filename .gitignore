@@ -13,3 +13,5 @@ __pycache__/
 .venv-*/
 .ipynb_checkpoints/
 !showcase/data/
+exccl.egg-info/
+uv.lock
