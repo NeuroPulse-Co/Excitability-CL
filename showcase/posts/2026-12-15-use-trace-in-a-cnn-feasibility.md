@@ -4,9 +4,26 @@ date: 2026-12-15
 authors: [Dewmina Wijekoon]
 workstream: W7
 study: x5-cnn-use-trace
-summary: "In small fully connected networks, protecting heavily used units cut forgetting. Our supervisor asked whether it also works in a convolutional network. Two short feasibility tests say it can: the use trace picks out the channels a task depends on, and protecting enough of them cuts forgetting close to the minimum at little cost to new learning. Our first test said the opposite, because of a setup choice. Both are reported here."
+summary: "Update 2026-12-28: the full study (x5) did not confirm the advantage over random channels reported here; see the note at the top. In small fully connected networks, protecting heavily used units cut forgetting. Our supervisor asked whether it also works in a convolutional network. Two short feasibility tests say it can: the use trace picks out the channels a task depends on, and protecting enough of them cuts forgetting close to the minimum at little cost to new learning. Our first test said the opposite, because of a setup choice. Both are reported here."
 draft: false
 ---
+
+> **Update, 2026-12-28.** The full study, x5, did not confirm the main claim of this note.
+>
+> - **Its pre-registered test came out negative.** Choosing channels by the use trace did not protect the first
+>   task better than freezing random channels. At a 30% freeze the use trace was ahead by 1.4 points, with an
+>   interval well across zero, and no importance measure did reliably better.
+> - **A channel's importance did not predict protection.** How much a channel mattered when removed did not
+>   predict how much freezing it protected (correlation 0.013).
+> - **What still holds:** the use trace does find the channels a task depends on (test 1 below).
+> - **The soft gate was never run.** The longer test of it on 20 tasks, described in the last section, did not
+>   happen, because the study's stopping rule ended it after the first stage.
+> - **What we think went wrong:** protecting a set of chosen channels is not enough when the channels feeding them
+>   keep changing.
+>
+> Full results are on the [x5 study page](/studies/excitability-cl/x5-cnn-use-trace/). Our current study,
+> [x7](https://github.com/NeuroPulse-Co/Excitability-CL/tree/main/studies/x7-what-to-protect), asks what *should*
+> be protected instead. The note below is left as written on 2026-12-15.
 
 ## Why we ran these tests
 

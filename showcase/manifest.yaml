@@ -1,5 +1,5 @@
 repo: Excitability-CL
-generated_by: record.py 1.1.0
+generated_by: record.py 1.2.0
 workstreams:
 - W7
 studies:
@@ -44,6 +44,28 @@ studies:
     far more than when random neurons are silenced, and at least as much as for other ways of scoring
     neurons. Only a map that passes this test is worth using to protect a model during later fine-tuning.'
   page: studies/x4-use-maps.md
+- id: x5-cnn-use-trace
+  title: Does an importance measure's lesion validity predict how well it protects against forgetting?
+    (CNN, Split CIFAR-100)
+  workstream: W7
+  status: closed-negative
+  summary: Continual-learning methods protect the units they think are important, but almost none check
+    that the importance is causally right. We test, in a convolutional network, whether a set of channels
+    whose silencing hurts a task more is also a set whose protection stops that task being forgotten more,
+    across six importance measures including our use trace. A second stage checks the best measures over
+    a 20-task stream against the standard methods.
+  page: studies/x5-cnn-use-trace.md
+- id: x6-recovery-cost
+  title: When a condition comes back to a network that kept learning, what is the cheapest way to recover
+    it?
+  workstream: W7
+  status: abandoned
+  summary: A device that keeps learning keeps meeting the same conditions again. When one comes back,
+    it can restore a small stored piece of the network, replay a few stored images, relearn from a few
+    new labels, or do nothing. We measure how much performance each option buys back per kilobyte, label
+    and training step, how that changes with time since the condition was last seen, and what restoring
+    does to everything learned since.
+  page: studies/x6-recovery-cost.md
 posts:
 - file: posts/2026-12-15-use-trace-in-a-cnn-feasibility.md
   title: Does the use trace work in a convolutional network? Two feasibility tests
@@ -65,4 +87,9 @@ posts:
   title: Does a use map computed from a language model's own pretraining data mark the neurons its general
     ability depends on?
   date: '2026-12-15'
+  draft: true
+- file: posts/2026-12-28-x6-recovery-cost.md
+  title: When a condition comes back to a network that kept learning, what is the cheapest way to recover
+    it?
+  date: '2026-12-28'
   draft: true
