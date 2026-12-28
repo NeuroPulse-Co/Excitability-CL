@@ -1,0 +1,26 @@
+calibrate {'width': 20, 'steps': 150, 'lr': 0.01, 'min_cond': 0.6426666666666666, 'mean': 0.7573157894736842}
+calibrate {'width': 20, 'steps': 150, 'lr': 0.03, 'min_cond': 0.5573333333333333, 'mean': 0.732421052631579}
+chosen {'width': 20, 'steps': 150, 'lr': 0.01, 'min_cond': 0.6426666666666666, 'mean': 0.7573157894736842}
+{
+ "forgetting": {
+  "pairs_gap5_10": 432,
+  "frac_lost_ge_0.2": 0.5671296296296297,
+  "pass": true
+ },
+ "timing": {
+  "seconds_per_run": [
+   4812.70268034935,
+   4768.469062805176,
+   4811.013645172119,
+   4770.854377985001,
+   4808.4045259952545,
+   4764.306784391403
+  ],
+  "confirmation_runs": 20,
+  "projected_hours_sequential": 26.607176922868796,
+  "projected_hours_parallel": 8.869058974289599,
+  "jobs": 3,
+  "pass": true
+ },
+ "pass": false
+}

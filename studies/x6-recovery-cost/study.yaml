@@ -1,6 +1,5 @@
 # Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md (v1.2, design gates §3a and §3b)
-# DRAFT 2026-12-18 (second draft: re-centred from "savings" to the recovery cost curve), for owner approval.
-# Nothing result-producing runs before approval; stage 0 comes first.
+# Approved 2026-12-18; stage 0 failed the same day; closed by the owner as abandoned at stage 0 (no confirmation run).
 # Background:
 #   knowledge-base/hypotheses/H-retrieval.md
 #   research_notes/hnf-repo-audit.md
@@ -9,9 +8,10 @@
 id: x6-recovery-cost
 title: "When a condition comes back to a network that kept learning, what is the cheapest way to recover it?"
 workstream: W7
-status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: abandoned          # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-18
+closed: 2026-12-18
 summary: >-
   A device that keeps learning keeps meeting the same conditions again. When one comes back, it can restore a small
   stored piece of the network, replay a few stored images, relearn from a few new labels, or do nothing. We measure
@@ -118,7 +118,7 @@ success_criterion: >-
     added.
   - Its constants are set in a logged amendment before its own stage 0.
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
-code: [exccl/x6.py, experiments/x6_stream.py]   # to be written; the stage-0 pilot uses the same files
+code: [exccl/x6.py, experiments/x6_stream.py]
 design:
   bound: >-
     See design/BOUND.md (exact counts from exccl/resnet.py).
@@ -172,14 +172,35 @@ design:
     calibration: [700, 701, 702]
     confirmation: [800, 801, 802, 803, 804, 805, 806, 807, 808, 809]
   stage0:
-    status: planned
+    status: failed
+    reason: >-
+      Wrong-key control failed in both arms (R -0.02 to -0.85, limit |R| <= 0.15). Wrong keys do not leak help; they
+      damage the network, and so do the right keys: additive keys store the visit's change, which the network
+      already contains, so re-adding it cannot undo later learning (R about 0 or below even at gaps 1-3). A key
+      design flaw, not a code bug. The other checks passed: calibration (width 20, 150 steps, lr 0.01), forgetting
+      (0.57 of gap 5-10 pairs lost >= 0.2), random delta, planted memory (R 1.00), byte audit, timing
+      (8.9 h projected for 20 confirmation runs), power (10 seeds per arm).
     checks:
       - "Calibration picks, by a rule fixed beforehand and without computing any key's R on any later network: learning rate in {0.01, 0.03}, steps per segment in {150, 300, 600}, width in {20, 32}. Rule: the smallest steps and width where first-visit accuracy is at least 0.5 for every condition, then the highest mean first-visit accuracy."
       - "There is forgetting to study: at least half of the (condition, gap 5–10) pairs have lost accuracy of at least 0.2."
       - "All five controls pass their limits on the pilot seeds."
       - "Every key type serialises within its budget, and the stream with all keys fits the timing target: the full part A within 24 GPU hours."
       - "The pilot's spread sets the confirmation seed count (power rule above)."
-    runs: []
+    runs: [20261218-2055-server-stage0]
+verdict: >-
+  ABANDONED AT STAGE 0, with no confirmatory verdict. The wrong-key control failed in both arms. The cause is a key
+  design flaw: an additive key re-adds the visit's change, which the network already contains, so it cannot undo
+  later learning (R about 0 even at gaps 1-3). The owner chose to close instead of amending, because the obvious fix
+  (a fixed anchor plus a compressed snapshot) is known work (task vectors, delta compression) with a predictable
+  result.
+  Exploratory findings (calibration seeds 700-702, both weight-decay arms agree; see FINDINGS.md):
+  - at about 50 KB per condition, only stored examples plus gradient steps recover lost accuracy (relearn 3 per
+    class R about 0.4, replay of 16 images about 0.33);
+  - a stored key adds nothing to repair steps;
+  - BN keys hurt (R -0.5 to -0.85);
+  - only the full body (1.09 MB) restores everything (R 1.00);
+  - recovery does not fade with time since the last visit;
+  - seen conditions relearn to 0.69 against 0.48-0.50 for never-seen ones (hidden memory, stable over gaps).
 # Filled when the study closes (every key result needs a `source`, RECORDS.md §3b):
 # closed: YYYY-MM-DD
 # verdict: >-

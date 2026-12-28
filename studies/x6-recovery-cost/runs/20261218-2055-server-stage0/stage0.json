@@ -1,0 +1,164 @@
+{
+ "n_runs": 6,
+ "forgetting": {
+  "pairs_gap5_10": 432,
+  "frac_lost_ge_0.2": 0.5671296296296297,
+  "pass": true
+ },
+ "controls": {
+  "wrong_key": {
+   "R": {
+    "add_bn_all": -0.8536839228307349,
+    "add_lr4_body": -0.48025512748722043,
+    "add_lr4_s4": -0.0905228457338647,
+    "add_lr8_body": -0.5614374823535131,
+    "add_lr8_s4": -0.1063745382676332,
+    "add_sp_b180": -0.34414922467809683,
+    "add_sp_b50": -0.19717650310880627,
+    "rep_bn4": -0.22231805140613353,
+    "rep_bn_all": -0.6882635674035378,
+    "rep_body": -0.08551509671471837,
+    "rep_stage4": -0.02188864090597823
+   },
+   "pass": false
+  },
+  "random_delta": {
+   "R": {
+    "add_lr4_s4": -0.00024382298951755642,
+    "add_sp_b50": -0.0011656738811558448
+   },
+   "pass": true
+  },
+  "planted_memory": {
+   "R": 1.0,
+   "pass": true
+  },
+  "never_seen": {
+   "relearn_n5_k30": {
+    "seen_mean_acc": 0.6906293859649123,
+    "never_seen_mean_acc": 0.48991666666666667
+   },
+   "replay_b50_k30": {
+    "seen_mean_acc": 0.6365263157894737,
+    "never_seen_mean_acc": 0.41018627450980394
+   }
+  },
+  "byte_audit": {
+   "pass": true,
+   "note": "make_keys asserts every key fits a tier; every run completed",
+   "nbytes": {
+    "rep_bn4": 3280,
+    "rep_bn_all": 6320,
+    "rep_stage4": 822500,
+    "rep_body": 1096540,
+    "add_bn_all": 6320,
+    "add_lr4_s4": 23720,
+    "add_lr4_body": 44988,
+    "add_lr8_s4": 47400,
+    "add_lr8_body": 89816,
+    "add_sp_b50": 51199,
+    "add_sp_b180": 184319,
+    "replay_b4_k30": 3073,
+    "replay_b12_k30": 9219,
+    "replay_b50_k30": 49168,
+    "replay_b50_k10": 49168,
+    "replay_b50_k100": 49168,
+    "replay_b180_k30": 181307,
+    "replay_b1100_k30": 1124718,
+    "relearn_n3_k30": 0,
+    "relearn_n5_k30": 0,
+    "relearn_n5_k10": 0,
+    "relearn_n5_k100": 0,
+    "relearn_n20_k30": 0,
+    "repair_add_bn_all": 6320,
+    "repair_add_lr4_s4": 23720,
+    "repair_add_lr4_body": 44988,
+    "repair_add_lr8_s4": 47400,
+    "repair_add_sp_b50": 51199
+   },
+   "tier": {
+    "rep_bn4": "b4",
+    "rep_bn_all": "b12",
+    "rep_stage4": "b1100",
+    "rep_body": "b1100",
+    "add_bn_all": "b12",
+    "add_lr4_s4": "b50",
+    "add_lr4_body": "b50",
+    "add_lr8_s4": "b50",
+    "add_lr8_body": "b180",
+    "add_sp_b50": "b50",
+    "add_sp_b180": "b180",
+    "replay_b4_k30": "b4",
+    "replay_b12_k30": "b12",
+    "replay_b50_k30": "b50",
+    "replay_b50_k10": "b50",
+    "replay_b50_k100": "b50",
+    "replay_b180_k30": "b180",
+    "replay_b1100_k30": "b1100",
+    "relearn_n3_k30": null,
+    "relearn_n5_k30": null,
+    "relearn_n5_k10": null,
+    "relearn_n5_k100": null,
+    "relearn_n20_k30": null,
+    "repair_add_bn_all": "b12",
+    "repair_add_lr4_s4": "b50",
+    "repair_add_lr4_body": "b50",
+    "repair_add_lr8_s4": "b50",
+    "repair_add_sp_b50": "b50"
+   }
+  }
+ },
+ "timing": {
+  "seconds_per_run": [
+   4812.70268034935,
+   4768.469062805176,
+   4811.013645172119,
+   4770.854377985001,
+   4808.4045259952545,
+   4764.306784391403
+  ],
+  "confirmation_runs": 20,
+  "projected_hours_sequential": 26.607176922868796,
+  "projected_hours_parallel": 8.869058974289599,
+  "jobs": 3,
+  "pass": true
+ },
+ "power": {
+  "mean_R_medium_gaps_b50": {
+   "rep_bn4": -0.29763352719663433,
+   "rep_bn_all": -0.7944896664405637,
+   "add_bn_all": -0.9069199554798695,
+   "add_lr4_s4": -0.03760123727085714,
+   "add_lr4_body": -0.28045318154862375,
+   "add_lr8_s4": -0.009975284261617529,
+   "add_sp_b50": -0.051820748507105406,
+   "replay_b4_k30": -0.6955414071956364,
+   "replay_b12_k30": -0.1919428493358814,
+   "replay_b50_k30": 0.31211369563218194,
+   "replay_b50_k10": 0.295755305781476,
+   "replay_b50_k100": 0.32762499385709043,
+   "repair_add_bn_all": 0.16956153581259115,
+   "repair_add_lr4_s4": 0.3534739758264114,
+   "repair_add_lr4_body": 0.37927580206324907,
+   "repair_add_lr8_s4": 0.36298024022323716,
+   "repair_add_sp_b50": 0.38228821990762973,
+   "relearn_n3_k30": 0.3766110061856612
+  },
+  "leaders": [
+   "repair_add_sp_b50",
+   "repair_add_lr4_body",
+   "relearn_n3_k30"
+  ],
+  "diff_leader_vs_second_per_run": [
+   0.07099951994536285,
+   0.020363892121712468,
+   0.006339168678717866,
+   -0.011700474452244647,
+   -0.02536672432193915,
+   -0.04256087490532562
+  ],
+  "sd": 0.040082806550137594,
+  "seeds_per_arm_for_halfwidth_0.05": 10
+ },
+ "pass": false
+}

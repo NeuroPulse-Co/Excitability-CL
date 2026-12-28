@@ -1,6 +1,88 @@
 <!-- Lab log for study `x6-recovery-cost`. Newest entry first.
      Add an entry with `record.py log x6-recovery-cost`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-18 — x6 closed: abandoned at stage 0
+Study: x6-recovery-cost · Author: Dewmina Wijekoon · Host: laptop · Commit: none · Runs: none
+
+## Run
+- No runs. Status set to `abandoned`. The standard allows a closed-* status only after stage 0 passes or is waived,
+  and here it failed.
+- Wrote the verdict and FINDINGS.md. `record.py check` reports 0 errors.
+
+## Findings
+- The owner chose to close instead of amending the keys. The anchored-key fix is known work (task vectors, delta
+  compression) with a predictable result.
+- The exploratory findings stand as recorded in FINDINGS.md and are labelled as pilot evidence, not a verdict.
+
+## Next
+- Cross-study synthesis: what x1–x6, e1/e1b, R0/S2 and the ASF-S reproduction say about where memory lives and what
+  selective methods can do. It goes in knowledge-base for the owner's review before anything reaches the supervisors.
+
+# 2026-12-18 — Stage 0 failed (wrong-key control); stored parameter keys recover nothing, examples win at 50 KB
+Study: x6-recovery-cost · Author: Dewmina Wijekoon · Host: server · Commit: a1eb4f8 · Runs: 20261218-2055-server-stage0
+
+## Run
+- One recorded run (163 min, RTX 2080):
+  - calibration on seeds 700–702;
+  - 6 streams (3 seeds × weight decay 0 / 5e-4, 3 in parallel, about 80 min each);
+  - the `stage0` analysis.
+- Launch script outside the repo: `~/np_outputs/launch/x6_stage0.sh` on the server.
+- Calibration chose the first config in the search order: width 20, 150 steps, lr 0.01. First-visit accuracy was
+  0.64 for the worst condition and 0.76 on average. lr 0.03 also passed, with a lower mean (0.73).
+- Summary tables below come from `design/x6_summary.py` over the run's JSON files. These are calibration seeds, so
+  every number here is exploratory and not a verdict.
+
+## Findings
+- **Stage-0 checks:**
+  - wrong-key control: **failed**;
+  - forgetting: passed (0.57 of gap 5–10 pairs lost ≥ 0.2; 0.48 with weight decay 0 alone);
+  - random delta: passed;
+  - planted memory: passed (R = 1.00);
+  - byte audit: passed;
+  - timing: passed (8.9 h projected for the 20 confirmation runs);
+  - power: 10 seeds per arm suffice (sd of the leader-vs-second difference 0.04).
+- **Why the wrong-key control failed:** it was meant to catch a leak (a wrong key helping). Instead wrong keys hurt
+  (R −0.02 to −0.85), and the right keys hurt or do nothing too. The additive key stores the visit's change, which
+  the network already contains. Adding it again cannot undo what later visits changed. R is about 0 even at gaps 1–3,
+  so this is a key design flaw from the start, not staleness and not a code bug.
+- **Mean R by gap since the last visit** (scored pairs: 403 with weight decay 0, 509 with 5e-4).
+  Each cell is weight decay 0 / 5e-4.
+
+  | key | bytes | gap 1–3 | 4–9 | 10–19 | 20+ |
+  |---|---|---|---|---|---|
+  | replace full body | 1.09 MB | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+  | replace stage 4 | 1.09 MB tier | 0.31 / 0.27 | 0.31 / 0.29 | 0.32 / 0.27 | 0.25 / 0.11 |
+  | replace all BN | 6 KB | −0.51 / −0.83 | −0.77 / −0.78 | −0.74 / −0.85 | −0.79 / −0.80 |
+  | additive low-rank r8 stage 4 | 50 KB | 0.06 / −0.08 | 0.02 / −0.02 | 0.02 / −0.01 | −0.03 / −0.01 |
+  | additive sparse | 50 KB | −0.05 / −0.08 | −0.04 / −0.04 | −0.04 / −0.06 | −0.03 / −0.06 |
+  | replay, 16 images | 50 KB | 0.38 / 0.37 | 0.33 / 0.33 | 0.30 / 0.33 | 0.31 / 0.29 |
+  | relearn, 3 per class | about 46 KB | 0.44 / 0.39 | 0.38 / 0.39 | 0.41 / 0.38 | 0.44 / 0.42 |
+  | relearn, 5 per class | about 77 KB | 0.53 / 0.50 | 0.48 / 0.48 | 0.51 / 0.48 | 0.54 / 0.52 |
+  | relearn, 20 per class | about 300 KB | 0.71 / 0.70 | 0.66 / 0.66 | 0.67 / 0.66 | 0.68 / 0.68 |
+  | additive low-rank r4 body + 10 repair steps | 50 KB | 0.40 / 0.32 | 0.40 / 0.37 | 0.40 / 0.37 | 0.38 / 0.36 |
+
+- **What the table shows:**
+  - At about 50 KB, only methods that take gradient steps on stored examples recover anything (R 0.3–0.44).
+  - A stored key adds nothing to repair steps: repair 0.40 vs relearn n=3 0.41.
+  - BN keys hurt: stored statistics do not fit the current convolution weights.
+  - Nothing goes stale with gap, except the stage-4 replace key with weight decay at gaps 20+ (0.27 to 0.11).
+- **Hidden memory, from the never-seen control:** after relearning with 5 per class and 30 steps, seen conditions
+  reach 0.69 and never-seen conditions 0.50 (0.48 with weight decay). The gap is about 0.2, it is stable over gaps,
+  and it does not decay. how-networks-forget saw their relearning advantage fall from 0.68 to 0.32 over lags 1–5;
+  the difference in setting is not yet explained.
+  - Caveat: the never-seen conditions are other classes (4 held out, rotating by seed), and the seen value
+    averages scored pairs only.
+- **Planned but not implemented:** per-key FLOPs and wall-clock (study.yaml measurement list). It can be computed
+  from step counts, and device latency needs a separate benchmark.
+- **Novelty of the obvious fix:** a fixed anchor plus a compressed snapshot is known work (task vectors, BitDelta,
+  DeltaZip), and its result is predictable: between relearning at 50 KB and the full body at 1.09 MB.
+
+## Next
+1. The owner decides: close x6 at stage 0 (design failure plus exploratory findings) or amend the keys and rerun.
+   Recommendation: close.
+2. If closed, write a cross-study synthesis of x2–x6 (local vs distributed memory) as the first evidence-backed
+   piece for the supervisors.
+
 # 2026-12-18 — x6 approved; code and CPU tests written; clarifications fixed before any data
 Study: x6-recovery-cost · Author: Dewmina Wijekoon · Host: laptop · Commit: none · Runs: none
 
