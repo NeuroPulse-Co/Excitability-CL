@@ -1,0 +1,246 @@
+# Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md (v1.2, design gates §3a and §3b)
+# DRAFT 2026-12-28 (third draft, rewritten from the beginning), for owner approval. Nothing result-producing runs
+# before approval; stage 0 first.
+# Owner's framing (2026-12-28):
+# - x7 is the last exploratory study of this line; after it the work converges on a write-up.
+# - No primary measure: measure everything needed. It must stay unbiased: every measurement and the analysis rules
+#   are fixed here, before any data, and patterns found on exploration seeds count only if they hold on held-out seeds.
+# - Redrafted around the question the synthesis left open: if "needed now" is not the right criterion for what to
+#   protect, what is? Need, fragility (will later learning break it) or recoverability (does it come back cheaply)?
+#   These map onto the supervisor's three points: connectivity shows after the next task trains (fragility),
+#   retraining after pruning may learn from the beginning (recoverability), and check forward transfer (reuse).
+# Background:
+#   knowledge-base/syntheses/2026-12-18-what-to-protect.md
+#   knowledge-base/research_notes/novelty-aware-path-protection.md   (closest work: NISPA, CLNP, Suresh et al. 2026)
+#   knowledge-base/research_notes/x5-closest-work.md
+id: x7-what-to-protect
+title: "What should a network protect: what it needs, what will break, or what cannot come back?"
+workstream: W7
+status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+owner: [Dewmina Wijekoon]
+started: 2026-12-28
+summary: >-
+  A network that learns many tasks in a row has room to keep only a little of each. We measure, along a 16-task
+  stream, which channels a task needs, which ones later learning actually breaks, and how much of a task comes back
+  cheaply after it is forgotten. Then we protect channels chosen by each of these criteria, at the same budget, and
+  compare them with random, magnitude and the closest published rules.
+question: >-
+  In a reduced ResNet-18 learning a 16-task Split CIFAR-100 stream with a small, fixed budget of protected channels per
+  task, which criterion picks the channels worth protecting: need (use trace), need combined with fragility (how much
+  a short probe of the next task changes them), connected paths of needed channels, or simpler rules (magnitude,
+  activation, random, and need measured in an untrained network)? And how much does cheap recovery (head refit,
+  short relearning) change the answer?
+hypothesis: >-
+  Evidence so far:
+  - The use trace is lesion-valid (x1, x2, x5): it finds what a task needs now.
+  - Needing a channel is not the same as it being worth protecting. In this CNN, freezing chosen channels protected no
+    better than freezing random ones (x5 A1, correlation 0.013), and protected channels can drift through their inputs.
+  - Forgotten knowledge often comes back: seen groups relearn better than never-seen ones (x6: 0.69 against 0.50).
+  - Prior work protects needed units with their inputs closed (NISPA 2022, CLNP 2019) but never measures fragility,
+    the leak or recoverability, and never tests selection against random connected paths or an untrained network.
+  Expectations: whether a channel is worth protecting depends on how much the task needs it, how much later learning
+  would change it, and how cheaply its function returns. Selection should matter most when the budget is tight and
+  least when recovery is allowed.
+  Predictions recorded before any data (2026-12-28). They are not tests and do not decide anything:
+  - need predicts the damage actually done by leaving a channel free (Spearman > 0.2): 0.6;
+  - fragility measured by the probe adds to need in predicting that damage (partial Spearman > 0.1): 0.45;
+  - need × fragility beats need on old-task accuracy at the tight budget: 0.35;
+  - any selection rule beats random at the tight budget: 0.4; at the even budget: 0.25;
+  - connected paths of needed channels beat scattered needed channels: 0.3;
+  - need measured in an untrained network does no better than random: 0.6;
+  - in the unprotected stream, more of a channel's change comes through its inputs than through its own weights in
+    stages 3 and 4: 0.7;
+  - highly needed channels are more connected to each other than random sets of the same size: 0.55; more than in an
+    untrained network: 0.4;
+  - how much a new task reuses an old task's needed channels predicts its forward transfer: 0.4;
+  - seen tasks relearn at least 5 points better than never-seen ones (savings): 0.75;
+  - at the tight budget, short relearning brings old tasks within 3 points of the even budget without relearning: 0.35;
+  - at equal budget, partial protection with a shared readout keeps old tasks better than full isolation: 0.4.
+success_criterion: >-
+  DRAFT, for owner approval. A measurement study: no primary measure and no single pass/fail criterion. Fixed in
+  advance: the setting, every measurement, every arm, the analysis, and the rule that turns a pattern into a finding.
+
+  Setting (both parts):
+  - Reduced ResNet-18 (width 20), random initialisation. Task-incremental: each task has its own 5-way head and its
+    own batch-norm row (statistics and affine), as in x5 stage B (exccl/x5b.py). The task identity is given at test
+    time.
+  - Split CIFAR-100 as 20 groups of 5 classes, with x6's fixed split per class: 350 training, 50 key-pool and 100
+    validation images. The test split is not used.
+  - Per seed, 16 groups form the stream in a seeded random order. The other 4 (rotating across seeds) are never
+    trained and serve as never-seen tasks.
+  - Each task trains for E epochs, batch 64, SGD with momentum 0.9, x5's crop-and-flip augmentation. E and the
+    learning rate come from the blind calibration rule in stage 0.
+  - Units are the channels of every unit layer. Channels joined by identity shortcuts share one owner (x5b's residual
+    groups).
+
+  Part A, measurement in the unprotected stream (plain SGD, per-task BN; plus a shared-BN twin run on the same seeds
+  for the batch-norm part of the leak). For tasks 1, 4 and 8 of each seed (and every task where marked):
+  - A1, need: per channel, the task's use-trace increment (x1 rule: u += fraction active × mean |dL/dh|), Taylor
+    importance, mean activation and incoming-weight magnitude, at the end of the task (every task).
+  - A2, damage actually done: after 1, 4 and all later tasks, restore one channel's incoming conv weights to their
+    end-of-task values and measure the drop in the old task's validation loss (all other weights current). 32 channels
+    per stage, stratified by need quartile, are sampled with a seeded generator.
+  - A3, fragility probe: at the end of each task, a copy of the network trains for 10% of a task's steps on the next
+    task's training data (fresh head, no protection); per channel, fragility = 1 − Pearson correlation of its
+    activation maps on the old task's key-pool images before and after the probe. The copy is discarded. Validity:
+    Spearman of probe fragility with the drift actually seen after the next task, and of need × fragility with A2.
+  - A4, the leak: per channel, the change in its pre-activation on the old task's images is split exactly into an
+    own-weight part ((W_new − W_old)·x_old) and an input part (W_new·(x_new − x_old)), per stage. The batch-norm part
+    is the shared-BN twin's extra forgetting, and how much of it restoring the old task's statistics removes.
+  - A5, connectedness: the share of contribution flow (|weight| × presynaptic activation, eAFC's exact
+    between-layer maps) into the top 10% most-needed channels of a layer that comes from the top 10% of the layer
+    before. Compared with random sets of the same sizes, and with the same measure in the untrained network at
+    initialisation with recalibrated batch norm (e1's control).
+  - A6, reuse and forward transfer: the share of each later task's use increment that lands on an old task's top-10%
+    needed channels (every pair of tasks), and the Jaccard overlap of top-10% sets; each against the later task's
+    forward transfer, its accuracy in the stream minus a scratch network trained on it alone with the same
+    initialisation seed and data order (every task).
+  - A7, when needs settle: Spearman of the need ranking after 10, 25 and 50% of a task's training with the final
+    ranking (every task).
+  - A8, recoverability: for every old task at checkpoints after tasks 4, 8, 12 and 16, three readouts: (R1) its own
+    head as is; (R2) its head refitted in closed form (ridge) on the current features of 10 key-pool images per
+    class; (R3) a copy relearned for 30 steps on 5 key-pool images per class at learning rate 0.01 (x6's protocol).
+    Savings use one generic protocol for seen and never-seen tasks alike (R2g, R3g), on a copy: the task's
+    batch-norm row takes the latest task's affine parameters with statistics recalibrated on its 10 ridge images
+    per class, and its head is fresh. Seen minus never-seen is the savings. R1, R2 and R3 also use the task's own
+    head and row.
+
+  Part B, protection at equal budget. At the end of task t: select a budget of free channels; close their inputs
+  (weights from free channels into them are set to 0, as in NISPA and CLNP); retrain task t for 2 epochs (x5b's
+  recovery step, the same for every arm) with closed inputs held at 0 and earlier owned channels frozen; from then
+  on every incoming weight of the new channels is frozen. Old-task accuracy right after closing, before recovery, is
+  logged as its own readout, since rules that pick low-activation channels pay a larger closing cost. Old task t
+  keeps its own head and batch-norm row and reads all channels, owned and free, so channels left free can still
+  drift under it: what was chosen decides what survives. This partial setting is this study's own. NISPA and CLNP
+  let an old task read only its protected units (full isolation), so full-isolation arms are run too. Later tasks
+  may read owned channels (reuse) but not change them. Residual groups share an owner, so an owned channel's
+  identity-shortcut input is owned too; downsampling 1×1 shortcut convs are closed like any other conv.
+  - Budgets, as a fraction of each residual group's channels per task (rounded, at least 1 channel): tight 0.03 and
+    even 0.06 (about one 16th). The budget is fixed per group and task. NISPA and CLNP instead choose how many units
+    to keep per task and layer (by cumulative activation or an accuracy margin); that is not tested here.
+  - Selection arms, each run at both budgets, identical in everything except the scores:
+    - need: the task's use-trace increment;
+    - need_frag: need over its layer mean × probe fragility (A3). The probe is this study's own construction. It
+      trains a copy for 10% of a task's steps on the next task's training data, which the learner receives next
+      anyway, and the copy is discarded. The last task uses need alone;
+    - frag: probe fragility alone (need at the last task);
+    - need_path: need combined with connection to what is already chosen. Layer by layer from the input, a channel's
+      score is the square root of (need over its layer mean) × the share of its incoming contribution flow that
+      comes from channels owned, or among the k free channels of highest need, in the layer feeding it;
+    - activation: mean post-BN, post-ReLU activation, i.e. NISPA's ranking at a matched budget (not NISPA itself:
+      no cumulative-activation threshold, rewiring, re-initialisation or sparsity);
+    - magnitude: L1 norm of incoming weights;
+    - random: seeded;
+    - untrained_need: need measured on the same data in the untrained network at initialisation with recalibrated
+      batch norm.
+  - References: sgd (budget 0); full isolation at both budgets (x5b's ChannelIso: old tasks read only their own and
+    earlier owned channels, so they cannot forget), chosen by need, activation and random.
+  - Measured after every task: accuracy of every old task (R1), and after closing; at checkpoints after tasks 4, 8,
+    12 and 16: R1, R2 and R3 (as in A8; for full isolation with only owned channels active, without the generic
+    protocol); each new task's accuracy and its forward transfer against scratch; channels owned; seconds per run.
+
+  Analysis, fixed now:
+  - Every summary is the mean over seeds with a 95% percentile bootstrap CI over seeds (10,000 resamples). Seeds are
+    the unit of resampling; tasks, channels and checkpoints are averaged within a seed.
+  - Part A correlations are Spearman, computed within each seed and task, then averaged within the seed.
+  - Comparisons of interest, listed so none can be added quietly later, at each budget and under each readout
+    (R1, R2, R3): need against random, magnitude, activation and untrained_need; need_frag and frag against need;
+    need_path against need; partial protection against full isolation (need, activation and random); every arm
+    against sgd. Arms get 2 extra recovery epochs per task that sgd does not, so arm-against-sgd differences
+    include that; arm-against-arm differences do not.
+  - Every result is reported, including those that show nothing.
+
+  Turning patterns into findings (exploration, then confirmation):
+  1. Exploration seeds run first. Part B is analysed blind: arms appear as letters, assigned by a seeded shuffle
+     stored in a sealed file that the analysis does not read.
+  2. From the exploration results, the owner and Claude write each pattern worth testing as a specific prediction,
+     with its measure, direction and minimum size, and log it in LOG.md with the commit hash. Then the labels are
+     unsealed.
+  3. The confirmation seeds then run unchanged. A pattern is a finding only if it holds on them in the predicted
+     direction with its CI excluding 0. Patterns that do not hold are reported as exploratory and unconfirmed.
+  4. If nothing worth testing appears, the confirmation seeds still run, and the study reports every measurement as
+     descriptive.
+criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
+code: [exccl/x7.py, experiments/x7_stream.py, tests/test_x7.py]   # reuses exccl/x5b.py, x5a.py, x5.py, x6.py; contribution flow re-implemented after eAFC's maps
+design:
+  bound: >-
+    - Accuracy is 5-way within a task, chance 0.2. The calibration rule keeps the scratch learner below the ceiling
+      (target 0.55–0.85), so forgetting and transfer can show either way.
+    - Each task's accuracy uses 500 validation images: binomial SE ≤ 2.2 points. Averages over 15 old tasks have a
+      within-seed SE of about 0.6 points before seed-to-seed variation.
+    - Granularity: stage 1 has 20 channels, so a 0.03 budget rounds up to 1 channel there. The real budget per stage
+      is logged, and is identical for every selection arm.
+    - Selection can only matter if unprotected forgetting is large. Stage 0 requires sgd's drop on R1 to be at least
+      10 points, and the random arm at the even budget to differ from sgd.
+    - With full isolation, old tasks cannot forget by construction (x5b checks every earlier task's logits). Its old
+      accuracy reflects only how good the small owned subnetwork is.
+    - A2 restores one channel at a time; single-channel effects may be small in a redundant layer (e1 found conv1
+      very redundant). Stage 0 measures A2's noise against its spread.
+    - Compute: a run is 16 tasks × E epochs × 1,750 images plus probes and readouts. Part B is 23 runs per
+      seed. Estimated under 30 GPU hours for calibration, exploration and confirmation; stage 0 measures it.
+  power: >-
+    - This study sets precision, not a test's power. Stage 0 (3 calibration seeds) measures the seed-to-seed spread
+      of old-task R1 accuracy and of the Part A correlations.
+    - Exploration uses 5 seeds. Confirmation uses 10 seeds by default, raised (at most 20) so that the CI half-width
+      of an arm-against-arm difference in old-task R1 accuracy at the tight budget is ≤ 1 point. If more than 20
+      would be needed, a confirmed finding must have a larger minimum size, stated when the prediction is written.
+  inference: >-
+    - A confirmed difference between selection rules holds for this network, budget and stream. It does not show the
+      rule works on pretrained backbones, class-incremental learning or other data.
+    - If no rule beats random, that shows choosing which channels does not matter here at these budgets. It does not
+      show the trace or the probe is invalid: they are tested for validity separately in Part A.
+    - Part A correlations describe the unprotected stream. They explain Part B results; they do not replace them.
+    - Readouts R2 and R3 measure what can be recovered cheaply. A rule that only wins under R1 protects accuracy;
+      one that wins under R3 protects what is hard to relearn.
+    - One small ResNet, CIFAR-scale data, random initialisation. A second setting is needed before any general claim.
+  controls:
+    - name: scratch identity
+      expect: "under sgd, task 1's stream network is identical to its scratch network"
+      limit: "stream minus scratch for task 1 is 0 within 1e-6 on every seed; otherwise a bug, fixed and rerun"
+    - name: protection off
+      expect: "any selection arm with budget 0 reproduces sgd"
+      limit: "every measurement equal to sgd's within 1e-6"
+    - name: frozen stays frozen
+      expect: "owned channels' incoming weights and batch-norm rows never change after they are owned; under full isolation every earlier task's logits are unchanged"
+      limit: "bit-identical weights after every task (x5b's snapshot check); full-isolation logits within 1e-4 with identical predictions"
+    - name: leak split adds up
+      expect: "own-weight part plus input part equals the total pre-activation change"
+      limit: "relative error ≤ 1e-4 per channel"
+    - name: equal budget
+      expect: "every selection arm owns the same number of channels per residual group after every task"
+      limit: "exact equality, asserted in code"
+    - name: probe leaves training untouched
+      expect: "running the fragility probe does not change the training network, its optimiser or its random generators"
+      limit: "a run with the probe and one without it have bit-identical weights after the next task (test)"
+    - name: untrained null
+      expect: "connectedness and need measured in the untrained network give the baseline that data and architecture alone produce"
+      limit: "reported beside every A5 value and as the untrained_need arm"
+    - name: never-seen relearning
+      expect: "relearning a never-seen task measures generic learning, not memory"
+      limit: "reported beside every R2 and R3 value; seen minus never-seen is the savings"
+    - name: blind labels
+      expect: "Part B exploration is analysed on letter-coded arms"
+      limit: "the analysis code never reads the sealed label file; checked by a test before exploration"
+  seeds:
+    calibration: [900, 901, 902]                  # stage 0 and calibration only
+    exploration: [910, 911, 912, 913, 914]        # blind exploration; predictions written from these
+    confirmation: [920, 921, 922, 923, 924, 925, 926, 927, 928, 929]   # run only after predictions are logged
+  stage0:
+    status: planned
+    checks:
+      - "Pilot right after the blind calibration, before any other run: sgd against random at the even budget, 3 calibration seeds, calibrated settings. If random does not differ from sgd on old-task R1 by more than the seed-to-seed SD, the protection design is revised before any other stage 0 run."
+      - "Blind calibration, on the scratch learner only (plain SGD, fresh network per task, calibration seeds): E in {2, 5, 10}, learning rate in {0.01, 0.03, 0.1}. Rule: the smallest E where some learning rate gives mean scratch accuracy >= 0.55, then the learning rate with the highest mean."
+      - "Room: mean scratch accuracy between 0.55 and 0.85."
+      - "Something to protect: sgd's mean old-task drop on R1 by the end of the stream is at least 10 points."
+      - "Protection can move the metric: the random arm at the even budget differs from sgd on old-task R1 by more than the pilot's seed-to-seed SD."
+      - "All controls pass on the calibration seeds."
+      - "A2 is measurable: its seed-to-seed SD per stage is smaller than its spread across channels."
+      - "Timing: calibration, exploration and confirmation projected within 30 GPU hours."
+      - "Precision: the pilot's spread sets the confirmation seed count by the rule above."
+    runs: []
+# Filled when the study closes:
+# closed: YYYY-MM-DD
+# verdict: >-
+# key_results:
+#   - {label: "...", value: 0.0, unit: "accuracy points", split: val, n_seeds: 10, ci95: [0.0, 0.0],
+#      source: {file: "runs/<run-id>/summary.json", key: "..."}}

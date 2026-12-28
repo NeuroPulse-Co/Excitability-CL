@@ -1,0 +1,184 @@
+<!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
+     Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
+
+# 2026-12-28 — x7 approved; baselines read in full, design corrected, code written and all 21 CPU tests pass
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: none · Runs: none
+
+## Run
+- The owner approved the design ("okay, lets go").
+- Read in full: NISPA (ICML 2022), CLNP (2019), Suresh et al. 2026 (arXiv 2608.00630). Corrections made to
+  study.yaml before any data:
+  - Both baselines let an old task read only its protected units (full isolation). The partial setting with a
+    shared readout is this study's own. Full-isolation arms now include activation (iso_need, iso_activation,
+    iso_random).
+  - The order is select, close inputs, 2-epoch recovery (equal for every arm), then freeze. Old-task accuracy right
+    after closing is logged, since rules that pick low-activation channels pay a larger closing cost.
+  - The activation arm is "NISPA's ranking at a matched budget", not NISPA. NISPA uses a cumulative-activation
+    threshold, rewiring, re-initialisation and 10% density. The fixed per-group budget is stated as a restriction.
+  - Suresh's look-ahead probe is long (up to 50 epochs), soft, on text, and measures new-task importance. Our
+    fragility probe is our own construction, and the note no longer cites it to them.
+  - The cheap pilot (sgd against random at the even budget) is now the first stage 0 check after calibration.
+  - The savings protocol is spelled out, and the arm-against-sgd caveat (2 extra recovery epochs) added.
+- Code:
+  - exccl/x7.py: Protector (partial protection with closed inputs), BudgetIso (x5b's full isolation with a fixed
+    budget), the eight selection scores, probe, readouts R1/R2/R3 and generic R2g/R3g, Part A measurements
+    (A2 restoration, A4 leak split, A5 connectedness with untrained and random nulls, A7 snapshots), scratch runs.
+  - experiments/x7_stream.py: driver (calib, scratch, run).
+  - tests/test_x7.py: 21 CPU tests in 527 s, all passing. They cover:
+    - scratch identity (bit-identical weights);
+    - Part A and the probe leaving training bit-identical;
+    - the leak split adding up;
+    - protection off reproducing sgd;
+    - equal budget across arms;
+    - owned channels' maps for the old task staying bit-identical while free channels drift;
+    - full isolation not forgetting;
+    - the probe never reading validation data;
+    - the driver.
+  - design/x7_stage0.py: the calibration rule and the pilot check, smoke-tested on synthetic data.
+- Not yet written: the blind-label analysis (needed before exploration, not for stage 0).
+
+## Findings
+- None yet (no data).
+
+## Next
+1. The owner commits and pushes. Suggested message: "x7: what-to-protect study, code and CPU tests".
+2. On the server: blind calibration on seeds 900–902, then the pilot, then the rest of stage 0.
+
+# 2026-12-28 — x7 rewritten from the beginning: what to protect (need, fragility, recoverability) over a 16-task stream
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: none · Runs: none
+
+## Run
+- No runs. Third draft of study.yaml, rewritten from the beginning at the owner's request, before any data. The
+  folder and id were renamed from x7-forward-transfer (never committed, no runs).
+- The online use-trace gate design (second draft) is dropped. It would most likely behave like NPC and UPGD, which
+  are already published, and it answers none of the supervisor's points directly.
+- New question: which criterion picks the channels worth protecting? Need (use trace), need × fragility (a short
+  probe of the next task), connected paths of needed channels, or simpler rules (activation as in NISPA, magnitude,
+  random, need in an untrained network). And how much do head refit and short relearning change the answer?
+- Setting: task-incremental, 16-task Split CIFAR-100 stream plus 4 never-seen tasks, reduced ResNet-18, per-task
+  heads and BN rows. Reuses x5 stage B's ownership code (exccl/x5b.py), x6's split and relearning protocol, and
+  eAFC's between-layer contribution maps.
+- Part A measures the unprotected stream:
+  - need;
+  - damage actually done (per-channel restoration);
+  - probe fragility and its validity;
+  - the leak split (own weights against inputs, plus batch norm);
+  - connectedness against random sets and an untrained network;
+  - reuse against forward transfer;
+  - when needs settle;
+  - recoverability (head refit, relearning, savings against never-seen tasks).
+- Part B protects at two equal budgets (0.03 and 0.06 of channels per task), with inputs closed and a shared
+  readout, so that the choice decides what survives. Eight selection arms; references: SGD and full isolation.
+- The analysis, the explore-then-confirm rule, the controls, the stage 0 checks and twelve non-deciding predictions
+  are all fixed in study.yaml.
+
+## Findings
+- The study maps onto the supervisor's three points:
+  - fragility is what shows after the next task trains;
+  - recoverability answers "retraining may learn from the beginning";
+  - reuse is measured against forward transfer.
+- Novelty (research_notes/novelty-aware-path-protection.md): the closest work is NISPA and CLNP. Fragility-based
+  selection is partly new (closest: Suresh et al. 2026). Selection by recoverability looks like the clearest gap.
+  The leak and connectedness measurements and the untrained-network control were not found in continual learning.
+- Excluded on purpose: the "aware controller" (shrink, reinforce, release decided online). It only makes sense if
+  fragility or recoverability turns out to matter here.
+
+## Next
+1. The owner approves or edits the design.
+2. Read the full texts of NISPA, CLNP and Suresh et al. 2026 before the design is locked.
+3. Write exccl/x7.py, experiments/x7_stream.py and tests/test_x7.py, with CPU tests for every control.
+4. Stage 0 on seeds 900–902.
+
+# 2026-12-28 — Novelty search: aware path protection (possible reshape of x7)
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: none · Runs: none
+
+## Run
+- No runs. Literature search only, at the owner's request, before deciding whether x7 is reshaped.
+- Idea searched: over a 20-task stream, protect connected paths (use-trace unit need plus eAFC's exact cross-layer
+  contribution edges). An "aware" policy watches need, connectedness, reuse, drift and free capacity, and decides
+  to shrink, reinforce, close, release or grow.
+- Two web searches: adaptive protection policies; path selection and reuse.
+- Full note: knowledge-base/research_notes/novelty-aware-path-protection.md.
+
+## Findings
+- Closest paper: NISPA (ICML 2022). Same benchmark (task-incremental CIFAR-100, 20 tasks). It already protects
+  "stable paths" and cuts plastic-to-stable inputs to stop the leak. CLNP (2019) already does the minimal
+  sufficient subnetwork and the static input cut.
+- Prior art: path protection as a framing, the leak fix, shrink, grow, attribution-flow unit selection, random-mask
+  controls.
+- Possibly new:
+  - measuring the leak per protected unit (free versus protected sources);
+  - testing whether important units are connected;
+  - Taylor plus weight x activation path tracing in CNN continual learning;
+  - an untrained-network path control;
+  - overlap of traced paths versus forward transfer;
+  - protection scaled by measured reuse;
+  - release under capacity pressure;
+  - closing only the inputs that leak, triggered by drift.
+- Negative precedents for selection: Frankle et al. 2021, and a 2026 preprint where density-matched random masks
+  beat attribution masks.
+- Under per-task masks the leak is zero by construction. It only exists in a shared forward pass.
+
+- Second search, the same day, on three of our own ideas:
+  - **Need x fragility:** partly new. The closest paper (Suresh et al. 2026) probes the new task but measures new-task
+    importance, not old-task loss.
+  - **Protect for fast relearning:** possibly new, the clearest gap. No paper found that selects what to protect by
+    relearning cost. OSAKA targets fast remembering, but by meta-learning.
+  - **Use trace as a reuse detector:** partly new and thin; mostly framing over accumulated-importance methods.
+  - Details are in the same note, under "Our own extra ideas".
+
+## Next
+1. The owner decides whether x7 stays as drafted or is reshaped toward path measurement and protection with NISPA
+   and CLNP as baselines.
+2. Verify the 2025-2026 preprints by hand before citing any.
+
+# 2026-12-28 — x7 drafted: use-trace gate, online CNN stream, measurement study of transfer (explore, then confirm)
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: none · Runs: none
+
+## Run
+- No runs. Draft of study.yaml for the owner's approval.
+- Second draft, the same day, before any data. The owner asked for no primary measure, everything needed to see
+  whether knowledge transfers along the way, and an unbiased design. Changes:
+  - The pass/fail checks are dropped. In their place: nine measurements (M1–M9) fixed in advance, including
+    readiness for the next group and for never-seen groups, measured before training on them.
+  - All arm-vs-arm comparisons are listed in advance, and all results are reported.
+  - Explore, then confirm: blind exploration on seeds 910–914 with letter-coded arms. Patterns are written as
+    specific predictions and logged before the labels are unsealed. Confirmation on untouched seeds 920–929; only
+    patterns that hold there count as findings.
+  - Tuning is equal for every arm, with an objective fixed now, on calibration seeds only.
+  - Two head-only readouts added to M5, at the owner's request (the proposal's recovery step), before any data:
+    - a closed-form ridge head refitted on 5 key-pool images per class;
+    - a streaming LDA head with no stored images.
+    Both only read the network; the existing controls would catch any interference with training.
+
+## Findings
+- Why this study:
+  - The supervisor asked for the use trace on CNNs. x5 tested only hard freezing of chosen channels, because the
+    soft gate sat in stage B, which the A2 stopping rule cut.
+  - The supervisor also suggested that the value of what a network keeps may only show when later tasks train on
+    it. That is why forward transfer is the primary measure.
+  - The owner set this as the last exploratory study of the use-trace line; after it, the work converges on a
+    write-up.
+- Design choices made before any data:
+  - Online and task-free, single head: the gate needs no task boundaries, the setting where it has a built-in
+    advantage over boundary-based methods.
+  - The scratch reference shares the stream's initialisation, data order and SGD settings, so for SGD the first
+    group's forward transfer is exactly 0. This is a known-answer check of the pipeline.
+  - Two shuffled controls. x5's control re-permutes the gate every step, so over time each channel gets about the
+    layer's average gate. That tests "how much", not "which". x7 adds a fixed permutation, which tests "which
+    channels".
+  - Experience replay is a reference only, since it is outside the supervisor's stated scope (regularisation and
+    architecture methods).
+- Code to reuse:
+  - exccl/x5.py: GatedReLU, search spaces, augmentation;
+  - exccl/layers.py: NPCReLU, ExcController;
+  - UPGD;
+  - exccl/x6.py: split and key pool.
+  - New: exccl/x7.py and experiments/x7_online.py.
+
+## Next
+1. Read in full before the criteria are locked: NPC (paper itself, beyond the card), TFCL (Aljundi et al. 2019),
+   SDMLP (ICLR 2023), "Rapid Adaptation in Online Continual Learning: Are We Evaluating It Right?" (ICCV 2023).
+2. The owner approves or edits the criteria, the arms and the measurements.
+3. Write the code with CPU tests (no task leak, gate off = SGD, scratch identity, shuffle preserves values).
+4. Stage 0 on seeds 900–902.
