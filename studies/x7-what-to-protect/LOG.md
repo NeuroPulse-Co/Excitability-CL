@@ -1,6 +1,39 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-29 — Predictions logged before unsealing (letter-coded)
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: 4628eef · Runs: none
+
+## Run
+- Predictions written from the blind exploration results only (seeds 910–914), at commit 4628eef. The key
+  (SHA-256 cc8db87449ab2806b1fc46e42945dc760942ec292afcd9ab694bf06549d48ab4) has not been opened, and the
+  harvested run files, whose names show the arms, have not been viewed.
+- How they are tested:
+  - Confirmation runs the same grid on untouched seeds 920–929, at the same commit settings (5 epochs, lr 0.01).
+  - The confirmation runs are sealed with the exploration key (`seal --reuse-key`, added at this step with a test),
+    so every letter names the same arm in both sets. The key's SHA-256 is printed again at that seal and must
+    match.
+  - The test is the paired 95% bootstrap CI over the 10 seeds. A prediction holds only if its whole CI is on the
+    stated side of the threshold.
+  - Measure: old-task R1 at the end of the stream unless stated otherwise.
+
+## Findings
+- **P1:** at the even budget, G beats C and B beats C (both differences > 0).
+- **P2:** at the tight budget, no partial letter beats sgd by more than 0.02 (every upper CI bound of letter − sgd
+  is below +0.02).
+- **P3:** full isolation beats partial protection: at each budget, the worst full-isolation letter beats the best
+  partial letter by more than 0.15.
+- **P4:** under full isolation, Q and R each beat P, at the even budget.
+- **P5:** Part A replicates on sgd:
+  - P5a: the A2 Spearman of damage with need stays within ±0.05;
+  - P5b: the A3 probe validity (Pearson of probed with actual drift) stays above 0.6.
+- No guesses about which letter is which arm are made. Every pattern not listed here is reported as exploratory
+  only, whatever the confirmation seeds show.
+
+## Next
+1. Unseal and record the letter-to-arm mapping.
+2. Launch confirmation on seeds 920–929.
+
 # 2026-12-29 — Exploration finished (125/125); sealed and analysed blind
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 82e1ad1 (runs) · Runs: 20261228-2003-server-explore
 

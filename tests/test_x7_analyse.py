@@ -59,6 +59,20 @@ def test_seal_hides_identity(runs, tmp_path):
     assert all(mapping[a] in A.LETTERS_ISO for a in A.ISO)
 
 
+def test_reuse_key_keeps_letters(runs, tmp_path):
+    key = tmp_path / "sealed" / "x7_key.json"
+    key.parent.mkdir()
+    sha1 = A.seal([runs], tmp_path / "blind1", key)
+    before = key.read_text()
+    sha2 = A.seal([runs], tmp_path / "blind2", key, reuse_key=True)
+    assert sha1 == sha2 and key.read_text() == before
+    names1 = sorted(f.name for f in (tmp_path / "blind1").glob("*.json"))
+    names2 = sorted(f.name for f in (tmp_path / "blind2").glob("*.json"))
+    assert names1 == names2
+    for n in names1:
+        assert (tmp_path / "blind1" / n).read_text() == (tmp_path / "blind2" / n).read_text()
+
+
 def test_key_inside_blind_folder_is_refused(runs, tmp_path):
     blind = tmp_path / "blind"
     with pytest.raises(SystemExit):

@@ -34,15 +34,20 @@ KEY_NAME_HINT = "key"          # the analysis refuses any path containing a key 
 
 
 # --- seal / unseal --------------------------------------------------------------------------------
-def seal(run_dirs: list[Path], blind: Path, key: Path) -> str:
+def seal(run_dirs: list[Path], blind: Path, key: Path, reuse_key: bool = False) -> str:
+    """Seal runs. With reuse_key, the letters already in `key` are reused (confirmation seeds keep the
+    exploration letters, so letter-coded predictions are scored on the same arms); the key is not rewritten."""
     if blind.resolve() in key.resolve().parents:
         raise SystemExit("the key must not be inside the blind folder")
     blind.mkdir(parents=True, exist_ok=True)
-    rng = random.Random(secrets.randbits(64))
-    lp, li = list(LETTERS_PARTIAL), list(LETTERS_ISO)
-    rng.shuffle(lp)
-    rng.shuffle(li)
-    mapping = {**dict(zip(PARTIAL, lp)), **dict(zip(ISO, li))}
+    if reuse_key:
+        mapping = json.loads(key.read_text())["mapping"]
+    else:
+        rng = random.Random(secrets.randbits(64))
+        lp, li = list(LETTERS_PARTIAL), list(LETTERS_ISO)
+        rng.shuffle(lp)
+        rng.shuffle(li)
+        mapping = {**dict(zip(PARTIAL, lp)), **dict(zip(ISO, li))}
     n = 0
     for d in run_dirs:
         for f in sorted(d.glob("*.json")):
@@ -62,7 +67,8 @@ def seal(run_dirs: list[Path], blind: Path, key: Path) -> str:
                 continue
             n += 1
     text = json.dumps({"mapping": mapping}, sort_keys=True)
-    key.write_text(text)
+    if not reuse_key:
+        key.write_text(text)
     sha = hashlib.sha256(text.encode()).hexdigest()
     print(f"sealed {n} files into {blind}; key written to {key}; key sha256 {sha}")
     return sha
@@ -318,6 +324,7 @@ def main(argv=None):
     a.add_argument("--runs", nargs="+", required=True)
     a.add_argument("--blind", required=True)
     a.add_argument("--key", required=True)
+    a.add_argument("--reuse-key", action="store_true", help="keep the letters already in --key")
     b = sub.add_parser("analyse")
     b.add_argument("--blind", required=True)
     b.add_argument("--arrays")
@@ -327,7 +334,7 @@ def main(argv=None):
     c.add_argument("--summary", required=True)
     x = ap.parse_args(argv)
     if x.cmd == "seal":
-        seal([Path(p) for p in x.runs], Path(x.blind), Path(x.key))
+        seal([Path(p) for p in x.runs], Path(x.blind), Path(x.key), reuse_key=x.reuse_key)
     elif x.cmd == "analyse":
         s = analyse(Path(x.blind), Path(x.arrays) if x.arrays else None)
         print_summary(s)
