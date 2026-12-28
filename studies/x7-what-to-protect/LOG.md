@@ -1,6 +1,107 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-28 — Stage 0 passed: every control holds on the GPU, A2 is measurable, and the full study fits in about 12 hours
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: server · Commit: 2ad9374 · Runs: 20261228-1925-server-stage0b
+
+## Run
+- 20261228-1925-server-stage0b, on seeds 900–902 at 5 epochs and lr 0.01, 3 runs in parallel, 24.7 min in all:
+  - scratch;
+  - sgd with Part A;
+  - the shared-BN twin;
+  - need at the tight budget;
+  - full isolation (need, tight).
+- Checked with design/x7_stage0.py controls over the three stage 0 runs. The Part A per-channel arrays (.pt,
+  1.3 MB each) stay on the server under the run's outputs_dir. The check read copies of them.
+- Status set to running; stage0 passed, naming the three runs.
+
+## Findings
+- Every stage 0 check passes:
+  - **Scratch identity:** the weight hash after task 1 is identical to scratch on all 3 seeds, on the GPU.
+  - **Measurements leave training untouched:** sgd with Part A (probe, untrained copies, restorations, leak
+    split) ends with weights bit-identical to plain sgd on all 3 seeds.
+  - **Leak split adds up:** worst relative error 2.9e-8 (limit 1e-4).
+  - **Full isolation does not forget:** maximum logit drift 0.
+  - **Equal budget:** identical counts on every seed. Final owned channels per residual group at the tight budget:
+    16 in each 20- and 40-channel group, 32 in each 80-channel group, 80 in each 160-channel group. At the tight
+    budget the 1-channel minimum means stage 1 ends 80% owned. The bound already notes this granularity.
+  - **Frozen stays frozen:** asserted inside every run, and every run finished.
+  - **A2 is measurable.** The damage from leaving one channel free (task 1, after the next task) has a
+    seed-to-seed SD below its spread across channels in every stage:
+
+    | Stage | Mean damage (nats) | Seed-to-seed SD | SD across channels |
+    |---|---|---|---|
+    | 1 | +0.022 | 0.019 | 0.099 |
+    | 2 | −0.002 | 0.015 | 0.039 |
+    | 3 | +0.008 | 0.007 | 0.026 |
+    | 4 | +0.0002 | 0.0005 | 0.008 |
+
+    The effects are small, and stage 4 single channels barely matter.
+  - **Timing:** seconds per run with 3 in parallel are scratch 136, sgd with Part A 413, twin 243, selection arm
+    370, full isolation 299. That projects to 12.3 h for 15 seeds (5 exploration and 10 confirmation), well within
+    30 h.
+  - **Precision:** the pilot's paired SD of 0.0147 needs 9 seeds for a ±1-point CI, so confirmation uses the default
+    10 seeds.
+- Nothing about the selection arms was compared. Calibration seeds are for stage 0 only, and no arm-against-arm
+  number is read here.
+
+## Next
+1. Write the blind-label analysis (sealed letter coding, and a test that the analysis never reads the label file),
+   before exploration.
+2. Exploration: all arms at both budgets, sgd with Part A, the twin and scratch, on seeds 910–914 (about 4 h).
+
+# 2026-12-28 — Stage 0 part 1 passed: calibration chose 5 epochs at lr 0.01, and random protection beats sgd by 7.4 points
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: server · Commit: 2ad9374 · Runs: 20261228-1418-server-stage0a, 20261228-1536-server-stage0a-rerun
+
+## Run
+- 20261228-1418-server-stage0a:
+  - Blind calibration on the scratch learner, seeds 900–902, nine configurations each (about 26 min).
+  - Then the pilot: sgd and random at the even budget, 3 seeds, all 6 runs in parallel.
+  - Two pilot runs (sgd s900, random s902) hit CUDA out of memory, since 6 runs at about 1.4 GB each do not fit in
+    8 GB.
+- 20261228-1536-server-stage0a-rerun: the same two runs with the same code, settings and seeds, 2 in parallel.
+- The pilot check was computed over the 3 paired seeds from both run folders.
+- Run time: about 7 minutes per run with 6 in parallel, about 4 with 2.
+
+## Findings
+- Calibration: mean scratch accuracy (5-way, 3 seeds).
+
+  | Epochs | lr 0.01 | lr 0.03 | lr 0.1 |
+  |---|---|---|---|
+  | 2 | 0.545 | 0.519 | 0.474 |
+  | 5 | **0.666** | 0.635 | 0.573 |
+  | 10 | 0.717 | 0.694 | 0.642 |
+
+  The rule picks the smallest number of epochs that reaches 0.55, then its best learning rate: 5 epochs at 0.01.
+  The room check (0.55–0.85) passes.
+- Pilot: old-task R1 at the end of the stream, mean over 15 old tasks.
+
+  | Seed | sgd | random, even budget | difference |
+  |---|---|---|---|
+  | 900 | 0.205 | 0.290 | +0.086 |
+  | 901 | 0.240 | 0.298 | +0.058 |
+  | 902 | 0.246 | 0.326 | +0.080 |
+
+  - Mean difference +0.074. sgd's seed-to-seed SD is 0.022.
+  - sgd's mean drop from just-learned accuracy is 0.493.
+  - "Something to protect" passes (drop ≥ 0.10). "Protection moves the metric" passes (|difference| > SD).
+- Forgetting under sgd is severe: old tasks end near chance (0.20). Random protection of 6% per task lifts them by
+  about 7 points. The room for a selection rule to beat random is the space between about 0.30 and the just-learned
+  level of about 0.70.
+- Precision, first look: the paired differences have an SD of 0.015. A ±1-point CI on an arm-against-arm difference
+  of similar spread needs about 9 seeds, so the default of 10 confirmation seeds looks sufficient. To be checked on
+  the selection arms.
+
+## Next
+1. Stage 0 part 2, on seeds 900–902:
+   - scratch;
+   - sgd with Part A;
+   - the shared-BN twin;
+   - one selection arm (need, tight budget) and one full-isolation arm.
+
+   It covers the remaining controls on the GPU (scratch identity, measurements leave training bit-identical, leak
+   split, frozen weights, equal budget, full isolation), A2 measurability, timing and precision.
+
 # 2026-12-28 — x7 approved; baselines read in full, design corrected, code written and all 21 CPU tests pass
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: none · Runs: none
 

@@ -16,7 +16,7 @@
 id: x7-what-to-protect
 title: "What should a network protect: what it needs, what will break, or what cannot come back?"
 workstream: W7
-status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: running            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-28
 summary: >-
@@ -226,7 +226,7 @@ design:
     exploration: [910, 911, 912, 913, 914]        # blind exploration; predictions written from these
     confirmation: [920, 921, 922, 923, 924, 925, 926, 927, 928, 929]   # run only after predictions are logged
   stage0:
-    status: planned
+    status: passed
     checks:
       - "Pilot right after the blind calibration, before any other run: sgd against random at the even budget, 3 calibration seeds, calibrated settings. If random does not differ from sgd on old-task R1 by more than the seed-to-seed SD, the protection design is revised before any other stage 0 run."
       - "Blind calibration, on the scratch learner only (plain SGD, fresh network per task, calibration seeds): E in {2, 5, 10}, learning rate in {0.01, 0.03, 0.1}. Rule: the smallest E where some learning rate gives mean scratch accuracy >= 0.55, then the learning rate with the highest mean."
@@ -237,7 +237,7 @@ design:
       - "A2 is measurable: its seed-to-seed SD per stage is smaller than its spread across channels."
       - "Timing: calibration, exploration and confirmation projected within 30 GPU hours."
       - "Precision: the pilot's spread sets the confirmation seed count by the rule above."
-    runs: []
+    runs: [20261228-1418-server-stage0a, 20261228-1536-server-stage0a-rerun, 20261228-1925-server-stage0b]
 # Filled when the study closes:
 # closed: YYYY-MM-DD
 # verdict: >-

@@ -1,0 +1,15 @@
+seeds [900, 901, 902]
+  E2   lr 0.01  mean scratch acc 0.545  per seed [0.543, 0.531, 0.562]
+  E2   lr 0.03  mean scratch acc 0.519  per seed [0.519, 0.527, 0.509]
+  E2   lr 0.1   mean scratch acc 0.474  per seed [0.457, 0.492, 0.473]
+  E5   lr 0.01  mean scratch acc 0.666  per seed [0.659, 0.677, 0.661]
+  E5   lr 0.03  mean scratch acc 0.635  per seed [0.631, 0.653, 0.62]
+  E5   lr 0.1   mean scratch acc 0.573  per seed [0.568, 0.583, 0.567]
+  E10  lr 0.01  mean scratch acc 0.717  per seed [0.705, 0.735, 0.71]
+  E10  lr 0.03  mean scratch acc 0.694  per seed [0.697, 0.71, 0.674]
+  E10  lr 0.1   mean scratch acc 0.642  per seed [0.632, 0.666, 0.628]
+RULE -> epochs 5, lr 0.01 (mean 0.666); room (0.55, 0.85): PASS
+seed 901: sgd old-task R1 0.240 (drop 0.505), random-even 0.298, diff +0.058  [416s / 453s]
+mean diff +0.058; sgd seed-to-seed SD nan; sgd mean drop 0.505
+check 'something to protect' (drop >= 0.10): PASS
+check 'protection moves the metric' (|diff| > SD): FAIL

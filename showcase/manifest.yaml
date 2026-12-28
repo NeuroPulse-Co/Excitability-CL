@@ -66,6 +66,16 @@ studies:
     and training step, how that changes with time since the condition was last seen, and what restoring
     does to everything learned since.
   page: studies/x6-recovery-cost.md
+- id: x7-what-to-protect
+  title: 'What should a network protect: what it needs, what will break, or what cannot come back?'
+  workstream: W7
+  status: running
+  summary: A network that learns many tasks in a row has room to keep only a little of each. We measure,
+    along a 16-task stream, which channels a task needs, which ones later learning actually breaks, and
+    how much of a task comes back cheaply after it is forgotten. Then we protect channels chosen by each
+    of these criteria, at the same budget, and compare them with random, magnitude and the closest published
+    rules.
+  page: studies/x7-what-to-protect.md
 posts:
 - file: posts/2026-12-15-use-trace-in-a-cnn-feasibility.md
   title: Does the use trace work in a convolutional network? Two feasibility tests

@@ -1,0 +1,18 @@
+id: 20261228-1418-server-stage0a
+study: x7-what-to-protect
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-28T14:18:33+05:30'
+finished: '2026-12-28T14:49:45+05:30'
+exit_code: 0
+commit: 2ad9374
+branch: main
+dirty: false
+command: bash -c /home/yutharsan/np_outputs/launch/x7_stage0a.sh
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x7-what-to-protect/20261228-1418-server-stage0a
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+duration_min: 31.2

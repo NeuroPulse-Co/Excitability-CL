@@ -1,0 +1,4 @@
+seed 901: sgd old-task R1 0.240 (drop 0.505), random-even 0.298, diff +0.058  [416s / 453s]
+mean diff +0.058; sgd seed-to-seed SD nan; sgd mean drop 0.505
+check 'something to protect' (drop >= 0.10): PASS
+check 'protection moves the metric' (|diff| > SD): FAIL
