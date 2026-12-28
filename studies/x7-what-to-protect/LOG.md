@@ -1,6 +1,44 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-28 — Blind analysis written and tested; exploration started on seeds 910–914
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 82e1ad1 (runs) · Runs: 20261228-2003-server-explore (running)
+
+## Run
+- Exploration launched at 20:03 on the server, at commit 82e1ad1, with 5 epochs and lr 0.01.
+  - 125 runs: per seed, scratch, sgd with Part A, the shared-BN twin, 8 selection arms × 2 budgets and 3
+    full-isolation arms × 2 budgets.
+  - 3 runs in parallel; about 4 h expected.
+- experiments/x7_analyse.py:
+  - **seal:** copies the runs into a blind folder. Every arm except sgd becomes a letter (partial A–H, full
+    isolation P–R; the family stays visible because full isolation cannot forget). Arm names and run times are
+    removed, since probes make some arms slower. The key is written outside the blind folder, and its SHA-256 is
+    printed for this log.
+  - **analyse:** reads only the blind folder and the Part A arrays. It refuses to run if a key file is inside.
+    Outputs:
+    - Part B per letter and budget: old-task R1, R2 and R3, drop, new-task accuracy, forward transfer against
+      scratch, closing cost and savings, each with bootstrap CIs over seeds, against sgd, and for every pair of
+      letters;
+    - the BN twin;
+    - Part A: A2 Spearman of damage with need, fragility, need × fragility, untrained need, and fragility given
+      need; A3 probe validity; A4 input share per stage; A5 connectedness minus random, trained and untrained; A6
+      reuse and overlap against forward transfer; A7 rank settling.
+  - **unseal:** maps letters back. It is run only after the predictions are logged.
+- tests/test_x7_analyse.py: 5 tests pass. They cover:
+  - blind files hold no arm names or run times;
+  - a key inside the blind folder is refused, both when sealing and when analysing;
+  - no function on the analysis path refers to the key (checked on the syntax tree);
+  - the planted best arm is found by letter and mapped back correctly;
+  - the statistics helpers.
+- Smoke test on the stage 0 data (calibration seeds): all 24 Part A measures compute. No values were printed or
+  viewed.
+- study.yaml code list updated.
+
+## Next
+1. When exploration finishes: harvest, copy the Part A arrays, seal (log the key hash here), analyse blind.
+2. The owner and Claude write predictions from the blind results, then log them with the commit hash.
+3. Unseal; run confirmation on seeds 920–929.
+
 # 2026-12-28 — Stage 0 passed: every control holds on the GPU, A2 is measurable, and the full study fits in about 12 hours
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: server · Commit: 2ad9374 · Runs: 20261228-1925-server-stage0b
 
