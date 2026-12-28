@@ -1,6 +1,36 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-29 — Unsealed after the predictions were pushed; confirmation started on seeds 920–929
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 8f4f9f0 · Runs: 20261229-0232-server-confirm (running)
+
+## Run
+- Unsealed after the predictions commit 8f4f9f0 was pushed. Key SHA-256 printed at unseal:
+  cc8db87449ab2806b1fc46e42945dc760942ec292afcd9ab694bf06549d48ab4 (matches the logged one).
+- Mapping: A = untrained_need, B = need_path, C = random, D = magnitude, E = frag, F = need_frag, G = need,
+  H = activation; P = iso_random, Q = iso_activation, R = iso_need.
+- Confirmation launched at 02:32 on the server at 8f4f9f0: the exploration grid on seeds 920–929 (250 runs, 3 in
+  parallel; launch script ~/np_outputs/launch/x7_confirm.sh, a copy of x7_explore.sh with only the seeds changed).
+  Exploration took about 6 h 20 min for 125 runs, so about 12–13 h are expected.
+
+## Findings
+- What the predictions mean, with names (exploration only; nothing is confirmed yet):
+  - P1: need (G) and need_path (B) beat random (C) at the even budget: +0.069 and +0.056 on exploration.
+  - P2: at the tight budget no rule helps.
+  - P3: full isolation of any selection beats every partial rule by a wide margin.
+  - P4: iso_activation (Q) and iso_need (R) beat iso_random (P).
+- Not predicted, so exploratory only whatever confirmation shows:
+  - Ranking at even: need 0.338 > need_path 0.325 > activation 0.316 > need_frag 0.307 > frag 0.298 > magnitude
+    0.291 > untrained_need 0.281 > random 0.268.
+  - Adding fragility to need did not help: need_frag − need was −0.030 [−0.072, +0.024].
+  - The trained need score beats the untrained one by +0.057 [+0.035, +0.079] (G − A), so training adds signal
+    beyond architecture position.
+  - need versus activation (NISPA's ranking): +0.021 [−0.003, +0.045], not separable on 5 seeds.
+
+## Next
+1. When confirmation finishes: harvest, seal with `--reuse-key` (fingerprint must match), analyse and score P1–P5.
+2. Close x7 with the scored predictions and the Part A explanation.
+
 # 2026-12-29 — Predictions logged before unsealing (letter-coded)
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: 4628eef · Runs: none
 
