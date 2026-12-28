@@ -1,6 +1,42 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-29 — Exploration finished (125/125); sealed and analysed blind
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 82e1ad1 (runs) · Runs: 20261228-2003-server-explore
+
+## Run
+- All 125 exploration runs finished by 02:23 with no failures. Harvested; the Part A `.pt` arrays (over 2 MB) stay
+  on the server and were copied to a local scratch folder outside the repo for analysis.
+- Sealed with `x7_analyse.py seal`; the key is stored outside the blind folder.
+  - **Key SHA-256: cc8db87449ab2806b1fc46e42945dc760942ec292afcd9ab694bf06549d48ab4**
+- `x7_analyse.py analyse` ran on the blind folder only. The key has not been opened.
+
+## Findings
+- Letter-coded only; arm identities are unknown until the predictions are logged. Old-task R1 at the end, minus
+  sgd (sgd 0.238), mean over 5 seeds with bootstrap CI:
+  - **Tight budget (partial):** no letter clearly beats sgd (all within +0.014; best D +0.014 [+0.003, +0.025]).
+  - **Even budget (partial):** every letter beats sgd, from C +0.030 [−0.001, +0.057] to G +0.099 [+0.075, +0.119]
+    and B +0.087 [+0.076, +0.096]. Spread between letters is real: B−C +0.056 [+0.025, +0.091], G−C +0.069
+    [+0.040, +0.115], A−H −0.036 [−0.040, −0.032].
+  - The best partial letters also have the highest closing cost (B 0.183, G 0.192 versus 0.137–0.163).
+  - **Full isolation:** far stronger than partial protection at the same budget (even: 0.56–0.59 versus
+    0.27–0.34). P is below Q and R by about 0.03 (even) and 0.01–0.02 (tight).
+  - Forward transfer: partial protection at even budget lowers it (about 0.05–0.06 versus sgd 0.089); full
+    isolation does not (0.08–0.09).
+- Part A (sgd, not blinded):
+  - A2: damage on restoring a channel is not predicted by need (Spearman −0.007 [−0.037, +0.024]). Fragility and
+    need × fragility have a small *negative* rank correlation with damage (−0.08).
+  - A3: the 10% probe predicts real drift well (Pearson 0.72).
+  - A4: most of the leak comes through inputs, not own weights: input share 0.50 at stage 1, 0.73–0.79 deeper.
+  - A5: chosen channels are barely more connected than random (+0.006 to +0.013), untrained about 0.
+  - A6: reuse and overlap do not predict forward transfer (CIs include 0); savings R2g/R3g about 0.
+  - A7: the need ranking settles early (rank correlation 0.78 at 10% of training, 0.98 at 50%).
+  - Shared-BN twin: per-task BN is worth +0.105 [+0.074, +0.137] old-task R1.
+
+## Next
+1. Write specific, letter-coded predictions with the owner and log them here with the commit hash.
+2. Unseal, then launch confirmation on seeds 920–929 for the patterns that were predicted.
+
 # 2026-12-28 — Blind analysis written and tested; exploration started on seeds 910–914
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 82e1ad1 (runs) · Runs: 20261228-2003-server-explore (running)
 
