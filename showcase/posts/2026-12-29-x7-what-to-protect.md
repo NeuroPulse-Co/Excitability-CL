@@ -50,8 +50,14 @@ calibration rule. All numbers are validation accuracy on five-way classification
 it (fragility), how much of its change arrives through its inputs rather than its own weights (the leak), how
 connected the needed channels are, and how fast the need ranking settles.
 
-**Part B: protecting at the same budget.** After each task we protected 3% (tight) or 6% (even) of each layer's free
-channels, chosen by one of eight rules: need, need × fragility, fragility, connected paths of needed channels,
+**Part B: protecting at the same budget.** After each task we protected a fixed share of each layer's channels for that
+task, at one of two budgets:
+- **even (6% per task):** about one sixteenth of the layer, so over the 16 tasks almost the whole network ends up
+  shared out equally, one slice per task;
+- **tight (3% per task):** half that, so each task keeps only a small slice and about half the network is still
+  unprotected at the end. In the smallest layer (20 channels) this is a single channel per task.
+
+The channels were chosen by one of eight rules: need, need × fragility, fragility, connected paths of needed channels,
 activation (the ranking used by NISPA; Gurbuz and Dovrolis, 2022), weight magnitude, random, and need measured in an
 untrained network. We protected the chosen channels in two ways:
 - **partial protection:** the channels' weights are frozen and their inputs from free channels are closed, as in

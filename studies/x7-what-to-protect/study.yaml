@@ -162,7 +162,7 @@ success_criterion: >-
   4. If nothing worth testing appears, the confirmation seeds still run, and the study reports every measurement as
      descriptive.
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
-code: [exccl/x7.py, experiments/x7_stream.py, experiments/x7_analyse.py, tests/test_x7.py, tests/test_x7_analyse.py]   # reuses exccl/x5b.py, x5a.py, x5.py, x6.py; contribution flow re-implemented after eAFC's maps
+code: [exccl/x7.py, experiments/x7_stream.py, experiments/x7_analyse.py, tests/test_x7.py, tests/test_x7_analyse.py, experiments/x7_metrics.py]   # reuses exccl/x5b.py, x5a.py, x5.py, x6.py; contribution flow re-implemented after eAFC's maps
 design:
   bound: >-
     - Accuracy is 5-way within a task, chance 0.2. The calibration rule keeps the scratch learner below the ceiling

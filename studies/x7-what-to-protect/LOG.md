@@ -1,6 +1,39 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-29 — All results as tables, with the standard continual-learning metrics (post-hoc)
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: 1cc8c6b · Runs: 20261228-2003-server-explore, 20261229-0232-server-confirm
+
+## Run
+- The supervisor asked for every metric, including those used in other papers. New script
+  `experiments/x7_metrics.py` reads the raw run files (after unsealing) and writes `metrics_per_run.csv`,
+  `metrics_summary.json` and `results_tables.md` into each run folder. Same bootstrap as `x7_analyse` (10,000
+  resamples over seeds).
+- Metrics: ACC, LA, BWT and F from the accuracy matrix after each task's whole step (training, protection, recovery),
+  as in Lopez-Paz and Ranzato (2017), Chaudhry et al. (2018) and Riemer et al. (2019); FWT as new-task accuracy right
+  after training minus a network trained on the task alone (Continual World's definition); plus the protection
+  step's cost, closing cost, old-task accuracy at checkpoints, forward transfer by stream position, readouts R1–R3,
+  savings, channels owned and run time; paired differences against sgd, against random, and isolation against
+  partial protection.
+- The first version used accuracy before protection for LA and BWT, and mixed closing with ordinary forgetting in an
+  old-task closing column. Fixed before anything was recorded: LA and BWT now use the accuracy after each task's
+  step, the protection step is reported on its own, and the old-task closing column was dropped.
+
+## Findings
+- Post-hoc and descriptive; no prediction or verdict changes. Tables 1–9 are in FINDINGS.md.
+- Isolation: BWT and F exactly 0; one-time protection step 0.136 [0.127, 0.143] (even) and 0.201 [0.193, 0.209]
+  (tight).
+- Partial protection at even helps only late: old-task R1 near sgd's up to task 12 (0.268 against 0.245), then 0.333
+  at task 16 with 96% of channels owned; FWT on tasks 12–16 falls from 0.106 (sgd) to 0.029.
+- Forward transfer grows along the stream under sgd (+0.038, +0.081, +0.106) and under isolation; 91% of tasks are
+  helped under sgd.
+- Reference: a network trained on each task alone scores 0.664 [0.657, 0.671]; isolation by need reaches ACC 0.602.
+
+## Next
+1. Owner commits the script, outputs and FINDINGS tables.
+2. Standard baselines (EWC, SI, HAT, PackNet) and a joint-training upper bound in the same setting, in the planned
+   soft-protection follow-up.
+
 # 2026-12-29 — Correction: why partial protection falls short
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: e4ca8f4 · Runs: none
 
