@@ -70,7 +70,7 @@ seeds, sealed with the same key. A prediction counted only if its whole 95% pair
 
 Code: [`exccl/x7.py`](https://github.com/NeuroPulse-Co/Excitability-CL/blob/main/exccl/x7.py),
 [`experiments/x7_analyse.py`](https://github.com/NeuroPulse-Co/Excitability-CL/blob/main/experiments/x7_analyse.py).
-Runs and the full log are on the [study page](../studies/x7-what-to-protect.md).
+Runs and the full log are on the [study page](/studies/excitability-cl/x7-what-to-protect/).
 
 ## What happened
 
