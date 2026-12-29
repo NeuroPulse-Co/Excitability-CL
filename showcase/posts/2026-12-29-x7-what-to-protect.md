@@ -10,7 +10,7 @@ summary: A network that learns many tasks in a row has room to keep only a littl
   Choosing by need (our use trace) beat random by 6.5 points, but fully isolating the chosen channels,
   even random ones, beat the best choice by about 24 points. How a network protects matters far more than
   what it protects.
-draft: true
+draft: false
 ---
 
 ## The question

@@ -8,7 +8,7 @@ summary: We set out to find the parts of a neural network that a task depends on
   could keep learning without forgetting. Sixteen studies later, we can find those parts. Protecting them is another
   matter. Forgetting reaches them through everything around them, and what protects a task is a hard boundary, not a
   clever choice of what to keep.
-draft: true
+draft: false
 ---
 
 ## The question we started with
