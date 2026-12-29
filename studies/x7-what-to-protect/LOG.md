@@ -61,12 +61,11 @@ Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · 
   Neither fragility nor connected paths improve on need.
 - Limits: one reduced ResNet-18, Split CIFAR-100, random initialisation, task-incremental with task identity at
   test. Protected arms get 2 recovery epochs per task that sgd does not. A second setting is needed before a
-  general claim (AdReG L1 and L2).
+  general claim.
 
 ## Next
 1. Owner commits this entry, the confirmation run and the closure.
-2. Paper 1 draft ("isolation beats selection") from x5 + x7, in AdReG Phase 0.
-3. AdReG L1 (repair at scale) and L2 (the gate) pre-registrations for owner approval.
+2. Write up x5 and x7 together ("isolation beats selection").
 
 # 2026-12-29 — Unsealed after the predictions were pushed; confirmation started on seeds 920–929
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 8f4f9f0 · Runs: 20261229-0232-server-confirm (running)

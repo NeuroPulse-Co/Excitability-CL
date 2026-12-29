@@ -69,7 +69,7 @@ studies:
 - id: x7-what-to-protect
   title: 'What should a network protect: what it needs, what will break, or what cannot come back?'
   workstream: W7
-  status: running
+  status: closed-positive
   summary: A network that learns many tasks in a row has room to keep only a little of each. We measure,
     along a 16-task stream, which channels a task needs, which ones later learning actually breaks, and
     how much of a task comes back cheaply after it is forgotten. Then we protect channels chosen by each
@@ -102,4 +102,8 @@ posts:
   title: When a condition comes back to a network that kept learning, what is the cheapest way to recover
     it?
   date: '2026-12-28'
+  draft: true
+- file: posts/2026-12-29-x7-what-to-protect.md
+  title: 'What should a network protect: what it needs, what will break, or what cannot come back?'
+  date: '2026-12-29'
   draft: true

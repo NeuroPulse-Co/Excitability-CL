@@ -72,4 +72,4 @@ P5a's band was too narrow; the correlation is still near zero, far below the pre
 ## Limits
 One reduced ResNet-18, Split CIFAR-100, random initialisation, task-incremental with task identity at test. Protected
 arms get 2 recovery epochs per task that sgd does not. Whether isolation's advantage survives without task identity
-is open (AdReG L2).
+is open.
