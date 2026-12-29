@@ -6,8 +6,8 @@ authors:
 workstream: W7
 summary: We set out to find the parts of a neural network that a task depends on, and to protect them so the network
   could keep learning without forgetting. Sixteen studies later, we can find those parts. Protecting them is another
-  matter. Forgetting reaches them through everything around them, and what protects a task is a hard boundary, not a
-  clever choice of what to keep.
+  matter. A task keeps depending on the rest of the network, which keeps changing, and what protects it is a hard
+  boundary, not a clever choice of what to keep.
 draft: false
 ---
 
@@ -82,17 +82,21 @@ two budgets. At the tighter budget no rule helped at all. Fully isolating the pr
 ones, beat the best partial protection by about 24 points. And the use trace did not predict which channels later
 learning actually damaged.
 
-The reason showed up in the measurements. Most of the change in a protected channel arrives through its inputs, not
-its own weights: three quarters or more beyond the first stage of the network. Freezing a channel does not stop the
-channels feeding it from changing, so its output still drifts. Full isolation closes that path completely.
+The reason is in how the two kinds of protection differ. Under partial protection the protected channels never
+change, but the old task still reads every channel, and most of them are unprotected and keep changing as later tasks
+train. Full isolation cuts the old task off from them. The protected part was safe either way; what broke the old
+task was its dependence on everything else.
+
+_Correction (29 December 2026): an earlier version said protected channels drift through their inputs. They cannot,
+since those inputs are closed during protection. No number changed._
 
 ## Where the memory is
 
 Put together, the studies say that outside the simplest setting, a task's memory does not sit in a small set of
 units that can be found and guarded:
 - **In the convolutional network it is spread through the body.** Freezing half the channels still left half the
-  forgetting (x5), partial restores did not fit the rest of the network (x6), and protected channels drift through
-  their inputs (x7). An independent, pre-registered project on the same network and dataset,
+  forgetting (x5), partial restores did not fit the rest of the network (x6), and a protected core did little while the old task
+  still read the changing channels around it (x7). An independent, pre-registered project on the same network and dataset,
   [how-networks-forget](https://github.com/meta-lucky-builds/how-networks-forget), also found that restoring the body
   recovers almost everything and restoring the output layer almost nothing.
 - **In the language model it is intact but unread.** The hidden layers keep the information; the readout loses it (x3).

@@ -246,9 +246,10 @@ verdict: >-
   new tasks nothing. Under partial protection, choosing by need beats random by 0.065 at the even budget (P1), and no
   rule helps at the tight budget (P2). Under isolation, activation and need beat random by 0.02–0.03 (P4). The probe
   predicts drift (P5b, 0.72). P5a fails narrowly: need's correlation with damage is +0.047 [+0.024, +0.067], still
-  near zero but outside the ±0.05 band. Exploratory: partial protection preserves readout alignment more than
-  information (a head refit recovers as much from sgd); fragility and connected paths add nothing to need; most
-  drift reaches protected channels through their inputs (input share 0.74–0.81 beyond stage 1). One network, one
+  near zero but outside the ±0.05 band. Exploratory: partial protection falls short because the old task's head
+  still reads the free channels, which keep changing (the protected channels themselves are fixed; a head refit
+  recovers as much from sgd); fragility and connected paths add nothing to need; in plain SGD most of a channel's
+  change arrives through its inputs (input share 0.74–0.81 beyond stage 1). One network, one
   dataset, task-incremental: a second setting is needed before any general claim.
 key_results:
   - label: "P3: worst full-isolation arm minus best partial arm, even budget (iso_random - need)"
@@ -299,7 +300,7 @@ key_results:
     n_seeds: 10
     ci95: [0.709, 0.733]
     source: {file: "runs/20261229-0232-server-confirm/summary.json", key: "partA.a3_probe_vs_actual_drift.mean"}
-  - label: "A4: share of protected-channel drift arriving through inputs, stage 4 (exploratory)"
+  - label: "A4: share of a channel's change arriving through its inputs, plain SGD, stage 4 (exploratory)"
     value: 0.806
     unit: "fraction"
     split: val

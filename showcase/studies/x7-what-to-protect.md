@@ -140,9 +140,10 @@ verdict: 'Confirmed on held-out seeds 920–929, analysed blind with the explora
   random by 0.065 at the even budget (P1), and no rule helps at the tight budget (P2). Under isolation,
   activation and need beat random by 0.02–0.03 (P4). The probe predicts drift (P5b, 0.72). P5a fails narrowly:
   need''s correlation with damage is +0.047 [+0.024, +0.067], still near zero but outside the ±0.05 band.
-  Exploratory: partial protection preserves readout alignment more than information (a head refit recovers
-  as much from sgd); fragility and connected paths add nothing to need; most drift reaches protected channels
-  through their inputs (input share 0.74–0.81 beyond stage 1). One network, one dataset, task-incremental:
+  Exploratory: partial protection falls short because the old task''s head still reads the free channels,
+  which keep changing (the protected channels themselves are fixed; a head refit recovers as much from
+  sgd); fragility and connected paths add nothing to need; in plain SGD most of a channel''s change arrives
+  through its inputs (input share 0.74–0.81 beyond stage 1). One network, one dataset, task-incremental:
   a second setting is needed before any general claim.'
 key_results:
 - label: 'P3: worst full-isolation arm minus best partial arm, even budget (iso_random - need)'
@@ -219,7 +220,7 @@ key_results:
   source:
     file: runs/20261229-0232-server-confirm/summary.json
     key: partA.a3_probe_vs_actual_drift.mean
-- label: 'A4: share of protected-channel drift arriving through inputs, stage 4 (exploratory)'
+- label: 'A4: share of a channel''s change arriving through its inputs, plain SGD, stage 4 (exploratory)'
   value: 0.806
   unit: fraction
   split: val
@@ -278,9 +279,10 @@ code_url: https://github.com/NeuroPulse-Co/Excitability-CL/tree/main/studies/x7-
   keeps old tasks 0.23–0.25 more accurate than the best partial-protection rule, and costs new tasks nothing.
 - **Which matters a little.** Under partial protection, choosing channels by need (the use trace) beats random by
   0.065 at the even budget; at the tight budget no rule helps.
-- **Why partial protection fails (exploratory):** protected channels still drift through their free inputs (input
-  share 0.74–0.81 beyond stage 1), and what partial protection saves is mostly the alignment of the old head. A head
-  refit recovers as much from unprotected sgd.
+- **Why partial protection falls short (exploratory):** the protected channels themselves do not change (their
+  inputs from free channels are closed and their weights frozen), but the old task's head still reads every channel,
+  and about 94% of them are free and keep changing. Isolation removes that dependence. Consistent with this, a head
+  refit recovers as much from unprotected sgd as partial protection keeps.
 
 Runs: exploration `20261228-2003-server-explore` (seeds 910–914, 125 runs) and confirmation
 `20261229-0232-server-confirm` (seeds 920–929, 250 runs), on an RTX 2080, at commit 8f4f9f0 settings (5 epochs,
@@ -336,7 +338,8 @@ P5a's band was too narrow; the correlation is still near zero, far below the pre
 - Readouts: a ridge refit of the head (R2) brings sgd to 0.482, level with every partial arm; isolation is 0.05–0.07
   above. A 30-step relearn (R3) works best on sgd (0.554); protection makes relearning 0.07–0.15 worse.
 - Partial protection at even costs new tasks 0.03–0.04 accuracy and halves forward transfer; isolation costs neither.
-- Part A: the probe predicts drift (0.72); most drift reaches channels through their inputs; needed channels are no
+- Part A: the probe predicts drift (0.72); in plain SGD, most of a channel's change arrives through its inputs
+  rather than its own weights (0.74–0.81 beyond stage 1); needed channels are no
   more connected than random; reuse does not predict forward transfer; the need ranking settles within 10–25% of
   training.
 - The shared-BN twin keeps more old-task accuracy than per-task BN (+0.083 [+0.070, +0.096]); the exploration log
@@ -346,3 +349,7 @@ P5a's band was too narrow; the correlation is still near zero, far below the pre
 One reduced ResNet-18, Split CIFAR-100, random initialisation, task-incremental with task identity at test. Protected
 arms get 2 recovery epochs per task that sgd does not. Whether isolation's advantage survives without task identity
 is open.
+
+_Correction, 2026-12-29: an earlier version of this page said partial protection fails because protected channels
+drift through their inputs. They cannot: their inputs from free channels are closed. The input-drift measurement
+(A4) comes from the unprotected SGD stream. The explanation above replaces it; no number changed._

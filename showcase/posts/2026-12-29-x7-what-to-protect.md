@@ -110,7 +110,8 @@ The pre-registered predictions, with paired differences and 95% CIs over 10 seed
 Several results were not predicted, so we report them as exploratory only:
 - Need beat the same score taken from an untrained network by 0.062, so training adds real information. It also
   beat activation by 0.023 [0.004, 0.043]. Adding fragility or connected paths to need did not help.
-- Most of the change in a protected channel arrives through its inputs: 50% in the first stage and 74–81% deeper.
+- In plain SGD, most of the change in a channel arrives through its inputs rather than its own weights: 50% in the
+  first stage and 74–81% deeper.
 - A head refit brought plain SGD's old tasks to 0.482, level with every partial-protection arm. A 30-step relearn
   worked best on plain SGD (0.554); every protected arm relearned 0.07–0.15 worse.
 - Partial protection at the even budget lowered new-task accuracy by 0.03–0.04 and roughly halved forward
@@ -118,13 +119,18 @@ Several results were not predicted, so we report them as exploratory only:
 
 ## Why we think it happened
 
-Partial protection freezes a channel's own weights, but the channel still reads from channels that keep changing.
-Part A shows this is where most of the change comes from: beyond the first stage, three quarters or more of a
-protected channel's drift arrives through its inputs. So no matter how well a rule picks channels, their outputs
-still drift, and the old task's head slowly loses its alignment with them. That would explain why a cheap head refit
-recovers as much from unprotected SGD as partial protection saves: what partial protection mostly preserves is
-alignment, not information. Full isolation closes the leak completely, which is why even randomly chosen channels,
-isolated, beat the best-chosen channels protected partially.
+Under partial protection the protected channels themselves never change: their weights are frozen and their inputs
+from unprotected channels are closed. But the old task's output layer still reads every channel, and at a 6% budget
+about 94% of them are unprotected and keep changing as later tasks train. So the old task keeps a fixed core and an
+ever-changing majority, and its output layer, tuned to the mixture, slowly stops fitting it. Full isolation cuts the
+old task off from the changing channels, which is why even randomly chosen channels, isolated, beat the best-chosen
+channels protected partially. It also fits the head-refit result: refitting the output layer on today's features
+recovers as much from unprotected SGD as partial protection keeps, so what partial protection mostly preserves is
+the fit between the output layer and the features, not extra information.
+
+_Correction (29 December 2026): an earlier version of this note said partial protection fails because protected
+channels drift through their inputs. They cannot, since those inputs are closed; the input-drift measurement comes
+from plain SGD. No number changed._
 
 We are fairly confident in the main result: the gap between isolation and partial protection is large, consistent on
 every seed, and held on seeds we had not seen. We are less sure of the explanation, which rests on exploratory

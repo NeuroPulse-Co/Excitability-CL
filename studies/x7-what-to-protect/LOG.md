@@ -1,6 +1,29 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-29 — Correction: why partial protection falls short
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: e4ca8f4 · Runs: none
+
+## Run
+- No new runs. A re-read of `exccl/x7.py` (`Protector.select` and `Protector.pairs`) while planning a follow-up.
+- Under partial protection, inputs from free channels into owned channels are set to 0 and held there, and owned
+  channels' incoming weights are frozen (bit-identical, checked by `Protector.check`). Residual groups share an
+  owner. So an owned channel's output on an old task's images cannot change after it is owned.
+
+## Findings
+- The closing entry's sentence "Partial protection fails because protected channels drift through their free inputs
+  (A4)" is wrong. A4's input share (0.50, 0.74, 0.79, 0.81 by stage) is measured in the unprotected sgd stream and
+  describes channels in general, not owned channels under protection.
+- Corrected explanation (exploratory, as before): under partial protection the old task's head reads every channel,
+  and about 94% of them (at the even budget) are free and keep changing; the owned core is fixed. Full isolation
+  removes the old task's dependence on the free channels. Consistent with this, a head refit (R2) recovers as much from
+  sgd as partial protection keeps.
+- No number, prediction or verdict changes. Corrected in FINDINGS.md, study.yaml (verdict and the A4 label), both
+  showcase posts, and outside this repo.
+
+## Next
+1. Owner commits the correction.
+
 # 2026-12-29 — Confirmation scored (seeds 920–929); study closed
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 8f4f9f0 · Runs: 20261229-0232-server-confirm
 
