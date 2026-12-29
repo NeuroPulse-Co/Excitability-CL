@@ -231,6 +231,1647 @@ key_results:
   source:
     file: runs/20261229-0232-server-confirm/summary.json
     key: partA.a4_input_share_stage4.mean
+evidence:
+- type: chart
+  title: How channels are protected matters far more than which are chosen (6% per task)
+  caption: Each dot is one seed; 10 confirmation seeds. Within freezing, the use trace is highest, about
+    6 points above random. But every isolation arm, random included, sits about 25 points above every
+    freezing arm. Isolation was run for three rules only.
+  kind: dots
+  x: rule
+  y: ACC
+  y_label: Final accuracy over all 16 tasks (ACC)
+  split: val
+  series: protection
+  reference:
+    label: Plain SGD
+    value: 0.281
+  rows:
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3741
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3755
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3488
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3001
+  - rule: use trace
+    protection: freezing
+    ACC: 0.35
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3739
+  - rule: use trace
+    protection: freezing
+    ACC: 0.346
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3327
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3716
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3595
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5747
+  - rule: use trace
+    protection: isolation
+    ACC: 0.6129
+  - rule: use trace
+    protection: isolation
+    ACC: 0.6235
+  - rule: use trace
+    protection: isolation
+    ACC: 0.599
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5919
+  - rule: use trace
+    protection: isolation
+    ACC: 0.6115
+  - rule: use trace
+    protection: isolation
+    ACC: 0.594
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5964
+  - rule: use trace
+    protection: isolation
+    ACC: 0.6048
+  - rule: use trace
+    protection: isolation
+    ACC: 0.606
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3616
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3745
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3669
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3445
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.338
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3469
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3351
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3337
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3349
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.3643
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3435
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3336
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3043
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.371
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3364
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3401
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3409
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3405
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3509
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3514
+  - rule: fragility
+    protection: freezing
+    ACC: 0.2446
+  - rule: fragility
+    protection: freezing
+    ACC: 0.3109
+  - rule: fragility
+    protection: freezing
+    ACC: 0.34
+  - rule: fragility
+    protection: freezing
+    ACC: 0.3299
+  - rule: fragility
+    protection: freezing
+    ACC: 0.3231
+  - rule: fragility
+    protection: freezing
+    ACC: 0.3385
+  - rule: fragility
+    protection: freezing
+    ACC: 0.3039
+  - rule: fragility
+    protection: freezing
+    ACC: 0.342
+  - rule: fragility
+    protection: freezing
+    ACC: 0.3381
+  - rule: fragility
+    protection: freezing
+    ACC: 0.329
+  - rule: activation
+    protection: freezing
+    ACC: 0.3048
+  - rule: activation
+    protection: freezing
+    ACC: 0.3107
+  - rule: activation
+    protection: freezing
+    ACC: 0.3528
+  - rule: activation
+    protection: freezing
+    ACC: 0.3309
+  - rule: activation
+    protection: freezing
+    ACC: 0.3294
+  - rule: activation
+    protection: freezing
+    ACC: 0.3606
+  - rule: activation
+    protection: freezing
+    ACC: 0.3344
+  - rule: activation
+    protection: freezing
+    ACC: 0.3241
+  - rule: activation
+    protection: freezing
+    ACC: 0.3285
+  - rule: activation
+    protection: freezing
+    ACC: 0.3385
+  - rule: activation
+    protection: isolation
+    ACC: 0.586
+  - rule: activation
+    protection: isolation
+    ACC: 0.5999
+  - rule: activation
+    protection: isolation
+    ACC: 0.6104
+  - rule: activation
+    protection: isolation
+    ACC: 0.5986
+  - rule: activation
+    protection: isolation
+    ACC: 0.596
+  - rule: activation
+    protection: isolation
+    ACC: 0.6078
+  - rule: activation
+    protection: isolation
+    ACC: 0.596
+  - rule: activation
+    protection: isolation
+    ACC: 0.617
+  - rule: activation
+    protection: isolation
+    ACC: 0.6269
+  - rule: activation
+    protection: isolation
+    ACC: 0.6051
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3349
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3365
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3851
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3215
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3146
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3711
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3185
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3215
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3336
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.3136
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2846
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2706
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2686
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2801
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.3346
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2986
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.3189
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.296
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2995
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2895
+  - rule: random
+    protection: freezing
+    ACC: 0.301
+  - rule: random
+    protection: freezing
+    ACC: 0.2991
+  - rule: random
+    protection: freezing
+    ACC: 0.287
+  - rule: random
+    protection: freezing
+    ACC: 0.2692
+  - rule: random
+    protection: freezing
+    ACC: 0.2995
+  - rule: random
+    protection: freezing
+    ACC: 0.2933
+  - rule: random
+    protection: freezing
+    ACC: 0.3005
+  - rule: random
+    protection: freezing
+    ACC: 0.3055
+  - rule: random
+    protection: freezing
+    ACC: 0.2615
+  - rule: random
+    protection: freezing
+    ACC: 0.3014
+  - rule: random
+    protection: isolation
+    ACC: 0.5556
+  - rule: random
+    protection: isolation
+    ACC: 0.5797
+  - rule: random
+    protection: isolation
+    ACC: 0.5933
+  - rule: random
+    protection: isolation
+    ACC: 0.5769
+  - rule: random
+    protection: isolation
+    ACC: 0.5536
+  - rule: random
+    protection: isolation
+    ACC: 0.5897
+  - rule: random
+    protection: isolation
+    ACC: 0.5855
+  - rule: random
+    protection: isolation
+    ACC: 0.5715
+  - rule: random
+    protection: isolation
+    ACC: 0.598
+  - rule: random
+    protection: isolation
+    ACC: 0.5776
+  data: ../data/x7-what-to-protect/evidence-01-how-channels-are-protected-matters-far-more-than.csv
+  source_url: https://github.com/NeuroPulse-Co/Excitability-CL/blob/main/studies/x7-what-to-protect/runs/20261229-0232-server-confirm/chart_rules.csv
+- type: chart
+  title: At the tight budget (3% per task), no way of choosing helps freezing
+  caption: Each dot is one seed. Every freezing rule sits on the plain-SGD line, so choosing well cannot
+    rescue freezing a small share. Isolation still gains about 25 points, and the use trace is its best
+    rule here.
+  kind: dots
+  x: rule
+  y: ACC
+  y_label: Final accuracy over all 16 tasks (ACC)
+  split: val
+  series: protection
+  reference:
+    label: Plain SGD
+    value: 0.281
+  rows:
+  - rule: use trace
+    protection: freezing
+    ACC: 0.244
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3055
+  - rule: use trace
+    protection: freezing
+    ACC: 0.2914
+  - rule: use trace
+    protection: freezing
+    ACC: 0.2738
+  - rule: use trace
+    protection: freezing
+    ACC: 0.3023
+  - rule: use trace
+    protection: freezing
+    ACC: 0.2641
+  - rule: use trace
+    protection: freezing
+    ACC: 0.2692
+  - rule: use trace
+    protection: freezing
+    ACC: 0.2796
+  - rule: use trace
+    protection: freezing
+    ACC: 0.2678
+  - rule: use trace
+    protection: freezing
+    ACC: 0.2855
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5114
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5539
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5484
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5206
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5354
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5363
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5309
+  - rule: use trace
+    protection: isolation
+    ACC: 0.525
+  - rule: use trace
+    protection: isolation
+    ACC: 0.53
+  - rule: use trace
+    protection: isolation
+    ACC: 0.5464
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.2654
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.2999
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.2868
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.2807
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.2645
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.2605
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.239
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.2521
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.287
+  - rule: connected paths
+    protection: freezing
+    ACC: 0.2686
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.2474
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.2629
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.2784
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.2659
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.3045
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.2744
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.262
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.2598
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.2894
+  - rule: need × fragility
+    protection: freezing
+    ACC: 0.2751
+  - rule: fragility
+    protection: freezing
+    ACC: 0.2556
+  - rule: fragility
+    protection: freezing
+    ACC: 0.2856
+  - rule: fragility
+    protection: freezing
+    ACC: 0.2732
+  - rule: fragility
+    protection: freezing
+    ACC: 0.27
+  - rule: fragility
+    protection: freezing
+    ACC: 0.2819
+  - rule: fragility
+    protection: freezing
+    ACC: 0.265
+  - rule: fragility
+    protection: freezing
+    ACC: 0.2927
+  - rule: fragility
+    protection: freezing
+    ACC: 0.3115
+  - rule: fragility
+    protection: freezing
+    ACC: 0.2638
+  - rule: fragility
+    protection: freezing
+    ACC: 0.2915
+  - rule: activation
+    protection: freezing
+    ACC: 0.2531
+  - rule: activation
+    protection: freezing
+    ACC: 0.2926
+  - rule: activation
+    protection: freezing
+    ACC: 0.2679
+  - rule: activation
+    protection: freezing
+    ACC: 0.2756
+  - rule: activation
+    protection: freezing
+    ACC: 0.3139
+  - rule: activation
+    protection: freezing
+    ACC: 0.2535
+  - rule: activation
+    protection: freezing
+    ACC: 0.2639
+  - rule: activation
+    protection: freezing
+    ACC: 0.2835
+  - rule: activation
+    protection: freezing
+    ACC: 0.3
+  - rule: activation
+    protection: freezing
+    ACC: 0.2702
+  - rule: activation
+    protection: isolation
+    ACC: 0.5038
+  - rule: activation
+    protection: isolation
+    ACC: 0.5249
+  - rule: activation
+    protection: isolation
+    ACC: 0.5299
+  - rule: activation
+    protection: isolation
+    ACC: 0.5096
+  - rule: activation
+    protection: isolation
+    ACC: 0.5294
+  - rule: activation
+    protection: isolation
+    ACC: 0.5263
+  - rule: activation
+    protection: isolation
+    ACC: 0.5151
+  - rule: activation
+    protection: isolation
+    ACC: 0.5366
+  - rule: activation
+    protection: isolation
+    ACC: 0.5289
+  - rule: activation
+    protection: isolation
+    ACC: 0.5027
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.258
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.2781
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.2719
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.2589
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.2814
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.256
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.2481
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.2704
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.2675
+  - rule: weight magnitude
+    protection: freezing
+    ACC: 0.2906
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2769
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.288
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2991
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2681
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2707
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2762
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2429
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.3425
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2936
+  - rule: untrained need
+    protection: freezing
+    ACC: 0.2614
+  - rule: random
+    protection: freezing
+    ACC: 0.2868
+  - rule: random
+    protection: freezing
+    ACC: 0.2701
+  - rule: random
+    protection: freezing
+    ACC: 0.3105
+  - rule: random
+    protection: freezing
+    ACC: 0.2766
+  - rule: random
+    protection: freezing
+    ACC: 0.2834
+  - rule: random
+    protection: freezing
+    ACC: 0.2759
+  - rule: random
+    protection: freezing
+    ACC: 0.2441
+  - rule: random
+    protection: freezing
+    ACC: 0.2928
+  - rule: random
+    protection: freezing
+    ACC: 0.2555
+  - rule: random
+    protection: freezing
+    ACC: 0.2682
+  - rule: random
+    protection: isolation
+    ACC: 0.5103
+  - rule: random
+    protection: isolation
+    ACC: 0.4965
+  - rule: random
+    protection: isolation
+    ACC: 0.527
+  - rule: random
+    protection: isolation
+    ACC: 0.5271
+  - rule: random
+    protection: isolation
+    ACC: 0.5015
+  - rule: random
+    protection: isolation
+    ACC: 0.5176
+  - rule: random
+    protection: isolation
+    ACC: 0.514
+  - rule: random
+    protection: isolation
+    ACC: 0.4944
+  - rule: random
+    protection: isolation
+    ACC: 0.4876
+  - rule: random
+    protection: isolation
+    ACC: 0.4865
+  data: ../data/x7-what-to-protect/evidence-02-at-the-tight-budget-3-per-task-no-way-of-choosin.csv
+  source_url: https://github.com/NeuroPulse-Co/Excitability-CL/blob/main/studies/x7-what-to-protect/runs/20261229-0232-server-confirm/chart_rules.csv
+- type: chart
+  title: Old-task accuracy along the stream
+  caption: Each dot is one seed. Plain SGD stays near 0.25 throughout. Freezing at 6% follows it until
+    task 12 and only rises at the end, when almost every channel is frozen. Isolation climbs steadily,
+    because tasks isolated later can read more of the earlier tasks' channels.
+  kind: dots
+  x: after
+  y: old_acc
+  y_label: Mean accuracy on the tasks learned so far (own head)
+  split: val
+  series: arm
+  rows:
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.2487
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2463
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.2327
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2728
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.304
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2414
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.2705
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2216
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.2313
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2703
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.2044
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2549
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.352
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2306
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.2731
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2387
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.3087
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.3043
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.2415
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2599
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.2827
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2529
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.2287
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2485
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.3087
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2266
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.276
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2423
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.3287
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2746
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.218
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2576
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.2053
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2343
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.2569
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.244
+  - after: after task 4
+    arm: plain SGD
+    old_acc: 0.2607
+  - after: after task 8
+    arm: plain SGD
+    old_acc: 0.2677
+  - after: after task 12
+    arm: plain SGD
+    old_acc: 0.2442
+  - after: after task 16
+    arm: plain SGD
+    old_acc: 0.2489
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.2533
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2337
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.28
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3619
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.2167
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2489
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.3015
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3505
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.2613
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2377
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.2225
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3292
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.3373
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2594
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.2531
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.2708
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.2647
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.28
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.2469
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3225
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.194
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2991
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.2773
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3565
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.2947
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2577
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.2931
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3329
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.312
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2769
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.2735
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3129
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.244
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2831
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.2575
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3524
+  - after: after task 4
+    arm: freezing by use trace, 6%
+    old_acc: 0.3233
+  - after: after task 8
+    arm: freezing by use trace, 6%
+    old_acc: 0.2443
+  - after: after task 12
+    arm: freezing by use trace, 6%
+    old_acc: 0.2749
+  - after: after task 16
+    arm: freezing by use trace, 6%
+    old_acc: 0.3416
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.3513
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.4369
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5271
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5715
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.4033
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.4997
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5567
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5989
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.42
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.5157
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5547
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.6133
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.458
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.5203
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5642
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5855
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.3793
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.4691
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5425
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5753
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.3607
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.526
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5716
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5985
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.4467
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.5106
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5669
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5915
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.368
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.494
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5455
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5853
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.3213
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.4691
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5465
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5961
+  - after: after task 4
+    arm: isolation by use trace, 6%
+    old_acc: 0.3433
+  - after: after task 8
+    arm: isolation by use trace, 6%
+    old_acc: 0.4743
+  - after: after task 12
+    arm: isolation by use trace, 6%
+    old_acc: 0.5395
+  - after: after task 16
+    arm: isolation by use trace, 6%
+    old_acc: 0.5936
+  data: ../data/x7-what-to-protect/evidence-03-old-task-accuracy-along-the-stream.csv
+  source_url: https://github.com/NeuroPulse-Co/Excitability-CL/blob/main/studies/x7-what-to-protect/runs/20261229-0232-server-confirm/chart_stream.csv
+- type: chart
+  title: Earlier tasks help new ones more as the stream goes on, except under freezing
+  caption: Each dot is one seed. Under plain SGD and isolation, the head start from earlier tasks grows
+    from about 4 to about 10 points along the stream. Freezing at 6% loses most of it on the last tasks,
+    when little is left free to learn with.
+  kind: dots
+  x: position
+  y: FWT
+  y_label: New-task accuracy minus a network trained on that task alone
+  split: val
+  series: arm
+  reference:
+    label: No transfer
+    value: 0
+  rows:
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.02
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.0652
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.072
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.0504
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.0868
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.1208
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.0212
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.0816
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.1128
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.0504
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.082
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.0984
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.0652
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.0132
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.1268
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.0348
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.074
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.0992
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.0568
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.1624
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.1288
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.026
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.0592
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.106
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.0236
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.094
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.0864
+  - position: tasks 2–6
+    arm: plain SGD
+    FWT: 0.0308
+  - position: tasks 7–11
+    arm: plain SGD
+    FWT: 0.092
+  - position: tasks 12–16
+    arm: plain SGD
+    FWT: 0.1096
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.04
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.0476
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.0308
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.0468
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.0464
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.0564
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.0456
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.052
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.0332
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.0612
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.0688
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.0484
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.0576
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.0312
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.0568
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.0324
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.052
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.014
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.066
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.118
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.0188
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.0172
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.0512
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.0108
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.0352
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.0848
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: 0.034
+  - position: tasks 2–6
+    arm: freezing by use trace, 6%
+    FWT: 0.0216
+  - position: tasks 7–11
+    arm: freezing by use trace, 6%
+    FWT: 0.0572
+  - position: tasks 12–16
+    arm: freezing by use trace, 6%
+    FWT: -0.008
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.0488
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.0444
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.0892
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.074
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.0976
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.1216
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.0336
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.0932
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.1036
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.07
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.1016
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.09
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.0736
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.0512
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.1336
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.0472
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.0664
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.0812
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.0372
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.1428
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.096
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.0328
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.0964
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.0756
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.03
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.1012
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.0872
+  - position: tasks 2–6
+    arm: isolation by use trace, 6%
+    FWT: 0.024
+  - position: tasks 7–11
+    arm: isolation by use trace, 6%
+    FWT: 0.0872
+  - position: tasks 12–16
+    arm: isolation by use trace, 6%
+    FWT: 0.1084
+  data: ../data/x7-what-to-protect/evidence-04-earlier-tasks-help-new-ones-more-as-the-stream-g.csv
+  source_url: https://github.com/NeuroPulse-Co/Excitability-CL/blob/main/studies/x7-what-to-protect/runs/20261229-0232-server-confirm/chart_ft_position.csv
+- type: chart
+  title: What is left of old tasks, read three ways
+  caption: Each dot is one seed. With its own head (R1), plain SGD keeps 0.25 and freezing 0.33. Refitting
+    the head on 10 images per class (R2) brings both to about 0.48, so freezing mostly kept the head's
+    fit, not extra information. Isolation keeps the most without any repair. A short relearn (R3) works
+    best on unprotected SGD.
+  kind: dots
+  x: readout
+  y: old_acc
+  y_label: Accuracy on old tasks at the end of the stream
+  split: val
+  series: arm
+  rows:
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2728
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.4885
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5492
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2216
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.4729
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5424
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2549
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.496
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5683
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2387
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.4344
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.54
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2599
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.4977
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5633
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2485
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.4912
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5388
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2423
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.4856
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5551
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2576
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.5099
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5904
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.244
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.4659
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5508
+  - readout: 'R1: own head'
+    arm: plain SGD
+    old_acc: 0.2489
+  - readout: 'R2: head refit'
+    arm: plain SGD
+    old_acc: 0.4793
+  - readout: 'R3: 30-step relearn'
+    arm: plain SGD
+    old_acc: 0.5377
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3619
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4899
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4128
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3505
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4971
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3879
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3292
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4764
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4264
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.2708
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4673
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4017
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3225
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4675
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4368
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3565
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4939
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4007
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3329
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4691
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3961
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3129
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4791
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4255
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3524
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4793
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3607
+  - readout: 'R1: own head'
+    arm: freezing by use trace, 6%
+    old_acc: 0.3416
+  - readout: 'R2: head refit'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4899
+  - readout: 'R3: 30-step relearn'
+    arm: freezing by use trace, 6%
+    old_acc: 0.4097
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5715
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5403
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4611
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5989
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5741
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4687
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.6133
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5719
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4857
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5855
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5347
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4177
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5753
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5251
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4348
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5985
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5629
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4835
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5915
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5479
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4727
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5853
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5576
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4803
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5961
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5545
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4703
+  - readout: 'R1: own head'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5936
+  - readout: 'R2: head refit'
+    arm: isolation by use trace, 6%
+    old_acc: 0.5433
+  - readout: 'R3: 30-step relearn'
+    arm: isolation by use trace, 6%
+    old_acc: 0.4417
+  data: ../data/x7-what-to-protect/evidence-05-what-is-left-of-old-tasks-read-three-ways.csv
+  source_url: https://github.com/NeuroPulse-Co/Excitability-CL/blob/main/studies/x7-what-to-protect/runs/20261229-0232-server-confirm/chart_readouts.csv
 runs:
 - id: 20261228-1418-server-stage0a
   started: '2026-12-28T14:18:33+05:30'
@@ -353,6 +1994,12 @@ descriptive: only the six predictions above were pre-registered. Per-run values 
 summaries in `metrics_summary.json`, in each run folder.
 
 What the tables add to the findings above:
+- **The use trace against every competitor (Tables 1 and 2).** On final accuracy it never lost to another way of
+  choosing channels. With freezing at the even budget it beat random (+0.061), need in an untrained network (+0.059),
+  fragility (+0.033), activation (+0.022) and weight magnitude (+0.018), and tied with connected paths and need ×
+  fragility. With freezing at the tight budget it tied with everything except weight magnitude (+0.010). With
+  isolation it beat random at both budgets (+0.028, +0.023) and activation at the tight budget (+0.013), and tied
+  with activation at the even budget. Whatever the rule, freezing lost to isolation by about 0.25.
 - **Isolation never forgets and pays once.** Its BWT and forgetting are exactly 0. Its cost is the protection step:
   a task loses 0.136 (even budget) or 0.201 (tight) when it is cut down to its own and earlier tasks' channels.
 - **Partial protection's recovery epochs erase the closing cost** (0.13–0.19 at the even budget before recovery,
@@ -372,7 +2019,76 @@ What the tables add to the findings above:
 
 Seeds: 10. Validation split, 5-way accuracy within a task (chance 0.2). Mean [95% bootstrap CI over seeds]. Reference: a network trained on each task alone scores 0.664 [0.657, 0.671].
 
-### Table 1. Standard continual-learning metrics
+### Table 1. Scoreboard: the use trace against each competitor
+
+Each cell compares the use trace with the competitor in that condition, on final accuracy over all tasks (ACC). **win**: the use trace is higher and the 95% CI of the paired difference excludes 0; **loss**: lower and excludes 0; **tie**: the CI includes 0. The number is the difference (use trace − competitor).
+
+| Competitor | freezing, tight (3%) | freezing, even (6%) | isolation, tight (3%) | isolation, even (6%) |
+|---|---|---|---|---|
+| connected paths of need | tie (+0.008) | tie (+0.003) | — | — |
+| need × fragility | tie (+0.006) | tie (+0.012) | — | — |
+| fragility | tie (-0.001) | win (+0.033) | — | — |
+| activation (NISPA's ranking) | tie (+0.001) | win (+0.022) | — | — |
+| weight magnitude | win (+0.010) | win (+0.018) | — | — |
+| need in an untrained network | tie (-0.004) | win (+0.059) | — | — |
+| random | tie (+0.002) | win (+0.061) | — | — |
+| isolation by need | loss (-0.256) | loss (-0.248) | — | — |
+| plain SGD (no protection) | tie (-0.003) | win (+0.072) | win (+0.252) | win (+0.320) |
+| isolation, by activation | — | — | win (+0.013) | tie (-0.003) |
+| isolation, random | — | — | win (+0.028) | win (+0.023) |
+| freezing by need | — | — | win (+0.256) | win (+0.248) |
+
+### Table 2. The use trace against each competitor, on every metric
+
+Paired difference, use trace − competitor, mean [95% CI over seeds], with the verdict as in Table 1. For forgetting, lower is better, so a negative difference is a win.
+
+**Use trace with freezing, tight (3%)**
+
+| Competitor | ACC | forgetting | LA | FWT | R2 (head refit) | R3 (relearn) |
+|---|---|---|---|---|---|---|
+| connected paths of need | +0.008 [-0.004, +0.019] tie | -0.013 [-0.031, +0.005] tie | -0.005 [-0.013, +0.003] tie | -0.007 [-0.012, -0.003] loss | -0.006 [-0.018, +0.005] tie | -0.001 [-0.016, +0.015] tie |
+| need × fragility | +0.006 [-0.004, +0.017] tie | -0.006 [-0.018, +0.006] tie | +0.001 [-0.005, +0.008] tie | -0.000 [-0.010, +0.008] tie | +0.004 [-0.007, +0.015] tie | +0.003 [-0.011, +0.019] tie |
+| fragility | -0.001 [-0.011, +0.009] tie | -0.005 [-0.017, +0.007] tie | -0.005 [-0.011, -0.000] loss | -0.004 [-0.008, +0.001] tie | -0.007 [-0.017, +0.002] tie | -0.002 [-0.014, +0.011] tie |
+| activation (NISPA's ranking) | +0.001 [-0.009, +0.010] tie | -0.003 [-0.016, +0.010] tie | -0.002 [-0.009, +0.006] tie | -0.003 [-0.009, +0.003] tie | -0.004 [-0.018, +0.008] tie | -0.016 [-0.028, -0.004] loss |
+| weight magnitude | +0.010 [+0.002, +0.018] win | -0.015 [-0.026, -0.001] win | -0.004 [-0.010, +0.004] tie | -0.004 [-0.013, +0.004] tie | +0.009 [-0.001, +0.019] tie | +0.021 [+0.013, +0.030] win |
+| need in an untrained network | -0.004 [-0.022, +0.013] tie | +0.001 [-0.019, +0.022] tie | -0.003 [-0.008, +0.003] tie | +0.001 [-0.004, +0.005] tie | +0.006 [-0.006, +0.018] tie | -0.004 [-0.012, +0.007] tie |
+| random | +0.002 [-0.013, +0.015] tie | -0.007 [-0.022, +0.011] tie | -0.004 [-0.011, +0.002] tie | -0.002 [-0.007, +0.004] tie | +0.008 [-0.003, +0.018] tie | -0.001 [-0.010, +0.009] tie |
+| isolation by need (same budget) | -0.256 [-0.262, -0.248] loss | +0.489 [+0.478, +0.501] loss | +0.203 [+0.194, +0.213] win | -0.001 [-0.006, +0.004] tie | -0.035 [-0.047, -0.022] loss | +0.055 [+0.043, +0.069] win |
+| plain SGD (no protection) | -0.003 [-0.018, +0.011] tie | +0.006 [-0.011, +0.024] tie | +0.003 [-0.007, +0.012] tie | -0.000 [-0.007, +0.006] tie | -0.009 [-0.024, +0.006] tie | -0.089 [-0.101, -0.079] loss |
+
+**Use trace with freezing, even (6%)**
+
+| Competitor | ACC | forgetting | LA | FWT | R2 (head refit) | R3 (relearn) |
+|---|---|---|---|---|---|---|
+| connected paths of need | +0.003 [-0.011, +0.016] tie | -0.001 [-0.018, +0.017] tie | +0.002 [-0.008, +0.011] tie | +0.000 [-0.005, +0.005] tie | +0.004 [-0.004, +0.012] tie | -0.016 [-0.034, +0.000] tie |
+| need × fragility | +0.012 [-0.010, +0.029] tie | -0.015 [-0.036, +0.011] tie | -0.002 [-0.010, +0.006] tie | -0.002 [-0.009, +0.004] tie | +0.010 [+0.000, +0.019] win | +0.007 [-0.008, +0.020] tie |
+| fragility | +0.033 [+0.010, +0.061] win | -0.028 [-0.044, -0.010] win | +0.007 [-0.006, +0.026] tie | +0.015 [-0.004, +0.049] tie | +0.024 [+0.010, +0.036] win | -0.005 [-0.023, +0.013] tie |
+| activation (NISPA's ranking) | +0.022 [+0.004, +0.040] win | -0.022 [-0.046, +0.001] tie | +0.001 [-0.007, +0.010] tie | +0.008 [-0.001, +0.017] tie | +0.021 [+0.010, +0.032] win | -0.019 [-0.035, -0.005] loss |
+| weight magnitude | +0.018 [+0.001, +0.034] win | -0.021 [-0.037, -0.003] win | -0.002 [-0.006, +0.004] tie | -0.002 [-0.007, +0.004] tie | +0.001 [-0.013, +0.017] tie | +0.005 [-0.012, +0.022] tie |
+| need in an untrained network | +0.059 [+0.040, +0.077] win | -0.060 [-0.081, -0.039] win | +0.003 [-0.004, +0.010] tie | +0.005 [-0.001, +0.011] tie | +0.052 [+0.038, +0.069] win | -0.002 [-0.020, +0.014] tie |
+| random | +0.061 [+0.047, +0.076] win | -0.071 [-0.087, -0.056] win | -0.005 [-0.015, +0.004] tie | +0.006 [-0.003, +0.016] tie | +0.049 [+0.032, +0.066] win | -0.010 [-0.028, +0.005] tie |
+| isolation by need (same budget) | -0.248 [-0.264, -0.233] loss | +0.372 [+0.355, +0.389] loss | +0.101 [+0.093, +0.108] win | -0.034 [-0.040, -0.028] loss | -0.070 [-0.078, -0.062] loss | -0.056 [-0.075, -0.035] loss |
+| plain SGD (no protection) | +0.072 [+0.056, +0.087] win | -0.111 [-0.129, -0.092] win | -0.032 [-0.040, -0.024] loss | -0.031 [-0.039, -0.023] loss | -0.001 [-0.014, +0.012] tie | -0.148 [-0.160, -0.137] loss |
+
+**Use trace with isolation, tight (3%)**
+
+| Competitor | ACC | forgetting | LA | FWT | R2 (head refit) | R3 (relearn) |
+|---|---|---|---|---|---|---|
+| isolation, by activation | +0.013 [+0.005, +0.022] win | +0.000 [+0.000, +0.000] tie | +0.013 [+0.005, +0.022] win | +0.001 [-0.002, +0.005] tie | +0.013 [+0.003, +0.021] win | +0.007 [-0.005, +0.018] tie |
+| isolation, random | +0.028 [+0.015, +0.040] win | +0.000 [+0.000, +0.000] tie | +0.028 [+0.015, +0.040] win | -0.001 [-0.006, +0.004] tie | +0.021 [+0.014, +0.029] win | +0.010 [-0.003, +0.023] tie |
+| freezing by need (same budget) | +0.256 [+0.248, +0.262] win | -0.489 [-0.501, -0.478] win | -0.203 [-0.213, -0.194] loss | +0.001 [-0.004, +0.006] tie | +0.035 [+0.022, +0.047] win | -0.055 [-0.069, -0.043] loss |
+| plain SGD (no protection) | +0.252 [+0.240, +0.265] win | -0.483 [-0.496, -0.469] win | -0.200 [-0.209, -0.192] loss | +0.001 [-0.006, +0.008] tie | +0.026 [+0.013, +0.038] win | -0.144 [-0.155, -0.134] loss |
+
+**Use trace with isolation, even (6%)**
+
+| Competitor | ACC | forgetting | LA | FWT | R2 (head refit) | R3 (relearn) |
+|---|---|---|---|---|---|---|
+| isolation, by activation | -0.003 [-0.010, +0.004] tie | +0.000 [+0.000, +0.000] tie | -0.003 [-0.010, +0.004] tie | -0.001 [-0.007, +0.006] tie | -0.000 [-0.009, +0.009] tie | -0.001 [-0.011, +0.009] tie |
+| isolation, random | +0.023 [+0.017, +0.029] win | +0.000 [+0.000, +0.000] tie | +0.023 [+0.017, +0.029] win | +0.004 [-0.000, +0.010] tie | +0.018 [+0.011, +0.025] win | +0.026 [+0.014, +0.038] win |
+| freezing by need (same budget) | +0.248 [+0.233, +0.264] win | -0.372 [-0.389, -0.355] win | -0.101 [-0.108, -0.093] loss | +0.034 [+0.028, +0.040] win | +0.070 [+0.062, +0.078] win | +0.056 [+0.035, +0.075] win |
+| plain SGD (no protection) | +0.320 [+0.307, +0.332] win | -0.483 [-0.496, -0.469] win | -0.133 [-0.142, -0.123] loss | +0.003 [-0.004, +0.009] tie | +0.069 [+0.055, +0.083] win | -0.092 [-0.106, -0.079] loss |
+
+### Table 3. Standard continual-learning metrics
 
 ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its step ends (after any protection). BWT: final minus that. F: best minus final. FWT: new-task accuracy right after training minus a network trained on it alone. Protection step: accuracy lost by closing inputs or isolating, after the 2 recovery epochs.
 
@@ -403,7 +2119,7 @@ ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its s
 | isolation, by activation, even | 0.604 [0.598, 0.612] | 0.595 [0.589, 0.603] | 0.604 [0.598, 0.612] | +0.000 [+0.000, +0.000] | 0.000 [0.000, 0.000] | +0.079 [+0.068, +0.089] | 0.133 [0.124, 0.141] |
 | isolation, random, even | 0.578 [0.569, 0.587] | 0.568 [0.559, 0.577] | 0.578 [0.569, 0.587] | +0.000 [+0.000, +0.000] | 0.000 [0.000, 0.000] | +0.073 [+0.067, +0.081] | 0.155 [0.145, 0.164] |
 
-### Table 2. Old-task accuracy over the stream (own head, R1)
+### Table 4. Old-task accuracy over the stream (own head, R1)
 
 | Arm | after task 4 | after task 8 | after task 12 | after task 16 |
 |---|---|---|---|---|
@@ -432,7 +2148,7 @@ ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its s
 | isolation, by activation, even | 0.391 [0.369, 0.413] | 0.500 [0.483, 0.516] | 0.557 [0.545, 0.569] | 0.595 [0.589, 0.603] |
 | isolation, random, even | 0.362 [0.342, 0.385] | 0.466 [0.448, 0.482] | 0.527 [0.516, 0.539] | 0.568 [0.559, 0.577] |
 
-### Table 3. Forward transfer by position in the stream (new-task accuracy minus a network trained on that task alone)
+### Table 5. Forward transfer by position in the stream (new-task accuracy minus a network trained on that task alone)
 
 | Arm | tasks 2–6 | tasks 7–11 | tasks 12–16 | share of tasks helped |
 |---|---|---|---|---|
@@ -461,7 +2177,7 @@ ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its s
 | isolation, by activation, even | +0.047 [+0.035, +0.059] | +0.086 [+0.068, +0.106] | +0.102 [+0.090, +0.115] | 0.893 [0.853, 0.933] |
 | isolation, random, even | +0.031 [+0.022, +0.039] | +0.087 [+0.072, +0.105] | +0.102 [+0.092, +0.114] | 0.913 [0.880, 0.947] |
 
-### Table 4. Recovery readouts at the end of the stream (old tasks)
+### Table 6. Recovery readouts at the end of the stream (old tasks)
 
 R1: own head as is. R2: head refitted in closed form on 10 images per class. R3: a copy relearned for 30 steps on 5 images per class. Savings: seen minus never-seen tasks under one generic protocol (not run for isolation).
 
@@ -492,7 +2208,7 @@ R1: own head as is. R2: head refitted in closed form on 10 images per class. R3:
 | isolation, by activation, even | 0.595 [0.589, 0.603] | 0.551 [0.544, 0.559] | 0.462 [0.455, 0.470] | — | — |
 | isolation, random, even | 0.568 [0.559, 0.577] | 0.533 [0.524, 0.541] | 0.436 [0.422, 0.451] | — | — |
 
-### Table 5. Cost of the protection step, channels owned and run time
+### Table 7. Cost of the protection step, channels owned and run time
 
 Closing cost (partial protection only): new-task accuracy lost the moment inputs from free channels into its protected channels are set to 0, before recovery. Protection step: what is still lost after the 2 recovery epochs (partial: closing; isolation: reading only its own and earlier tasks' channels).
 
@@ -523,7 +2239,7 @@ Closing cost (partial protection only): new-task accuracy lost the moment inputs
 | isolation, by activation, even | — | 0.133 [0.124, 0.141] | 0.960 [0.960, 0.960] | 5.3 |
 | isolation, random, even | — | 0.155 [0.145, 0.164] | 0.960 [0.960, 0.960] | 5.1 |
 
-### Table 6. Paired differences against plain SGD
+### Table 8. Paired differences against plain SGD
 
 | Arm − SGD | ACC | LA | BWT | F | FWT |
 |---|---|---|---|---|---|
@@ -551,7 +2267,7 @@ Closing cost (partial protection only): new-task accuracy lost the moment inputs
 | isolation, by activation, even | +0.323 [+0.312, +0.334] | -0.130 [-0.139, -0.122] | +0.483 [+0.469, +0.496] | -0.483 [-0.496, -0.469] | +0.004 [-0.005, +0.012] |
 | isolation, random, even | +0.297 [+0.282, +0.310] | -0.156 [-0.164, -0.148] | +0.483 [+0.469, +0.496] | -0.483 [-0.496, -0.469] | -0.002 [-0.007, +0.004] |
 
-### Table 7. Paired differences against random selection (same budget and family)
+### Table 9. Paired differences against random selection (same budget and family)
 
 | Arm − random | ACC | LA | F | FWT |
 |---|---|---|---|---|
@@ -574,7 +2290,7 @@ Closing cost (partial protection only): new-task accuracy lost the moment inputs
 | isolation, by need, even | +0.023 [+0.017, +0.029] | +0.023 [+0.017, +0.029] | +0.000 [+0.000, +0.000] | +0.004 [-0.000, +0.010] |
 | isolation, by activation, even | +0.026 [+0.020, +0.033] | +0.026 [+0.020, +0.033] | +0.000 [+0.000, +0.000] | +0.005 [-0.002, +0.012] |
 
-### Table 8. Isolation against partial protection, same selection rule and budget
+### Table 10. Isolation against partial protection, same selection rule and budget
 
 | Rule, budget | ACC | LA | F | FWT |
 |---|---|---|---|---|
@@ -585,9 +2301,7 @@ Closing cost (partial protection only): new-task accuracy lost the moment inputs
 | activation (NISPA's ranking), even | +0.273 [+0.263, +0.283] | -0.097 [-0.105, -0.088] | -0.395 [-0.410, -0.378] | +0.042 [+0.033, +0.051] |
 | random, even | +0.286 [+0.272, +0.302] | -0.129 [-0.138, -0.119] | -0.443 [-0.456, -0.432] | +0.035 [+0.028, +0.043] |
 
-Seeds: 5. Validation split, 5-way accuracy within a task (chance 0.2). Mean [95% bootstrap CI over seeds]. Reference: a network trained on each task alone scores 0.645 [0.634, 0.662].
-
-### Table 9. Exploration seeds (910–914): standard metrics
+### Table 11. Exploration seeds (910–914): standard metrics
 
 ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its step ends (after any protection). BWT: final minus that. F: best minus final. FWT: new-task accuracy right after training minus a network trained on it alone. Protection step: accuracy lost by closing inputs or isolating, after the 2 recovery epochs.
 
@@ -617,7 +2331,6 @@ ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its s
 | isolation, by need, even | 0.598 [0.592, 0.605] | 0.590 [0.584, 0.595] | 0.598 [0.592, 0.605] | +0.000 [+0.000, +0.000] | 0.000 [0.000, 0.000] | +0.082 [+0.070, +0.094] | 0.123 [0.116, 0.131] |
 | isolation, by activation, even | 0.600 [0.592, 0.608] | 0.591 [0.580, 0.603] | 0.600 [0.592, 0.608] | +0.000 [+0.000, +0.000] | 0.000 [0.000, 0.000] | +0.090 [+0.082, +0.097] | 0.129 [0.124, 0.134] |
 | isolation, random, even | 0.571 [0.554, 0.591] | 0.561 [0.544, 0.579] | 0.571 [0.554, 0.591] | +0.000 [+0.000, +0.000] | 0.000 [0.000, 0.000] | +0.083 [+0.072, +0.095] | 0.151 [0.132, 0.171] |
-
 
 ## Limits
 One reduced ResNet-18, Split CIFAR-100, random initialisation, task-incremental with task identity at test. Protected

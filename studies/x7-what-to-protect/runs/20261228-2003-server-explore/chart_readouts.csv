@@ -1,0 +1,46 @@
+arm,seed,readout,old_acc
+plain SGD,910,R1: own head,0.2501
+plain SGD,910,R2: head refit,0.5228
+plain SGD,910,R3: 30-step relearn,0.5913
+plain SGD,911,R1: own head,0.2375
+plain SGD,911,R2: head refit,0.472
+plain SGD,911,R3: 30-step relearn,0.5437
+plain SGD,912,R1: own head,0.2389
+plain SGD,912,R2: head refit,0.4321
+plain SGD,912,R3: 30-step relearn,0.5572
+plain SGD,913,R1: own head,0.2433
+plain SGD,913,R2: head refit,0.4608
+plain SGD,913,R3: 30-step relearn,0.5532
+plain SGD,914,R1: own head,0.2203
+plain SGD,914,R2: head refit,0.45
+plain SGD,914,R3: 30-step relearn,0.5461
+"freezing by use trace, 6%",910,R1: own head,0.3563
+"freezing by use trace, 6%",910,R2: head refit,0.4968
+"freezing by use trace, 6%",910,R3: 30-step relearn,0.4385
+"freezing by use trace, 6%",911,R1: own head,0.3681
+"freezing by use trace, 6%",911,R2: head refit,0.4701
+"freezing by use trace, 6%",911,R3: 30-step relearn,0.4023
+"freezing by use trace, 6%",912,R1: own head,0.3529
+"freezing by use trace, 6%",912,R2: head refit,0.4709
+"freezing by use trace, 6%",912,R3: 30-step relearn,0.4104
+"freezing by use trace, 6%",913,R1: own head,0.2983
+"freezing by use trace, 6%",913,R2: head refit,0.4892
+"freezing by use trace, 6%",913,R3: 30-step relearn,0.3875
+"freezing by use trace, 6%",914,R1: own head,0.3117
+"freezing by use trace, 6%",914,R2: head refit,0.4637
+"freezing by use trace, 6%",914,R3: 30-step relearn,0.3519
+"isolation by use trace, 6%",910,R1: own head,0.5987
+"isolation by use trace, 6%",910,R2: head refit,0.5501
+"isolation by use trace, 6%",910,R3: 30-step relearn,0.4732
+"isolation by use trace, 6%",911,R1: own head,0.5883
+"isolation by use trace, 6%",911,R2: head refit,0.5423
+"isolation by use trace, 6%",911,R3: 30-step relearn,0.4303
+"isolation by use trace, 6%",912,R1: own head,0.5925
+"isolation by use trace, 6%",912,R2: head refit,0.5437
+"isolation by use trace, 6%",912,R3: 30-step relearn,0.4455
+"isolation by use trace, 6%",913,R1: own head,0.5789
+"isolation by use trace, 6%",913,R2: head refit,0.518
+"isolation by use trace, 6%",913,R3: 30-step relearn,0.4333
+"isolation by use trace, 6%",914,R1: own head,0.5905
+"isolation by use trace, 6%",914,R2: head refit,0.5655
+"isolation by use trace, 6%",914,R3: 30-step relearn,0.4472

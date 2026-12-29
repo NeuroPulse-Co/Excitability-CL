@@ -251,6 +251,71 @@ verdict: >-
   recovers as much from sgd); fragility and connected paths add nothing to need; in plain SGD most of a channel's
   change arrives through its inputs (input share 0.74–0.81 beyond stage 1). One network, one
   dataset, task-incremental: a second setting is needed before any general claim.
+evidence:
+  - type: chart
+    source: runs/20261229-0232-server-confirm/chart_rules.csv
+    filter: {budget: even}
+    x: rule
+    y: ACC
+    series: protection
+    y_label: Final accuracy over all 16 tasks (ACC)
+    split: val
+    reference: {label: Plain SGD, value: 0.281}
+    title: How channels are protected matters far more than which are chosen (6% per task)
+    caption: >-
+      Each dot is one seed; 10 confirmation seeds. Within freezing, the use trace is highest, about 6 points above
+      random. But every isolation arm, random included, sits about 25 points above every freezing arm. Isolation was
+      run for three rules only.
+  - type: chart
+    source: runs/20261229-0232-server-confirm/chart_rules.csv
+    filter: {budget: tight}
+    x: rule
+    y: ACC
+    series: protection
+    y_label: Final accuracy over all 16 tasks (ACC)
+    split: val
+    reference: {label: Plain SGD, value: 0.281}
+    title: At the tight budget (3% per task), no way of choosing helps freezing
+    caption: >-
+      Each dot is one seed. Every freezing rule sits on the plain-SGD line, so choosing well cannot rescue freezing
+      a small share. Isolation still gains about 25 points, and the use trace is its best rule here.
+  - type: chart
+    source: runs/20261229-0232-server-confirm/chart_stream.csv
+    x: after
+    y: old_acc
+    series: arm
+    y_label: Mean accuracy on the tasks learned so far (own head)
+    split: val
+    title: Old-task accuracy along the stream
+    caption: >-
+      Each dot is one seed. Plain SGD stays near 0.25 throughout. Freezing at 6% follows it until task 12 and only
+      rises at the end, when almost every channel is frozen. Isolation climbs steadily, because tasks isolated later
+      can read more of the earlier tasks' channels.
+  - type: chart
+    source: runs/20261229-0232-server-confirm/chart_ft_position.csv
+    x: position
+    y: FWT
+    series: arm
+    y_label: New-task accuracy minus a network trained on that task alone
+    split: val
+    reference: {label: No transfer, value: 0}
+    title: Earlier tasks help new ones more as the stream goes on, except under freezing
+    caption: >-
+      Each dot is one seed. Under plain SGD and isolation, the head start from earlier tasks grows from about 4 to
+      about 10 points along the stream. Freezing at 6% loses most of it on the last tasks, when little is left free
+      to learn with.
+  - type: chart
+    source: runs/20261229-0232-server-confirm/chart_readouts.csv
+    x: readout
+    y: old_acc
+    series: arm
+    y_label: Accuracy on old tasks at the end of the stream
+    split: val
+    title: What is left of old tasks, read three ways
+    caption: >-
+      Each dot is one seed. With its own head (R1), plain SGD keeps 0.25 and freezing 0.33. Refitting the head on
+      10 images per class (R2) brings both to about 0.48, so freezing mostly kept the head's fit, not extra
+      information. Isolation keeps the most without any repair. A short relearn (R3) works best on unprotected SGD.
 key_results:
   - label: "P3: worst full-isolation arm minus best partial arm, even budget (iso_random - need)"
     value: 0.235

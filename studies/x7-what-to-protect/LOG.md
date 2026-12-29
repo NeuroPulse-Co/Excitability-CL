@@ -20,7 +20,8 @@ Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit:
   step, the protection step is reported on its own, and the old-task closing column was dropped.
 
 ## Findings
-- Post-hoc and descriptive; no prediction or verdict changes. Tables 1–9 are in FINDINGS.md.
+- Post-hoc and descriptive; no prediction or verdict changes. Tables 1–11 are in FINDINGS.md: first a scoreboard and
+  head-to-head tables of the use trace against every competitor, then the full tables.
 - Isolation: BWT and F exactly 0; one-time protection step 0.136 [0.127, 0.143] (even) and 0.201 [0.193, 0.209]
   (tight).
 - Partial protection at even helps only late: old-task R1 near sgd's up to task 12 (0.268 against 0.245), then 0.333

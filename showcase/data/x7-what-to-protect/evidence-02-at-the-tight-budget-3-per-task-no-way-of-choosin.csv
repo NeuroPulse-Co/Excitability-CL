@@ -1,0 +1,111 @@
+rule,protection,ACC
+use trace,freezing,0.244
+use trace,freezing,0.3055
+use trace,freezing,0.2914
+use trace,freezing,0.2738
+use trace,freezing,0.3023
+use trace,freezing,0.2641
+use trace,freezing,0.2692
+use trace,freezing,0.2796
+use trace,freezing,0.2678
+use trace,freezing,0.2855
+use trace,isolation,0.5114
+use trace,isolation,0.5539
+use trace,isolation,0.5484
+use trace,isolation,0.5206
+use trace,isolation,0.5354
+use trace,isolation,0.5363
+use trace,isolation,0.5309
+use trace,isolation,0.525
+use trace,isolation,0.53
+use trace,isolation,0.5464
+connected paths,freezing,0.2654
+connected paths,freezing,0.2999
+connected paths,freezing,0.2868
+connected paths,freezing,0.2807
+connected paths,freezing,0.2645
+connected paths,freezing,0.2605
+connected paths,freezing,0.239
+connected paths,freezing,0.2521
+connected paths,freezing,0.287
+connected paths,freezing,0.2686
+need × fragility,freezing,0.2474
+need × fragility,freezing,0.2629
+need × fragility,freezing,0.2784
+need × fragility,freezing,0.2659
+need × fragility,freezing,0.3045
+need × fragility,freezing,0.2744
+need × fragility,freezing,0.262
+need × fragility,freezing,0.2598
+need × fragility,freezing,0.2894
+need × fragility,freezing,0.2751
+fragility,freezing,0.2556
+fragility,freezing,0.2856
+fragility,freezing,0.2732
+fragility,freezing,0.27
+fragility,freezing,0.2819
+fragility,freezing,0.265
+fragility,freezing,0.2927
+fragility,freezing,0.3115
+fragility,freezing,0.2638
+fragility,freezing,0.2915
+activation,freezing,0.2531
+activation,freezing,0.2926
+activation,freezing,0.2679
+activation,freezing,0.2756
+activation,freezing,0.3139
+activation,freezing,0.2535
+activation,freezing,0.2639
+activation,freezing,0.2835
+activation,freezing,0.3
+activation,freezing,0.2702
+activation,isolation,0.5038
+activation,isolation,0.5249
+activation,isolation,0.5299
+activation,isolation,0.5096
+activation,isolation,0.5294
+activation,isolation,0.5263
+activation,isolation,0.5151
+activation,isolation,0.5366
+activation,isolation,0.5289
+activation,isolation,0.5027
+weight magnitude,freezing,0.258
+weight magnitude,freezing,0.2781
+weight magnitude,freezing,0.2719
+weight magnitude,freezing,0.2589
+weight magnitude,freezing,0.2814
+weight magnitude,freezing,0.256
+weight magnitude,freezing,0.2481
+weight magnitude,freezing,0.2704
+weight magnitude,freezing,0.2675
+weight magnitude,freezing,0.2906
+untrained need,freezing,0.2769
+untrained need,freezing,0.288
+untrained need,freezing,0.2991
+untrained need,freezing,0.2681
+untrained need,freezing,0.2707
+untrained need,freezing,0.2762
+untrained need,freezing,0.2429
+untrained need,freezing,0.3425
+untrained need,freezing,0.2936
+untrained need,freezing,0.2614
+random,freezing,0.2868
+random,freezing,0.2701
+random,freezing,0.3105
+random,freezing,0.2766
+random,freezing,0.2834
+random,freezing,0.2759
+random,freezing,0.2441
+random,freezing,0.2928
+random,freezing,0.2555
+random,freezing,0.2682
+random,isolation,0.5103
+random,isolation,0.4965
+random,isolation,0.527
+random,isolation,0.5271
+random,isolation,0.5015
+random,isolation,0.5176
+random,isolation,0.514
+random,isolation,0.4944
+random,isolation,0.4876
+random,isolation,0.4865

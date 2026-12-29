@@ -1,6 +1,75 @@
 Seeds: 5. Validation split, 5-way accuracy within a task (chance 0.2). Mean [95% bootstrap CI over seeds]. Reference: a network trained on each task alone scores 0.645 [0.634, 0.662].
 
-### Table 1. Standard continual-learning metrics
+### Table 1. Scoreboard: the use trace against each competitor
+
+Each cell compares the use trace with the competitor in that condition, on final accuracy over all tasks (ACC). **win**: the use trace is higher and the 95% CI of the paired difference excludes 0; **loss**: lower and excludes 0; **tie**: the CI includes 0. The number is the difference (use trace − competitor).
+
+| Competitor | freezing, tight (3%) | freezing, even (6%) | isolation, tight (3%) | isolation, even (6%) |
+|---|---|---|---|---|
+| connected paths of need | tie (-0.001) | tie (+0.012) | — | — |
+| need × fragility | tie (-0.001) | tie (+0.028) | — | — |
+| fragility | tie (-0.001) | win (+0.037) | — | — |
+| activation (NISPA's ranking) | tie (-0.004) | tie (+0.020) | — | — |
+| weight magnitude | tie (-0.011) | win (+0.044) | — | — |
+| need in an untrained network | tie (-0.005) | win (+0.054) | — | — |
+| random | tie (+0.009) | win (+0.066) | — | — |
+| isolation by need | loss (-0.239) | loss (-0.239) | — | — |
+| plain SGD (no protection) | tie (+0.002) | win (+0.088) | win (+0.241) | win (+0.327) |
+| isolation, by activation | — | — | tie (-0.006) | tie (-0.002) |
+| isolation, random | — | — | tie (+0.014) | win (+0.027) |
+| freezing by need | — | — | win (+0.239) | win (+0.239) |
+
+### Table 2. The use trace against each competitor, on every metric
+
+Paired difference, use trace − competitor, mean [95% CI over seeds], with the verdict as in Table 1. For forgetting, lower is better, so a negative difference is a win.
+
+**Use trace with freezing, tight (3%)**
+
+| Competitor | ACC | forgetting | LA | FWT | R2 (head refit) | R3 (relearn) |
+|---|---|---|---|---|---|---|
+| connected paths of need | -0.001 [-0.021, +0.015] tie | +0.001 [-0.020, +0.019] tie | -0.001 [-0.006, +0.005] tie | +0.001 [-0.005, +0.008] tie | -0.001 [-0.013, +0.012] tie | -0.001 [-0.011, +0.006] tie |
+| need × fragility | -0.001 [-0.010, +0.016] tie | +0.003 [-0.020, +0.019] tie | +0.002 [-0.005, +0.009] tie | +0.006 [+0.001, +0.011] win | -0.005 [-0.009, +0.000] tie | +0.002 [-0.022, +0.023] tie |
+| fragility | -0.001 [-0.021, +0.015] tie | +0.003 [-0.018, +0.025] tie | +0.001 [-0.006, +0.007] tie | +0.001 [-0.006, +0.008] tie | +0.000 [-0.017, +0.017] tie | -0.002 [-0.017, +0.010] tie |
+| activation (NISPA's ranking) | -0.004 [-0.016, +0.009] tie | +0.011 [-0.006, +0.025] tie | +0.006 [-0.002, +0.014] tie | +0.001 [-0.007, +0.011] tie | -0.005 [-0.029, +0.020] tie | -0.025 [-0.042, -0.009] loss |
+| weight magnitude | -0.011 [-0.026, +0.004] tie | +0.012 [-0.013, +0.030] tie | +0.000 [-0.013, +0.015] tie | -0.002 [-0.006, +0.003] tie | +0.004 [-0.006, +0.014] tie | +0.005 [-0.018, +0.029] tie |
+| need in an untrained network | -0.005 [-0.013, +0.003] tie | +0.007 [-0.006, +0.018] tie | +0.001 [-0.004, +0.005] tie | +0.009 [+0.004, +0.014] win | +0.006 [-0.007, +0.020] tie | -0.018 [-0.036, +0.000] tie |
+| random | +0.009 [-0.005, +0.027] tie | -0.015 [-0.041, +0.004] tie | -0.005 [-0.011, +0.000] tie | +0.002 [-0.001, +0.004] tie | +0.005 [-0.015, +0.025] tie | -0.006 [-0.032, +0.019] tie |
+| isolation by need (same budget) | -0.239 [-0.258, -0.215] loss | +0.492 [+0.469, +0.510] loss | +0.223 [+0.206, +0.237] win | -0.005 [-0.014, +0.004] tie | -0.036 [-0.056, -0.021] loss | +0.046 [+0.030, +0.064] win |
+| plain SGD (no protection) | +0.002 [-0.004, +0.011] tie | +0.005 [-0.011, +0.022] tie | +0.007 [-0.007, +0.020] tie | +0.000 [-0.006, +0.008] tie | -0.009 [-0.027, +0.005] tie | -0.111 [-0.125, -0.097] loss |
+
+**Use trace with freezing, even (6%)**
+
+| Competitor | ACC | forgetting | LA | FWT | R2 (head refit) | R3 (relearn) |
+|---|---|---|---|---|---|---|
+| connected paths of need | +0.012 [-0.010, +0.035] tie | -0.010 [-0.022, +0.003] tie | +0.003 [-0.011, +0.020] tie | +0.009 [-0.009, +0.024] tie | +0.005 [-0.006, +0.017] tie | -0.010 [-0.034, +0.017] tie |
+| need × fragility | +0.028 [-0.022, +0.068] tie | -0.029 [-0.065, +0.015] tie | +0.001 [-0.011, +0.013] tie | +0.011 [-0.006, +0.025] tie | +0.013 [-0.002, +0.029] tie | +0.013 [-0.014, +0.031] tie |
+| fragility | +0.037 [+0.000, +0.073] win | -0.043 [-0.086, +0.000] tie | -0.003 [-0.015, +0.005] tie | +0.005 [-0.019, +0.025] tie | +0.019 [+0.006, +0.031] win | +0.004 [-0.015, +0.020] tie |
+| activation (NISPA's ranking) | +0.020 [-0.001, +0.043] tie | -0.017 [-0.042, +0.008] tie | +0.005 [-0.007, +0.014] tie | +0.011 [-0.004, +0.023] tie | +0.027 [+0.013, +0.041] win | -0.018 [-0.049, +0.005] tie |
+| weight magnitude | +0.044 [+0.002, +0.082] win | -0.048 [-0.085, -0.011] win | -0.001 [-0.009, +0.006] tie | +0.013 [-0.001, +0.026] tie | +0.013 [-0.004, +0.028] tie | -0.003 [-0.020, +0.008] tie |
+| need in an untrained network | +0.054 [+0.033, +0.076] win | -0.062 [-0.088, -0.037] win | -0.004 [-0.016, +0.006] tie | +0.006 [-0.007, +0.018] tie | +0.068 [+0.046, +0.083] win | -0.003 [-0.019, +0.013] tie |
+| random | +0.066 [+0.040, +0.108] win | -0.076 [-0.120, -0.043] win | -0.005 [-0.014, +0.003] tie | +0.003 [-0.007, +0.012] tie | +0.046 [+0.025, +0.070] win | +0.000 [-0.030, +0.037] tie |
+| isolation by need (same budget) | -0.239 [-0.258, -0.221] loss | +0.361 [+0.344, +0.376] loss | +0.099 [+0.093, +0.104] win | -0.020 [-0.033, -0.007] loss | -0.066 [-0.086, -0.046] loss | -0.048 [-0.072, -0.032] loss |
+| plain SGD (no protection) | +0.088 [+0.066, +0.106] win | -0.127 [-0.151, -0.101] win | -0.031 [-0.038, -0.025] loss | -0.027 [-0.039, -0.015] loss | +0.011 [-0.010, +0.030] tie | -0.160 [-0.178, -0.146] loss |
+
+**Use trace with isolation, tight (3%)**
+
+| Competitor | ACC | forgetting | LA | FWT | R2 (head refit) | R3 (relearn) |
+|---|---|---|---|---|---|---|
+| isolation, by activation | -0.006 [-0.018, +0.006] tie | +0.000 [+0.000, +0.000] tie | -0.006 [-0.018, +0.006] tie | +0.012 [+0.007, +0.016] win | +0.006 [-0.002, +0.012] tie | +0.001 [-0.011, +0.009] tie |
+| isolation, random | +0.014 [-0.000, +0.028] tie | +0.000 [+0.000, +0.000] tie | +0.014 [-0.000, +0.028] tie | +0.012 [+0.002, +0.021] win | +0.020 [+0.005, +0.036] win | +0.005 [-0.008, +0.014] tie |
+| freezing by need (same budget) | +0.239 [+0.215, +0.258] win | -0.492 [-0.510, -0.469] win | -0.223 [-0.237, -0.206] loss | +0.005 [-0.004, +0.014] tie | +0.036 [+0.021, +0.056] win | -0.046 [-0.064, -0.030] loss |
+| plain SGD (no protection) | +0.241 [+0.226, +0.254] win | -0.487 [-0.498, -0.475] win | -0.216 [-0.224, -0.207] loss | +0.005 [-0.000, +0.011] tie | +0.027 [+0.002, +0.056] win | -0.157 [-0.169, -0.145] loss |
+
+**Use trace with isolation, even (6%)**
+
+| Competitor | ACC | forgetting | LA | FWT | R2 (head refit) | R3 (relearn) |
+|---|---|---|---|---|---|---|
+| isolation, by activation | -0.002 [-0.012, +0.005] tie | +0.000 [+0.000, +0.000] tie | -0.002 [-0.012, +0.005] tie | -0.008 [-0.016, +0.001] tie | -0.002 [-0.018, +0.015] tie | -0.006 [-0.021, +0.006] tie |
+| isolation, random | +0.027 [+0.014, +0.039] win | +0.000 [+0.000, +0.000] tie | +0.027 [+0.014, +0.039] win | -0.001 [-0.006, +0.006] tie | +0.019 [+0.007, +0.030] win | +0.014 [+0.010, +0.018] win |
+| freezing by need (same budget) | +0.239 [+0.221, +0.258] win | -0.361 [-0.376, -0.344] win | -0.099 [-0.104, -0.093] loss | +0.020 [+0.007, +0.033] win | +0.066 [+0.046, +0.086] win | +0.048 [+0.032, +0.072] win |
+| plain SGD (no protection) | +0.327 [+0.318, +0.337] win | -0.487 [-0.498, -0.475] win | -0.130 [-0.141, -0.120] loss | -0.007 [-0.011, -0.002] loss | +0.076 [+0.048, +0.105] win | -0.112 [-0.118, -0.106] loss |
+
+### Table 3. Standard continual-learning metrics
 
 ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its step ends (after any protection). BWT: final minus that. F: best minus final. FWT: new-task accuracy right after training minus a network trained on it alone. Protection step: accuracy lost by closing inputs or isolating, after the 2 recovery epochs.
 
@@ -31,7 +100,7 @@ ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its s
 | isolation, by activation, even | 0.600 [0.592, 0.608] | 0.591 [0.580, 0.603] | 0.600 [0.592, 0.608] | +0.000 [+0.000, +0.000] | 0.000 [0.000, 0.000] | +0.090 [+0.082, +0.097] | 0.129 [0.124, 0.134] |
 | isolation, random, even | 0.571 [0.554, 0.591] | 0.561 [0.544, 0.579] | 0.571 [0.554, 0.591] | +0.000 [+0.000, +0.000] | 0.000 [0.000, 0.000] | +0.083 [+0.072, +0.095] | 0.151 [0.132, 0.171] |
 
-### Table 2. Old-task accuracy over the stream (own head, R1)
+### Table 4. Old-task accuracy over the stream (own head, R1)
 
 | Arm | after task 4 | after task 8 | after task 12 | after task 16 |
 |---|---|---|---|---|
@@ -60,7 +129,7 @@ ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its s
 | isolation, by activation, even | 0.406 [0.367, 0.442] | 0.487 [0.472, 0.502] | 0.546 [0.536, 0.560] | 0.591 [0.580, 0.603] |
 | isolation, random, even | 0.382 [0.338, 0.413] | 0.448 [0.413, 0.477] | 0.510 [0.492, 0.529] | 0.561 [0.544, 0.579] |
 
-### Table 3. Forward transfer by position in the stream (new-task accuracy minus a network trained on that task alone)
+### Table 5. Forward transfer by position in the stream (new-task accuracy minus a network trained on that task alone)
 
 | Arm | tasks 2–6 | tasks 7–11 | tasks 12–16 | share of tasks helped |
 |---|---|---|---|---|
@@ -89,7 +158,7 @@ ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its s
 | isolation, by activation, even | +0.050 [+0.027, +0.073] | +0.100 [+0.080, +0.118] | +0.120 [+0.106, +0.135] | 0.933 [0.893, 0.973] |
 | isolation, random, even | +0.045 [+0.025, +0.065] | +0.086 [+0.061, +0.103] | +0.118 [+0.101, +0.135] | 0.880 [0.840, 0.920] |
 
-### Table 4. Recovery readouts at the end of the stream (old tasks)
+### Table 6. Recovery readouts at the end of the stream (old tasks)
 
 R1: own head as is. R2: head refitted in closed form on 10 images per class. R3: a copy relearned for 30 steps on 5 images per class. Savings: seen minus never-seen tasks under one generic protocol (not run for isolation).
 
@@ -120,7 +189,7 @@ R1: own head as is. R2: head refitted in closed form on 10 images per class. R3:
 | isolation, by activation, even | 0.591 [0.580, 0.603] | 0.546 [0.530, 0.563] | 0.452 [0.438, 0.467] | — | — |
 | isolation, random, even | 0.561 [0.544, 0.579] | 0.525 [0.514, 0.534] | 0.432 [0.419, 0.446] | — | — |
 
-### Table 5. Cost of the protection step, channels owned and run time
+### Table 7. Cost of the protection step, channels owned and run time
 
 Closing cost (partial protection only): new-task accuracy lost the moment inputs from free channels into its protected channels are set to 0, before recovery. Protection step: what is still lost after the 2 recovery epochs (partial: closing; isolation: reading only its own and earlier tasks' channels).
 
@@ -151,7 +220,7 @@ Closing cost (partial protection only): new-task accuracy lost the moment inputs
 | isolation, by activation, even | — | 0.129 [0.124, 0.134] | 0.960 [0.960, 0.960] | 5.2 |
 | isolation, random, even | — | 0.151 [0.132, 0.171] | 0.960 [0.960, 0.960] | 5.0 |
 
-### Table 6. Paired differences against plain SGD
+### Table 8. Paired differences against plain SGD
 
 | Arm − SGD | ACC | LA | BWT | F | FWT |
 |---|---|---|---|---|---|
@@ -179,7 +248,7 @@ Closing cost (partial protection only): new-task accuracy lost the moment inputs
 | isolation, by activation, even | +0.330 [+0.318, +0.341] | -0.128 [-0.143, -0.115] | +0.487 [+0.475, +0.498] | -0.487 [-0.498, -0.475] | +0.001 [-0.011, +0.011] |
 | isolation, random, even | +0.300 [+0.283, +0.319] | -0.157 [-0.176, -0.140] | +0.487 [+0.475, +0.498] | -0.487 [-0.498, -0.475] | -0.006 [-0.010, -0.001] |
 
-### Table 7. Paired differences against random selection (same budget and family)
+### Table 9. Paired differences against random selection (same budget and family)
 
 | Arm − random | ACC | LA | F | FWT |
 |---|---|---|---|---|
@@ -202,7 +271,7 @@ Closing cost (partial protection only): new-task accuracy lost the moment inputs
 | isolation, by need, even | +0.027 [+0.014, +0.039] | +0.027 [+0.014, +0.039] | +0.000 [+0.000, +0.000] | -0.001 [-0.006, +0.006] |
 | isolation, by activation, even | +0.029 [+0.015, +0.043] | +0.029 [+0.015, +0.043] | +0.000 [+0.000, +0.000] | +0.007 [-0.004, +0.015] |
 
-### Table 8. Isolation against partial protection, same selection rule and budget
+### Table 10. Isolation against partial protection, same selection rule and budget
 
 | Rule, budget | ACC | LA | F | FWT |
 |---|---|---|---|---|

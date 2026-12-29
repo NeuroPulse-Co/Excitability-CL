@@ -1,0 +1,61 @@
+arm,seed,after,old_acc
+plain SGD,910,after task 4,0.35
+plain SGD,910,after task 8,0.2729
+plain SGD,910,after task 12,0.278
+plain SGD,910,after task 16,0.2501
+plain SGD,911,after task 4,0.3433
+plain SGD,911,after task 8,0.2689
+plain SGD,911,after task 12,0.2407
+plain SGD,911,after task 16,0.2375
+plain SGD,912,after task 4,0.3133
+plain SGD,912,after task 8,0.2629
+plain SGD,912,after task 12,0.2651
+plain SGD,912,after task 16,0.2389
+plain SGD,913,after task 4,0.2633
+plain SGD,913,after task 8,0.2723
+plain SGD,913,after task 12,0.25
+plain SGD,913,after task 16,0.2433
+plain SGD,914,after task 4,0.2913
+plain SGD,914,after task 8,0.2449
+plain SGD,914,after task 12,0.2158
+plain SGD,914,after task 16,0.2203
+"freezing by use trace, 6%",910,after task 4,0.3033
+"freezing by use trace, 6%",910,after task 8,0.2426
+"freezing by use trace, 6%",910,after task 12,0.2876
+"freezing by use trace, 6%",910,after task 16,0.3563
+"freezing by use trace, 6%",911,after task 4,0.296
+"freezing by use trace, 6%",911,after task 8,0.296
+"freezing by use trace, 6%",911,after task 12,0.2733
+"freezing by use trace, 6%",911,after task 16,0.3681
+"freezing by use trace, 6%",912,after task 4,0.2413
+"freezing by use trace, 6%",912,after task 8,0.2351
+"freezing by use trace, 6%",912,after task 12,0.2827
+"freezing by use trace, 6%",912,after task 16,0.3529
+"freezing by use trace, 6%",913,after task 4,0.208
+"freezing by use trace, 6%",913,after task 8,0.2466
+"freezing by use trace, 6%",913,after task 12,0.2664
+"freezing by use trace, 6%",913,after task 16,0.2983
+"freezing by use trace, 6%",914,after task 4,0.3073
+"freezing by use trace, 6%",914,after task 8,0.2611
+"freezing by use trace, 6%",914,after task 12,0.2835
+"freezing by use trace, 6%",914,after task 16,0.3117
+"isolation by use trace, 6%",910,after task 4,0.3793
+"isolation by use trace, 6%",910,after task 8,0.4903
+"isolation by use trace, 6%",910,after task 12,0.5458
+"isolation by use trace, 6%",910,after task 16,0.5987
+"isolation by use trace, 6%",911,after task 4,0.4073
+"isolation by use trace, 6%",911,after task 8,0.47
+"isolation by use trace, 6%",911,after task 12,0.5436
+"isolation by use trace, 6%",911,after task 16,0.5883
+"isolation by use trace, 6%",912,after task 4,0.3893
+"isolation by use trace, 6%",912,after task 8,0.476
+"isolation by use trace, 6%",912,after task 12,0.5436
+"isolation by use trace, 6%",912,after task 16,0.5925
+"isolation by use trace, 6%",913,after task 4,0.4027
+"isolation by use trace, 6%",913,after task 8,0.4803
+"isolation by use trace, 6%",913,after task 12,0.5324
+"isolation by use trace, 6%",913,after task 16,0.5789
+"isolation by use trace, 6%",914,after task 4,0.3607
+"isolation by use trace, 6%",914,after task 8,0.4894
+"isolation by use trace, 6%",914,after task 12,0.5445
+"isolation by use trace, 6%",914,after task 16,0.5905

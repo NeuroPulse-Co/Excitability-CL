@@ -1,0 +1,46 @@
+arm,seed,position,FWT
+plain SGD,910,tasks 2–6,0.0172
+plain SGD,910,tasks 7–11,0.1036
+plain SGD,910,tasks 12–16,0.0984
+plain SGD,911,tasks 2–6,0.0808
+plain SGD,911,tasks 7–11,0.0972
+plain SGD,911,tasks 12–16,0.1616
+plain SGD,912,tasks 2–6,0.0328
+plain SGD,912,tasks 7–11,0.1068
+plain SGD,912,tasks 12–16,0.11
+plain SGD,913,tasks 2–6,0.0188
+plain SGD,913,tasks 7–11,0.1296
+plain SGD,913,tasks 12–16,0.1032
+plain SGD,914,tasks 2–6,0.0748
+plain SGD,914,tasks 7–11,0.0408
+plain SGD,914,tasks 12–16,0.1572
+"freezing by use trace, 6%",910,tasks 2–6,0.006
+"freezing by use trace, 6%",910,tasks 7–11,0.0956
+"freezing by use trace, 6%",910,tasks 12–16,0.0348
+"freezing by use trace, 6%",911,tasks 2–6,0.0968
+"freezing by use trace, 6%",911,tasks 7–11,0.0752
+"freezing by use trace, 6%",911,tasks 12–16,0.0592
+"freezing by use trace, 6%",912,tasks 2–6,-0.0092
+"freezing by use trace, 6%",912,tasks 7–11,0.0808
+"freezing by use trace, 6%",912,tasks 12–16,0.0348
+"freezing by use trace, 6%",913,tasks 2–6,0.0532
+"freezing by use trace, 6%",913,tasks 7–11,0.108
+"freezing by use trace, 6%",913,tasks 12–16,0.0576
+"freezing by use trace, 6%",914,tasks 2–6,0.0932
+"freezing by use trace, 6%",914,tasks 7–11,0.0756
+"freezing by use trace, 6%",914,tasks 12–16,0.068
+"isolation by use trace, 6%",910,tasks 2–6,-0.016
+"isolation by use trace, 6%",910,tasks 7–11,0.1008
+"isolation by use trace, 6%",910,tasks 12–16,0.1052
+"isolation by use trace, 6%",911,tasks 2–6,0.0652
+"isolation by use trace, 6%",911,tasks 7–11,0.098
+"isolation by use trace, 6%",911,tasks 12–16,0.144
+"isolation by use trace, 6%",912,tasks 2–6,0.0
+"isolation by use trace, 6%",912,tasks 7–11,0.1188
+"isolation by use trace, 6%",912,tasks 12–16,0.1208
+"isolation by use trace, 6%",913,tasks 2–6,0.016
+"isolation by use trace, 6%",913,tasks 7–11,0.1156
+"isolation by use trace, 6%",913,tasks 12–16,0.082
+"isolation by use trace, 6%",914,tasks 2–6,0.0732
+"isolation by use trace, 6%",914,tasks 7–11,0.0764
+"isolation by use trace, 6%",914,tasks 12–16,0.1296

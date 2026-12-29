@@ -13,7 +13,8 @@ with a 95% percentile bootstrap CI over seeds (the same `boot` as x7_analyse):
 * paired differences against sgd, against random selection at the same budget and family, and isolation against
   partial protection with the same selection rule.
 
-Writes metrics_per_run.csv, metrics_summary.json and results_tables.md into the run folder.
+Writes metrics_per_run.csv, metrics_summary.json, results_tables.md and the chart files (chart_*.csv) into the
+run folder.
 
     python experiments/x7_metrics.py studies/x7-what-to-protect/runs/<run-id>
 """
@@ -124,6 +125,76 @@ def f3(d, signed=False) -> str:
     return f"{fmt.format(d['mean'])} [{fmt.format(d['ci95'][0])}, {fmt.format(d['ci95'][1])}]"
 
 
+# Head-to-head: the use trace against every competitor. For F (forgetting) lower is better; for the rest higher.
+H2H_METRICS = [("ACC", "ACC", 1), ("F", "forgetting", -1), ("LA", "LA", 1), ("FWT", "FWT", 1),
+               ("oldR2_after16", "R2 (head refit)", 1), ("oldR3_after16", "R3 (relearn)", 1)]
+CONDITIONS = [("partial", "tight"), ("partial", "even"), ("iso", "tight"), ("iso", "even")]
+COND_NAMES = {("partial", "tight"): "freezing, tight (3%)", ("partial", "even"): "freezing, even (6%)",
+              ("iso", "tight"): "isolation, tight (3%)", ("iso", "even"): "isolation, even (6%)"}
+
+
+def verdict(d, better: int) -> str:
+    """'win' / 'loss' if the CI of (use trace - competitor) excludes 0, else 'tie'; ``better`` = +1 or -1."""
+    if not d or d["mean"] is None:
+        return "—"
+    lo, hi = d["ci95"]
+    if lo * better > 0 and hi * better > 0:
+        return "win"
+    if lo * better < 0 and hi * better < 0:
+        return "loss"
+    return "tie"
+
+
+def competitors(fam: str, budget: str, runs) -> list[tuple[str, str]]:
+    """(label in runs, display name) of every competitor of the use trace in one condition, plain SGD included."""
+    if fam == "partial":
+        rivals = [(f"{a}/{budget}", NAMES[a]) for a in SELECTION if a != "need"]
+        rivals += [(f"iso_need/{budget}", "isolation by need (same budget)")]
+    else:
+        rivals = [(f"{a}/{budget}", NAMES[a]) for a in ISO if a != "iso_need"]
+        rivals += [(f"need/{budget}", "freezing by need (same budget)")]
+    rivals.append(("sgd", NAMES["sgd"]))
+    return [(r, n) for r, n in rivals if r in runs]
+
+
+def head_to_head(runs) -> list[str]:
+    L = []
+    keys = [k for k, _, _ in H2H_METRICS]
+    L.append("### Table 1. Scoreboard: the use trace against each competitor\n")
+    L.append("Each cell compares the use trace with the competitor in that condition, on final accuracy over all tasks "
+             "(ACC). **win**: the use trace is higher and the 95% CI of the paired difference excludes 0; **loss**: "
+             "lower and excludes 0; **tie**: the CI includes 0. The number is the difference (use trace − "
+             "competitor).\n")
+    rows: dict[str, dict] = {}
+    for fam, b in CONDITIONS:
+        me = f"{'iso_need' if fam == 'iso' else 'need'}/{b}"
+        for r, nm in competitors(fam, b, runs):
+            base = nm.replace(" (same budget)", "")
+            d = paired(runs, me, r, ["ACC"])["ACC"]
+            rows.setdefault(base, {})[(fam, b)] = f"{verdict(d, 1)} ({d['mean']:+.3f})"
+    L.append("| Competitor | " + " | ".join(COND_NAMES[c] for c in CONDITIONS) + " |")
+    L.append("|---|" + "---|" * len(CONDITIONS))
+    for nm, cells in rows.items():
+        L.append(f"| {nm} | " + " | ".join(cells.get(c, "—") for c in CONDITIONS) + " |")
+    L.append("\n### Table 2. The use trace against each competitor, on every metric\n")
+    L.append("Paired difference, use trace − competitor, mean [95% CI over seeds], with the verdict as in Table 1. "
+             "For forgetting, lower is better, so a negative difference is a win.\n")
+    for fam, b in CONDITIONS:
+        me = f"{'iso_need' if fam == 'iso' else 'need'}/{b}"
+        L.append(f"**Use trace with {COND_NAMES[(fam, b)]}**\n")
+        L.append("| Competitor | " + " | ".join(lbl for _, lbl, _ in H2H_METRICS) + " |")
+        L.append("|---|" + "---|" * len(H2H_METRICS))
+        for r, nm in competitors(fam, b, runs):
+            d = paired(runs, me, r, keys)
+            cells = []
+            for k, _, better in H2H_METRICS:
+                v = verdict(d.get(k), better)
+                cells.append("—" if v == "—" else f"{f3(d[k], 1)} {v}")
+            L.append(f"| {nm} | " + " | ".join(cells) + " |")
+        L.append("")
+    return L
+
+
 def tables(scratch, runs, S) -> str:
     L = []
     budgets = ("tight", "even")
@@ -138,7 +209,8 @@ def tables(scratch, runs, S) -> str:
 
     L.append(f"Seeds: {n}. Validation split, 5-way accuracy within a task (chance 0.2). Mean [95% bootstrap CI over "
              f"seeds]. Reference: a network trained on each task alone scores {f3(sc)}.\n")
-    L.append("### Table 1. Standard continual-learning metrics\n")
+    L += head_to_head(runs)
+    L.append("### Table 3. Standard continual-learning metrics\n")
     L.append("ACC: mean final accuracy over all 16 tasks. LA: accuracy on each task when its step ends (after any "
              "protection). BWT: final minus that. F: best minus final. FWT: new-task accuracy right after training "
              "minus a network trained on it alone. Protection step: accuracy lost by closing inputs or isolating, "
@@ -149,19 +221,19 @@ def tables(scratch, runs, S) -> str:
         s = S[a]
         L.append(f"| {name(a)} | {f3(s['ACC'])} | {f3(s['ACC_old'])} | {f3(s['LA'])} | {f3(s['BWT'], 1)} | "
                  f"{f3(s['F'])} | {f3(s['FWT'], 1)} | {f3(s.get('protection_step_cost'))} |")
-    L.append("\n### Table 2. Old-task accuracy over the stream (own head, R1)\n")
+    L.append("\n### Table 4. Old-task accuracy over the stream (own head, R1)\n")
     L.append("| Arm | after task 4 | after task 8 | after task 12 | after task 16 |\n|---|---|---|---|---|")
     for a in arms:
         s = S[a]
         L.append(f"| {name(a)} | " + " | ".join(f3(s.get(f'oldR1_after{p}')) for p in (4, 8, 12, 16)) + " |")
-    L.append("\n### Table 3. Forward transfer by position in the stream (new-task accuracy minus a network trained on "
+    L.append("\n### Table 5. Forward transfer by position in the stream (new-task accuracy minus a network trained on "
              "that task alone)\n")
     L.append("| Arm | tasks 2–6 | tasks 7–11 | tasks 12–16 | share of tasks helped |\n|---|---|---|---|---|")
     for a in arms:
         s = S[a]
         L.append(f"| {name(a)} | {f3(s['FWT_tasks2_6'], 1)} | {f3(s['FWT_tasks7_11'], 1)} | "
                  f"{f3(s['FWT_tasks12_16'], 1)} | {f3(s['FWT_share_positive'])} |")
-    L.append("\n### Table 4. Recovery readouts at the end of the stream (old tasks)\n")
+    L.append("\n### Table 6. Recovery readouts at the end of the stream (old tasks)\n")
     L.append("R1: own head as is. R2: head refitted in closed form on 10 images per class. R3: a copy relearned for 30 "
              "steps on 5 images per class. Savings: seen minus never-seen tasks under one generic protocol (not run "
              "for isolation).\n")
@@ -171,7 +243,7 @@ def tables(scratch, runs, S) -> str:
         L.append(f"| {name(a)} | {f3(s.get('oldR1_after16'))} | {f3(s.get('oldR2_after16'))} | "
                  f"{f3(s.get('oldR3_after16'))} | {f3(s.get('savingsR2_after16'), 1)} | "
                  f"{f3(s.get('savingsR3_after16'), 1)} |")
-    L.append("\n### Table 5. Cost of the protection step, channels owned and run time\n")
+    L.append("\n### Table 7. Cost of the protection step, channels owned and run time\n")
     L.append("Closing cost (partial protection only): new-task accuracy lost the moment inputs from free channels into "
              "its protected channels are set to 0, before recovery. Protection step: what is still lost after the 2 "
              "recovery epochs (partial: closing; isolation: reading only its own and earlier tasks' channels).\n")
@@ -182,13 +254,13 @@ def tables(scratch, runs, S) -> str:
         L.append(f"| {name(a)} | {f3(s.get('closing_cost_new'))} | {f3(s.get('protection_step_cost'))} | "
                  f"{f3(s.get('owned_share_end'))} | {S[a]['minutes']['mean']:.1f} |")
     keys = ["ACC", "ACC_old", "LA", "BWT", "F", "FWT"]
-    L.append("\n### Table 6. Paired differences against plain SGD\n")
+    L.append("\n### Table 8. Paired differences against plain SGD\n")
     L.append("| Arm − SGD | ACC | LA | BWT | F | FWT |\n|---|---|---|---|---|---|")
     for a in arms[1:]:
         d = paired(runs, a, "sgd", keys)
         L.append(f"| {name(a)} | {f3(d['ACC'], 1)} | {f3(d['LA'], 1)} | {f3(d['BWT'], 1)} | {f3(d['F'], 1)} | "
                  f"{f3(d['FWT'], 1)} |")
-    L.append("\n### Table 7. Paired differences against random selection (same budget and family)\n")
+    L.append("\n### Table 9. Paired differences against random selection (same budget and family)\n")
     L.append("| Arm − random | ACC | LA | F | FWT |\n|---|---|---|---|---|")
     for b in budgets:
         for a in SELECTION[:-1] + ISO[:-1]:
@@ -197,7 +269,7 @@ def tables(scratch, runs, S) -> str:
                 d = paired(runs, f"{a}/{b}", ref, keys)
                 L.append(f"| {name(a + '/' + b)} | {f3(d['ACC'], 1)} | {f3(d['LA'], 1)} | {f3(d['F'], 1)} | "
                          f"{f3(d['FWT'], 1)} |")
-    L.append("\n### Table 8. Isolation against partial protection, same selection rule and budget\n")
+    L.append("\n### Table 10. Isolation against partial protection, same selection rule and budget\n")
     L.append("| Rule, budget | ACC | LA | F | FWT |\n|---|---|---|---|---|")
     for b in budgets:
         for a in ("need", "activation", "random"):
@@ -205,6 +277,45 @@ def tables(scratch, runs, S) -> str:
             L.append(f"| {NAMES[a]}, {b} | {f3(d['ACC'], 1)} | {f3(d['LA'], 1)} | {f3(d['F'], 1)} | "
                      f"{f3(d['FWT'], 1)} |")
     return "\n".join(L) + "\n"
+
+
+# Chart data for the study page (the website draws one dot per row). Display names are written into the files.
+RULE_NAMES = {"need": "use trace", "need_path": "connected paths", "need_frag": "need × fragility",
+              "frag": "fragility", "activation": "activation", "magnitude": "weight magnitude",
+              "untrained_need": "untrained need", "random": "random"}
+FOCUS = [("sgd", "plain SGD"), ("need/even", "freezing by use trace, 6%"), ("iso_need/even", "isolation by use trace, 6%")]
+
+
+def write_chart_csvs(run_dir: Path, runs) -> None:
+    rows = []
+    for b in ("tight", "even"):
+        for rule in SELECTION:
+            for fam, arm in (("freezing", rule), ("isolation", f"iso_{rule}")):
+                for s, m in sorted(runs.get(f"{arm}/{b}", {}).items()):
+                    rows.append({"rule": RULE_NAMES[rule], "protection": fam, "budget": b, "seed": s,
+                                 "ACC": round(m["ACC"], 4), "F": round(m["F"], 4), "LA": round(m["LA"], 4),
+                                 "FWT": round(m["FWT"], 4), "FWT_late": round(m["FWT_tasks12_16"], 4)})
+    _csv(run_dir / "chart_rules.csv", rows)
+    stream, ftpos, readouts = [], [], []
+    for arm, nm in FOCUS:
+        for s, m in sorted(runs[arm].items()):
+            for p in (4, 8, 12, 16):
+                stream.append({"arm": nm, "seed": s, "after": f"after task {p}", "old_acc": round(m[f"oldR1_after{p}"], 4)})
+            for k, lbl in (("FWT_tasks2_6", "tasks 2–6"), ("FWT_tasks7_11", "tasks 7–11"), ("FWT_tasks12_16", "tasks 12–16")):
+                ftpos.append({"arm": nm, "seed": s, "position": lbl, "FWT": round(m[k], 4)})
+            for k, lbl in (("oldR1_after16", "R1: own head"), ("oldR2_after16", "R2: head refit"),
+                           ("oldR3_after16", "R3: 30-step relearn")):
+                readouts.append({"arm": nm, "seed": s, "readout": lbl, "old_acc": round(m[k], 4)})
+    _csv(run_dir / "chart_stream.csv", stream)
+    _csv(run_dir / "chart_ft_position.csv", ftpos)
+    _csv(run_dir / "chart_readouts.csv", readouts)
+
+
+def _csv(path: Path, rows: list[dict]) -> None:
+    with path.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
 
 
 def main(argv=None):
@@ -219,6 +330,7 @@ def main(argv=None):
         w.writerows(rows)
     (run_dir / "metrics_summary.json").write_text(json.dumps(S, indent=1))
     (run_dir / "results_tables.md").write_text(tables(scratch, runs, S))
+    write_chart_csvs(run_dir, runs)
     print(f"wrote metrics_per_run.csv, metrics_summary.json, results_tables.md in {run_dir}")
 
 
