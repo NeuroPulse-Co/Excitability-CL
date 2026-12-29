@@ -29,16 +29,16 @@ connected paths,freezing,tight,926,0.239,0.5479,0.7526,0.1217,0.1164
 connected paths,freezing,tight,927,0.2521,0.5313,0.7503,0.0695,0.078
 connected paths,freezing,tight,928,0.287,0.5036,0.7591,0.0816,0.0928
 connected paths,freezing,tight,929,0.2686,0.5039,0.741,0.0656,0.092
-need × fragility,freezing,tight,920,0.2474,0.4821,0.6994,0.0552,0.068
-need × fragility,freezing,tight,921,0.2629,0.5087,0.7398,0.0763,0.106
-need × fragility,freezing,tight,922,0.2784,0.4969,0.7442,0.0861,0.1156
-need × fragility,freezing,tight,923,0.2659,0.4961,0.731,0.0723,0.1192
-need × fragility,freezing,tight,924,0.3045,0.4613,0.737,0.0937,0.1396
-need × fragility,freezing,tight,925,0.2744,0.4808,0.7251,0.0559,0.0748
-need × fragility,freezing,tight,926,0.262,0.506,0.7364,0.0867,0.0712
-need × fragility,freezing,tight,927,0.2598,0.5003,0.7288,0.0605,0.0584
-need × fragility,freezing,tight,928,0.2894,0.5087,0.7662,0.1035,0.0972
-need × fragility,freezing,tight,929,0.2751,0.5069,0.7504,0.0579,0.0708
+use trace × fragility,freezing,tight,920,0.2474,0.4821,0.6994,0.0552,0.068
+use trace × fragility,freezing,tight,921,0.2629,0.5087,0.7398,0.0763,0.106
+use trace × fragility,freezing,tight,922,0.2784,0.4969,0.7442,0.0861,0.1156
+use trace × fragility,freezing,tight,923,0.2659,0.4961,0.731,0.0723,0.1192
+use trace × fragility,freezing,tight,924,0.3045,0.4613,0.737,0.0937,0.1396
+use trace × fragility,freezing,tight,925,0.2744,0.4808,0.7251,0.0559,0.0748
+use trace × fragility,freezing,tight,926,0.262,0.506,0.7364,0.0867,0.0712
+use trace × fragility,freezing,tight,927,0.2598,0.5003,0.7288,0.0605,0.0584
+use trace × fragility,freezing,tight,928,0.2894,0.5087,0.7662,0.1035,0.0972
+use trace × fragility,freezing,tight,929,0.2751,0.5069,0.7504,0.0579,0.0708
 fragility,freezing,tight,920,0.2556,0.4935,0.7183,0.0637,0.0736
 fragility,freezing,tight,921,0.2856,0.492,0.7469,0.092,0.1244
 fragility,freezing,tight,922,0.2732,0.4933,0.7358,0.0797,0.094
@@ -79,16 +79,16 @@ weight magnitude,freezing,tight,926,0.2481,0.5224,0.7379,0.0963,0.0776
 weight magnitude,freezing,tight,927,0.2704,0.5116,0.75,0.0787,0.0868
 weight magnitude,freezing,tight,928,0.2675,0.5387,0.7725,0.1041,0.1008
 weight magnitude,freezing,tight,929,0.2906,0.4927,0.7525,0.0679,0.0804
-untrained need,freezing,tight,920,0.2769,0.4747,0.7219,0.0664,0.0968
-untrained need,freezing,tight,921,0.288,0.4877,0.7452,0.0727,0.114
-untrained need,freezing,tight,922,0.2991,0.4809,0.75,0.0823,0.0964
-untrained need,freezing,tight,923,0.2681,0.4876,0.7252,0.0807,0.0972
-untrained need,freezing,tight,924,0.2707,0.4973,0.737,0.0796,0.1356
-untrained need,freezing,tight,925,0.2762,0.4784,0.7248,0.0553,0.08
-untrained need,freezing,tight,926,0.2429,0.5248,0.7349,0.1068,0.1056
-untrained need,freezing,tight,927,0.3425,0.4209,0.7371,0.0571,0.0556
-untrained need,freezing,tight,928,0.2936,0.5059,0.7679,0.0777,0.0672
-untrained need,freezing,tight,929,0.2614,0.5209,0.7498,0.0597,0.0852
+untrained use trace,freezing,tight,920,0.2769,0.4747,0.7219,0.0664,0.0968
+untrained use trace,freezing,tight,921,0.288,0.4877,0.7452,0.0727,0.114
+untrained use trace,freezing,tight,922,0.2991,0.4809,0.75,0.0823,0.0964
+untrained use trace,freezing,tight,923,0.2681,0.4876,0.7252,0.0807,0.0972
+untrained use trace,freezing,tight,924,0.2707,0.4973,0.737,0.0796,0.1356
+untrained use trace,freezing,tight,925,0.2762,0.4784,0.7248,0.0553,0.08
+untrained use trace,freezing,tight,926,0.2429,0.5248,0.7349,0.1068,0.1056
+untrained use trace,freezing,tight,927,0.3425,0.4209,0.7371,0.0571,0.0556
+untrained use trace,freezing,tight,928,0.2936,0.5059,0.7679,0.0777,0.0672
+untrained use trace,freezing,tight,929,0.2614,0.5209,0.7498,0.0597,0.0852
 random,freezing,tight,920,0.2868,0.4563,0.7145,0.0549,0.0612
 random,freezing,tight,921,0.2701,0.4973,0.7364,0.0773,0.0892
 random,freezing,tight,922,0.3105,0.4647,0.7461,0.0808,0.1072
@@ -139,16 +139,16 @@ connected paths,freezing,even,926,0.3351,0.3783,0.6897,0.0596,0.0084
 connected paths,freezing,even,927,0.3337,0.384,0.6937,0.0205,-0.012
 connected paths,freezing,even,928,0.3349,0.4115,0.7206,0.0407,0.0068
 connected paths,freezing,even,929,0.3643,0.374,0.7149,0.0325,0.0088
-need × fragility,freezing,even,920,0.3435,0.3732,0.6934,0.0379,0.0252
-need × fragility,freezing,even,921,0.3336,0.3935,0.7025,0.0324,0.0004
-need × fragility,freezing,even,922,0.3043,0.4232,0.701,0.0481,0.0384
-need × fragility,freezing,even,923,0.371,0.3392,0.689,0.0485,0.0128
-need × fragility,freezing,even,924,0.3364,0.3745,0.6875,0.0596,0.0552
-need × fragility,freezing,even,925,0.3401,0.3883,0.7041,0.0344,0.028
-need × fragility,freezing,even,926,0.3409,0.3808,0.6979,0.0729,0.034
-need × fragility,freezing,even,927,0.3405,0.3892,0.7054,0.0272,-0.006
-need × fragility,freezing,even,928,0.3509,0.4188,0.7435,0.06,0.0404
-need × fragility,freezing,even,929,0.3514,0.3865,0.7137,0.0457,0.03
+use trace × fragility,freezing,even,920,0.3435,0.3732,0.6934,0.0379,0.0252
+use trace × fragility,freezing,even,921,0.3336,0.3935,0.7025,0.0324,0.0004
+use trace × fragility,freezing,even,922,0.3043,0.4232,0.701,0.0481,0.0384
+use trace × fragility,freezing,even,923,0.371,0.3392,0.689,0.0485,0.0128
+use trace × fragility,freezing,even,924,0.3364,0.3745,0.6875,0.0596,0.0552
+use trace × fragility,freezing,even,925,0.3401,0.3883,0.7041,0.0344,0.028
+use trace × fragility,freezing,even,926,0.3409,0.3808,0.6979,0.0729,0.034
+use trace × fragility,freezing,even,927,0.3405,0.3892,0.7054,0.0272,-0.006
+use trace × fragility,freezing,even,928,0.3509,0.4188,0.7435,0.06,0.0404
+use trace × fragility,freezing,even,929,0.3514,0.3865,0.7137,0.0457,0.03
 fragility,freezing,even,920,0.2446,0.3716,0.593,-0.1172,-0.2264
 fragility,freezing,even,921,0.3109,0.4277,0.7119,0.0467,0.028
 fragility,freezing,even,922,0.34,0.3836,0.6996,0.0539,0.0264
@@ -189,16 +189,16 @@ weight magnitude,freezing,even,926,0.3185,0.4264,0.7182,0.0768,0.0352
 weight magnitude,freezing,even,927,0.3215,0.4205,0.7157,0.034,0.0096
 weight magnitude,freezing,even,928,0.3336,0.4273,0.7343,0.0516,0.0436
 weight magnitude,freezing,even,929,0.3136,0.396,0.6849,0.0372,0.0224
-untrained need,freezing,even,920,0.2846,0.418,0.6765,0.0249,0.0052
-untrained need,freezing,even,921,0.2706,0.4795,0.7201,0.044,0.0064
-untrained need,freezing,even,922,0.2686,0.4456,0.6864,0.0401,0.0308
-untrained need,freezing,even,923,0.2801,0.4416,0.6941,0.0472,0.038
-untrained need,freezing,even,924,0.3346,0.3836,0.6943,0.0473,0.0516
-untrained need,freezing,even,925,0.2986,0.4168,0.6894,0.0389,0.0112
-untrained need,freezing,even,926,0.3189,0.4139,0.7069,0.0507,0.0188
-untrained need,freezing,even,927,0.296,0.4439,0.7121,0.0189,-0.0236
-untrained need,freezing,even,928,0.2995,0.4317,0.7043,0.0367,0.014
-untrained need,freezing,even,929,0.2895,0.4465,0.7081,0.0384,0.0184
+untrained use trace,freezing,even,920,0.2846,0.418,0.6765,0.0249,0.0052
+untrained use trace,freezing,even,921,0.2706,0.4795,0.7201,0.044,0.0064
+untrained use trace,freezing,even,922,0.2686,0.4456,0.6864,0.0401,0.0308
+untrained use trace,freezing,even,923,0.2801,0.4416,0.6941,0.0472,0.038
+untrained use trace,freezing,even,924,0.3346,0.3836,0.6943,0.0473,0.0516
+untrained use trace,freezing,even,925,0.2986,0.4168,0.6894,0.0389,0.0112
+untrained use trace,freezing,even,926,0.3189,0.4139,0.7069,0.0507,0.0188
+untrained use trace,freezing,even,927,0.296,0.4439,0.7121,0.0189,-0.0236
+untrained use trace,freezing,even,928,0.2995,0.4317,0.7043,0.0367,0.014
+untrained use trace,freezing,even,929,0.2895,0.4465,0.7081,0.0384,0.0184
 random,freezing,even,920,0.301,0.4305,0.7046,0.016,0.03
 random,freezing,even,921,0.2991,0.4285,0.7009,0.0444,0.0128
 random,freezing,even,922,0.287,0.4663,0.7241,0.0444,0.0348

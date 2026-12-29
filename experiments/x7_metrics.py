@@ -33,10 +33,10 @@ from x7_analyse import boot  # noqa: E402
 
 SELECTION = ("need", "need_path", "need_frag", "frag", "activation", "magnitude", "untrained_need", "random")
 ISO = ("iso_need", "iso_activation", "iso_random")
-NAMES = {"need": "use trace (need)", "need_path": "connected paths of need", "need_frag": "need × fragility",
+NAMES = {"need": "use trace", "need_path": "connected paths of use trace", "need_frag": "use trace × fragility",
          "frag": "fragility", "activation": "activation (NISPA's ranking)", "magnitude": "weight magnitude",
-         "untrained_need": "need in an untrained network", "random": "random",
-         "iso_need": "isolation, by need", "iso_activation": "isolation, by activation",
+         "untrained_need": "use trace in an untrained network", "random": "random",
+         "iso_need": "isolation, by use trace", "iso_activation": "isolation, by activation",
          "iso_random": "isolation, random", "sgd": "plain SGD (no protection)",
          "sgd_sharedBN": "plain SGD, shared batch norm"}
 GROUP_SIZES = None  # filled from the model on first use
@@ -149,10 +149,10 @@ def competitors(fam: str, budget: str, runs) -> list[tuple[str, str]]:
     """(label in runs, display name) of every competitor of the use trace in one condition, plain SGD included."""
     if fam == "partial":
         rivals = [(f"{a}/{budget}", NAMES[a]) for a in SELECTION if a != "need"]
-        rivals += [(f"iso_need/{budget}", "isolation by need (same budget)")]
+        rivals += [(f"iso_need/{budget}", "isolation by use trace (same budget)")]
     else:
         rivals = [(f"{a}/{budget}", NAMES[a]) for a in ISO if a != "iso_need"]
-        rivals += [(f"need/{budget}", "freezing by need (same budget)")]
+        rivals += [(f"need/{budget}", "freezing by use trace (same budget)")]
     rivals.append(("sgd", NAMES["sgd"]))
     return [(r, n) for r, n in rivals if r in runs]
 
@@ -280,9 +280,9 @@ def tables(scratch, runs, S) -> str:
 
 
 # Chart data for the study page (the website draws one dot per row). Display names are written into the files.
-RULE_NAMES = {"need": "use trace", "need_path": "connected paths", "need_frag": "need × fragility",
+RULE_NAMES = {"need": "use trace", "need_path": "connected paths", "need_frag": "use trace × fragility",
               "frag": "fragility", "activation": "activation", "magnitude": "weight magnitude",
-              "untrained_need": "untrained need", "random": "random"}
+              "untrained_need": "untrained use trace", "random": "random"}
 FOCUS = [("sgd", "plain SGD"), ("need/even", "freezing by use trace, 6%"), ("iso_need/even", "isolation by use trace, 6%")]
 
 

@@ -243,12 +243,12 @@ verdict: >-
   Confirmed on held-out seeds 920–929, analysed blind with the exploration key: 5 of 6 pre-registered predictions
   hold. How channels are protected matters far more than which are chosen. Full isolation of any selection, random
   included, beats the best partial-protection rule by 0.23–0.25 old-task accuracy at the same budget (P3), and costs
-  new tasks nothing. Under partial protection, choosing by need beats random by 0.065 at the even budget (P1), and no
-  rule helps at the tight budget (P2). Under isolation, activation and need beat random by 0.02–0.03 (P4). The probe
-  predicts drift (P5b, 0.72). P5a fails narrowly: need's correlation with damage is +0.047 [+0.024, +0.067], still
+  new tasks nothing. Under partial protection, choosing by use trace beats random by 0.065 at the even budget (P1), and no
+  rule helps at the tight budget (P2). Under isolation, activation and the use trace beat random by 0.02–0.03 (P4). The probe
+  predicts drift (P5b, 0.72). P5a fails narrowly: the use trace's correlation with damage is +0.047 [+0.024, +0.067], still
   near zero but outside the ±0.05 band. Exploratory: partial protection falls short because the old task's head
   still reads the free channels, which keep changing (the protected channels themselves are fixed; a head refit
-  recovers as much from sgd); fragility and connected paths add nothing to need; in plain SGD most of a channel's
+  recovers as much from plain SGD); fragility and connected paths add nothing to the use trace; in plain SGD most of a channel's
   change arrives through its inputs (input share 0.74–0.81 beyond stage 1). One network, one
   dataset, task-incremental: a second setting is needed before any general claim.
 evidence:
@@ -317,28 +317,28 @@ evidence:
       10 images per class (R2) brings both to about 0.48, so freezing mostly kept the head's fit, not extra
       information. Isolation keeps the most without any repair. A short relearn (R3) works best on unprotected SGD.
 key_results:
-  - label: "P3: worst full-isolation arm minus best partial arm, even budget (iso_random - need)"
+  - label: "P3: worst full-isolation arm minus best partial arm, even budget (isolation of random channels minus freezing by use trace)"
     value: 0.235
     unit: "old-task accuracy"
     split: val
     n_seeds: 10
     ci95: [0.219, 0.251]
     source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P3.even.diff.mean"}
-  - label: "P3: worst full-isolation arm minus best partial arm, tight budget (iso_random - untrained_need)"
+  - label: "P3: worst full-isolation arm minus best partial arm, tight budget (isolation of random channels minus freezing by use trace in an untrained network)"
     value: 0.249
     unit: "old-task accuracy"
     split: val
     n_seeds: 10
     ci95: [0.227, 0.269]
     source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P3.tight.diff.mean"}
-  - label: "P1: need minus random, partial protection, even budget"
+  - label: "P1: use trace minus random, partial protection, even budget"
     value: 0.065
     unit: "old-task accuracy"
     split: val
     n_seeds: 10
     ci95: [0.050, 0.081]
     source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P1.G_minus_C_even.mean"}
-  - label: "P2: largest upper CI bound of a partial rule minus sgd, tight budget"
+  - label: "P2: largest upper CI bound of a partial-protection rule minus plain SGD, tight budget"
     value: 0.019
     unit: "old-task accuracy"
     split: val
@@ -351,7 +351,7 @@ key_results:
     n_seeds: 10
     ci95: [0.022, 0.034]
     source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P4.Q_minus_P_even.mean"}
-  - label: "P5a: Spearman(need, damage from leaving a channel free), sgd"
+  - label: "P5a: Spearman(use trace, damage from leaving a channel free), plain SGD"
     value: 0.047
     unit: "rho"
     split: val

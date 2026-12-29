@@ -29,16 +29,16 @@ connected paths,freezing,0.3351
 connected paths,freezing,0.3337
 connected paths,freezing,0.3349
 connected paths,freezing,0.3643
-need × fragility,freezing,0.3435
-need × fragility,freezing,0.3336
-need × fragility,freezing,0.3043
-need × fragility,freezing,0.371
-need × fragility,freezing,0.3364
-need × fragility,freezing,0.3401
-need × fragility,freezing,0.3409
-need × fragility,freezing,0.3405
-need × fragility,freezing,0.3509
-need × fragility,freezing,0.3514
+use trace × fragility,freezing,0.3435
+use trace × fragility,freezing,0.3336
+use trace × fragility,freezing,0.3043
+use trace × fragility,freezing,0.371
+use trace × fragility,freezing,0.3364
+use trace × fragility,freezing,0.3401
+use trace × fragility,freezing,0.3409
+use trace × fragility,freezing,0.3405
+use trace × fragility,freezing,0.3509
+use trace × fragility,freezing,0.3514
 fragility,freezing,0.2446
 fragility,freezing,0.3109
 fragility,freezing,0.34
@@ -79,16 +79,16 @@ weight magnitude,freezing,0.3185
 weight magnitude,freezing,0.3215
 weight magnitude,freezing,0.3336
 weight magnitude,freezing,0.3136
-untrained need,freezing,0.2846
-untrained need,freezing,0.2706
-untrained need,freezing,0.2686
-untrained need,freezing,0.2801
-untrained need,freezing,0.3346
-untrained need,freezing,0.2986
-untrained need,freezing,0.3189
-untrained need,freezing,0.296
-untrained need,freezing,0.2995
-untrained need,freezing,0.2895
+untrained use trace,freezing,0.2846
+untrained use trace,freezing,0.2706
+untrained use trace,freezing,0.2686
+untrained use trace,freezing,0.2801
+untrained use trace,freezing,0.3346
+untrained use trace,freezing,0.2986
+untrained use trace,freezing,0.3189
+untrained use trace,freezing,0.296
+untrained use trace,freezing,0.2995
+untrained use trace,freezing,0.2895
 random,freezing,0.301
 random,freezing,0.2991
 random,freezing,0.287

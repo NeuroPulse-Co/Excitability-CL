@@ -1,6 +1,23 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-29 — Plain names and an interpretation under every table
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: f88f355 · Runs: 20261228-2003-server-explore, 20261229-0232-server-confirm
+
+## Run
+- Readers could not follow "need", the pre-registration's word for the use trace. `x7_metrics.py` labels, FINDINGS,
+  the x7 post, the verdict and the key-result labels now say "use trace" and "plain SGD"; internal arm codes
+  (need_path, iso_need, sgd) in FINDINGS are replaced by their names. The pre-registered text in study.yaml is left
+  as written, and FINDINGS notes that "need" there means the use trace.
+- FINDINGS gains a key to the words used in the tables and a short "What it shows" under each table.
+- Tables and chart data were regenerated in both run folders; only labels changed.
+
+## Findings
+- No number, prediction or verdict changed.
+
+## Next
+1. Owner commits and pushes; then the site is redeployed.
+
 # 2026-12-29 — All results as tables, with the standard continual-learning metrics (post-hoc)
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop · Commit: 1cc8c6b · Runs: 20261228-2003-server-explore, 20261229-0232-server-confirm
 

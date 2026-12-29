@@ -7,7 +7,7 @@ workstream: W7
 study: x7-what-to-protect
 summary: A network that learns many tasks in a row has room to keep only a little of each. Over a 16-task
   stream we compared eight ways of choosing which channels to protect, and two ways of protecting them.
-  Choosing by need (our use trace) beat random by 6.5 points, but fully isolating the chosen channels,
+  Choosing by use trace (how much the task used each channel) beat random by 6.5 points, but fully isolating the chosen channels,
   even random ones, beat the best choice by about 24 points. How a network protects matters far more than
   what it protects.
 draft: false
@@ -31,7 +31,7 @@ channels, because that turned out to matter more than any criterion.
 Before any data we wrote down our guesses. We expected:
 - the use trace (how much a channel is active, times how much the loss depends on it) to predict which channels
   later learning damages (we put 0.6 on a rank correlation above 0.2);
-- combining need with fragility to beat need alone when the budget is tight (0.35);
+- combining the use trace with fragility to beat the use trace alone when the budget is tight (0.35);
 - selection rules to beat random more often at a tight budget than at a looser one;
 - protecting part of a task's channels, while the task still reads all of them, to keep old tasks better than
   isolating the protected channels completely (0.4).
@@ -45,10 +45,10 @@ task. Each task has its own output head and its own batch-normalisation (BN) row
 test time (task-incremental learning, TIL). Each task trains for 5 epochs at learning rate 0.01, chosen by a blind
 calibration rule. All numbers are validation accuracy on five-way classification (chance 0.2).
 
-**Part A: watching an unprotected network forget.** In plain SGD we measured, per channel, how much the task needs it
+**Part A: watching an unprotected network forget.** In plain SGD we measured, per channel, how much the task used it
 (the use trace), how much damage leaving it free actually does, how much a short trial run of the next task changes
 it (fragility), how much of its change arrives through its inputs rather than its own weights (the leak), how
-connected the needed channels are, and how fast the need ranking settles.
+connected the high-use-trace channels are, and how fast the use-trace ranking settles.
 
 **Part B: protecting at the same budget.** After each task we protected a fixed share of each layer's channels for that
 task, at one of two budgets:
@@ -57,8 +57,8 @@ task, at one of two budgets:
 - **tight (3% per task):** half that, so each task keeps only a small slice and about half the network is still
   unprotected at the end. In the smallest layer (20 channels) this is a single channel per task.
 
-The channels were chosen by one of eight rules: need, need × fragility, fragility, connected paths of needed channels,
-activation (the ranking used by NISPA; Gurbuz and Dovrolis, 2022), weight magnitude, random, and need measured in an
+The channels were chosen by one of eight rules: use trace, use trace × fragility, fragility, connected paths of high-use-trace channels,
+activation (the ranking used by NISPA; Gurbuz and Dovrolis, 2022), weight magnitude, random, and use trace measured in an
 untrained network. We protected the chosen channels in two ways:
 - **partial protection:** the channels' weights are frozen and their inputs from free channels are closed, as in
   NISPA and CLNP (Golkar et al., 2019), but the old task still
@@ -88,34 +88,34 @@ full isolation.
 | How protected | Chosen by | tight (3%) | even (6%) |
 |---|---|---|---|
 | none (plain SGD) | — | 0.249 | 0.249 |
-| partial | need (use trace) | 0.247 | 0.333 |
-| partial | connected paths of needed channels | 0.238 | 0.329 |
-| partial | need × fragility | 0.241 | 0.320 |
+| partial | use trace | 0.247 | 0.333 |
+| partial | connected paths of high-use-trace channels | 0.238 | 0.329 |
+| partial | use trace × fragility | 0.241 | 0.320 |
 | partial | weight magnitude | 0.235 | 0.313 |
 | partial | activation (NISPA's ranking) | 0.245 | 0.310 |
 | partial | fragility | 0.246 | 0.300 |
-| partial | need in an untrained network | 0.250 | 0.271 |
+| partial | use trace in an untrained network | 0.250 | 0.271 |
 | partial | random | 0.245 | 0.269 |
 | full isolation | random | 0.499 | 0.568 |
 | full isolation | activation | 0.513 | 0.595 |
-| full isolation | need | 0.526 | 0.591 |
+| full isolation | use trace | 0.526 | 0.591 |
 
 The pre-registered predictions, with paired differences and 95% CIs over 10 seeds:
-- **Selection helps a little at the even budget.** Need beat random by 0.065 [0.050, 0.081], and connected paths
+- **Selection helps a little at the even budget.** The use trace beat random by 0.065 [0.050, 0.081], and connected paths
   beat random by 0.060 [0.049, 0.072]. (held)
-- **Selection does not help at the tight budget.** No partial rule beat plain SGD by more than 0.02; the largest
+- **Selection does not help at the tight budget.** No partial-protection rule beat plain SGD by more than 0.02; the largest
   upper CI bound was 0.019. (held, narrowly)
 - **Isolation beats every partial rule by a wide margin.** The worst isolation arm beat the best partial arm by 0.235
   [0.219, 0.251] at the even budget and 0.249 [0.227, 0.269] at the tight one. (held)
-- **Under isolation, choosing still matters a little.** Activation and need beat random by 0.028 and 0.023. (held)
-- **Need does not predict the damage done by leaving a channel free.** We predicted a rank correlation within ±0.05;
+- **Under isolation, choosing still matters a little.** Activation and the use trace beat random by 0.028 and 0.023. (held)
+- **The use trace does not predict the damage done by leaving a channel free.** We predicted a rank correlation within ±0.05;
   it came out at 0.047 [0.024, 0.067]. The prediction fails because the interval crosses 0.05, but the correlation
   is still near zero, far below the 0.2 we had guessed before any data. (did not hold)
 - **The fragility probe predicts real drift**, with a correlation of 0.72 [0.71, 0.73]. (held)
 
 Several results were not predicted, so we report them as exploratory only:
-- Need beat the same score taken from an untrained network by 0.062, so training adds real information. It also
-  beat activation by 0.023 [0.004, 0.043]. Adding fragility or connected paths to need did not help.
+- The use trace beat the same score taken from an untrained network by 0.062, so training adds real information. It also
+  beat activation by 0.023 [0.004, 0.043]. Adding fragility or connected paths to the use trace did not help.
 - In plain SGD, most of the change in a channel arrives through its inputs rather than its own weights: 50% in the
   first stage and 74–81% deeper.
 - A head refit brought plain SGD's old tasks to 0.482, level with every partial-protection arm. A 30-step relearn
