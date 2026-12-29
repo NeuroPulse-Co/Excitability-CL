@@ -1,6 +1,73 @@
 <!-- Lab log for study `x7-what-to-protect` (named x7-forward-transfer until 2026-12-28). Newest entry first.
      Add an entry with `record.py log x7-what-to-protect`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-29 — Confirmation scored (seeds 920–929); study closed
+Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 8f4f9f0 · Runs: 20261229-0232-server-confirm
+
+## Run
+- 250/250 runs finished at about 10:55 server time, with no failures. Harvested. The 180 Part A `.pt` arrays
+  (71 MB) stay on the host and were copied to the laptop only for the analysis.
+- Sealed with `seal --reuse-key`. The key's SHA-256 printed at the seal is
+  cc8db87449ab2806b1fc46e42945dc760942ec292afcd9ab694bf06549d48ab4, the logged one, and the key file was
+  byte-identical before and after the seal.
+- Analysed blind (`analyse --blind --arrays`) → `runs/20261229-0232-server-confirm/summary.json`. P3's worst-iso
+  minus best-partial difference is not in the standard summary. It is computed with the same `run_metrics` and
+  `boot` (paired per seed, 10,000 resamples) and saved, with every scored number, in `predictions_scored.json`.
+- Rule (from the predictions entry): a prediction holds only if its whole paired 95% CI is on the stated side.
+
+## Findings
+- **Scored predictions** (old-task R1 unless stated):
+
+  | # | Prediction | Result [95% CI] | Holds? |
+  |---|---|---|---|
+  | P1 | even: G − C > 0 and B − C > 0 | need − random +0.065 [+0.050, +0.081]; need_path − random +0.060 [+0.049, +0.072] | **yes** |
+  | P2 | tight: every partial letter − sgd has upper bound < +0.02 | highest upper bound +0.019 (A, untrained_need); all means −0.014 to +0.001 | **yes** (A narrowly) |
+  | P3 | worst iso − best partial > 0.15 at each budget | tight: P − A +0.249 [+0.227, +0.269]; even: P − G +0.235 [+0.219, +0.251] | **yes** |
+  | P4 | even: Q − P > 0 and R − P > 0 | iso_activation − iso_random +0.028 [+0.022, +0.034]; iso_need − iso_random +0.023 [+0.017, +0.029] | **yes** |
+  | P5a | A2 Spearman(need, damage) within ±0.05 | +0.047 [+0.024, +0.067] | **no**: the upper bound is above 0.05 |
+  | P5b | A3 probe validity > 0.6 | 0.721 [0.709, 0.733] | **yes** |
+
+  - P3 also holds per seed in its strictest form: min over iso letters − max over partial letters, +0.222
+    [+0.213, +0.232] (even) and +0.227 [+0.210, +0.243] (tight).
+  - P5a fails as written. The need–damage correlation is still near zero (0.047), but on these seeds it is small
+    and positive, with a CI that excludes 0 and passes +0.05. On exploration it was −0.007. The substantive
+    conclusion stands: need does not predict the damage done by leaving a channel free (the pre-data prior was
+    > 0.2). The prediction's band was set too narrow.
+- **Exploratory only** (not predicted; reported because the analysis plan lists them):
+  - Selection at even: need − untrained_need +0.062 [+0.042, +0.082]; need − activation (NISPA's ranking) +0.023
+    [+0.004, +0.043], now separable; need_frag − need −0.013 [−0.032, +0.010] (fragility adds nothing); need_path −
+    need −0.004 [−0.018, +0.010].
+  - Under isolation: iso_need ≈ iso_activation at even (−0.005 [−0.012, +0.003]); at tight iso_need is best
+    (R − Q +0.013 [+0.005, +0.023], R − P +0.027 [+0.013, +0.041]).
+  - Readouts: R2 (ridge refit of the head) for partial arms at even is within −0.054 to −0.001 of sgd's 0.482, never
+    above it; iso is +0.051 to +0.069 above. R3 (30-step relearn) is highest for sgd (0.554); every protected arm is
+    0.07–0.15 lower.
+  - Cost to new tasks: partial protection at even lowers new-task accuracy by 0.027–0.043 and forward transfer from
+    0.075 to about 0.04; iso changes neither (−0.001 to +0.003, CIs include 0). At tight, partial arms change
+    neither.
+  - Part A replicates: A3 0.72; A4 input share 0.50 (stage 1), 0.74, 0.79, 0.81 (stages 2–4); A5 connectedness
+    ≤ 0.014; A6 reuse and overlap do not predict forward transfer; A7 ranking settles early (0.77 at 10% of
+    training, 0.97 at 50%).
+  - **Correction to the exploration entry:** the shared-BN twin line there says "per-task BN is worth +0.105". The
+    measure is twin − per-task-BN sgd, so it is the other way round: the shared-BN twin keeps *more* old-task R1
+    than the per-task-BN stream, +0.083 [+0.070, +0.096] here (+0.105 on exploration). Likely reading: each old
+    task's frozen BN row keeps stale statistics while the convolutions under it drift, whereas shared statistics
+    follow the drift. That fits A4 (drift arrives through inputs) but is not tested here.
+- **Answer to the study question.** Which channels are protected matters a little (need beats random by about 6.5
+  points at the even budget and nothing helps at the tight budget). How they are protected matters far more: full
+  isolation of any selection, random included, beats the best partial rule by about 23–25 points at the same
+  budget and costs new tasks nothing. Partial protection fails because protected channels drift through their free
+  inputs (A4), and what it saves is mostly readout alignment: a head refit recovers as much from unprotected sgd.
+  Neither fragility nor connected paths improve on need.
+- Limits: one reduced ResNet-18, Split CIFAR-100, random initialisation, task-incremental with task identity at
+  test. Protected arms get 2 recovery epochs per task that sgd does not. A second setting is needed before a
+  general claim (AdReG L1 and L2).
+
+## Next
+1. Owner commits this entry, the confirmation run and the closure.
+2. Paper 1 draft ("isolation beats selection") from x5 + x7, in AdReG Phase 0.
+3. AdReG L1 (repair at scale) and L2 (the gate) pre-registrations for owner approval.
+
 # 2026-12-29 — Unsealed after the predictions were pushed; confirmation started on seeds 920–929
 Study: x7-what-to-protect · Author: Dewmina Wijekoon · Host: laptop+server · Commit: 8f4f9f0 · Runs: 20261229-0232-server-confirm (running)
 

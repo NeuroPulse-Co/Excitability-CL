@@ -1,0 +1,250 @@
+--seed 920 --mode scratch
+--seed 920 --mode run --arm sgd --budget none --part-a
+--seed 920 --mode run --arm sgd --budget none --shared-bn
+--seed 920 --mode run --arm need --budget tight
+--seed 920 --mode run --arm need_frag --budget tight
+--seed 920 --mode run --arm frag --budget tight
+--seed 920 --mode run --arm need_path --budget tight
+--seed 920 --mode run --arm activation --budget tight
+--seed 920 --mode run --arm magnitude --budget tight
+--seed 920 --mode run --arm random --budget tight
+--seed 920 --mode run --arm untrained_need --budget tight
+--seed 920 --mode run --arm iso_need --budget tight
+--seed 920 --mode run --arm iso_activation --budget tight
+--seed 920 --mode run --arm iso_random --budget tight
+--seed 920 --mode run --arm need --budget even
+--seed 920 --mode run --arm need_frag --budget even
+--seed 920 --mode run --arm frag --budget even
+--seed 920 --mode run --arm need_path --budget even
+--seed 920 --mode run --arm activation --budget even
+--seed 920 --mode run --arm magnitude --budget even
+--seed 920 --mode run --arm random --budget even
+--seed 920 --mode run --arm untrained_need --budget even
+--seed 920 --mode run --arm iso_need --budget even
+--seed 920 --mode run --arm iso_activation --budget even
+--seed 920 --mode run --arm iso_random --budget even
+--seed 921 --mode scratch
+--seed 921 --mode run --arm sgd --budget none --part-a
+--seed 921 --mode run --arm sgd --budget none --shared-bn
+--seed 921 --mode run --arm need --budget tight
+--seed 921 --mode run --arm need_frag --budget tight
+--seed 921 --mode run --arm frag --budget tight
+--seed 921 --mode run --arm need_path --budget tight
+--seed 921 --mode run --arm activation --budget tight
+--seed 921 --mode run --arm magnitude --budget tight
+--seed 921 --mode run --arm random --budget tight
+--seed 921 --mode run --arm untrained_need --budget tight
+--seed 921 --mode run --arm iso_need --budget tight
+--seed 921 --mode run --arm iso_activation --budget tight
+--seed 921 --mode run --arm iso_random --budget tight
+--seed 921 --mode run --arm need --budget even
+--seed 921 --mode run --arm need_frag --budget even
+--seed 921 --mode run --arm frag --budget even
+--seed 921 --mode run --arm need_path --budget even
+--seed 921 --mode run --arm activation --budget even
+--seed 921 --mode run --arm magnitude --budget even
+--seed 921 --mode run --arm random --budget even
+--seed 921 --mode run --arm untrained_need --budget even
+--seed 921 --mode run --arm iso_need --budget even
+--seed 921 --mode run --arm iso_activation --budget even
+--seed 921 --mode run --arm iso_random --budget even
+--seed 922 --mode scratch
+--seed 922 --mode run --arm sgd --budget none --part-a
+--seed 922 --mode run --arm sgd --budget none --shared-bn
+--seed 922 --mode run --arm need --budget tight
+--seed 922 --mode run --arm need_frag --budget tight
+--seed 922 --mode run --arm frag --budget tight
+--seed 922 --mode run --arm need_path --budget tight
+--seed 922 --mode run --arm activation --budget tight
+--seed 922 --mode run --arm magnitude --budget tight
+--seed 922 --mode run --arm random --budget tight
+--seed 922 --mode run --arm untrained_need --budget tight
+--seed 922 --mode run --arm iso_need --budget tight
+--seed 922 --mode run --arm iso_activation --budget tight
+--seed 922 --mode run --arm iso_random --budget tight
+--seed 922 --mode run --arm need --budget even
+--seed 922 --mode run --arm need_frag --budget even
+--seed 922 --mode run --arm frag --budget even
+--seed 922 --mode run --arm need_path --budget even
+--seed 922 --mode run --arm activation --budget even
+--seed 922 --mode run --arm magnitude --budget even
+--seed 922 --mode run --arm random --budget even
+--seed 922 --mode run --arm untrained_need --budget even
+--seed 922 --mode run --arm iso_need --budget even
+--seed 922 --mode run --arm iso_activation --budget even
+--seed 922 --mode run --arm iso_random --budget even
+--seed 923 --mode scratch
+--seed 923 --mode run --arm sgd --budget none --part-a
+--seed 923 --mode run --arm sgd --budget none --shared-bn
+--seed 923 --mode run --arm need --budget tight
+--seed 923 --mode run --arm need_frag --budget tight
+--seed 923 --mode run --arm frag --budget tight
+--seed 923 --mode run --arm need_path --budget tight
+--seed 923 --mode run --arm activation --budget tight
+--seed 923 --mode run --arm magnitude --budget tight
+--seed 923 --mode run --arm random --budget tight
+--seed 923 --mode run --arm untrained_need --budget tight
+--seed 923 --mode run --arm iso_need --budget tight
+--seed 923 --mode run --arm iso_activation --budget tight
+--seed 923 --mode run --arm iso_random --budget tight
+--seed 923 --mode run --arm need --budget even
+--seed 923 --mode run --arm need_frag --budget even
+--seed 923 --mode run --arm frag --budget even
+--seed 923 --mode run --arm need_path --budget even
+--seed 923 --mode run --arm activation --budget even
+--seed 923 --mode run --arm magnitude --budget even
+--seed 923 --mode run --arm random --budget even
+--seed 923 --mode run --arm untrained_need --budget even
+--seed 923 --mode run --arm iso_need --budget even
+--seed 923 --mode run --arm iso_activation --budget even
+--seed 923 --mode run --arm iso_random --budget even
+--seed 924 --mode scratch
+--seed 924 --mode run --arm sgd --budget none --part-a
+--seed 924 --mode run --arm sgd --budget none --shared-bn
+--seed 924 --mode run --arm need --budget tight
+--seed 924 --mode run --arm need_frag --budget tight
+--seed 924 --mode run --arm frag --budget tight
+--seed 924 --mode run --arm need_path --budget tight
+--seed 924 --mode run --arm activation --budget tight
+--seed 924 --mode run --arm magnitude --budget tight
+--seed 924 --mode run --arm random --budget tight
+--seed 924 --mode run --arm untrained_need --budget tight
+--seed 924 --mode run --arm iso_need --budget tight
+--seed 924 --mode run --arm iso_activation --budget tight
+--seed 924 --mode run --arm iso_random --budget tight
+--seed 924 --mode run --arm need --budget even
+--seed 924 --mode run --arm need_frag --budget even
+--seed 924 --mode run --arm frag --budget even
+--seed 924 --mode run --arm need_path --budget even
+--seed 924 --mode run --arm activation --budget even
+--seed 924 --mode run --arm magnitude --budget even
+--seed 924 --mode run --arm random --budget even
+--seed 924 --mode run --arm untrained_need --budget even
+--seed 924 --mode run --arm iso_need --budget even
+--seed 924 --mode run --arm iso_activation --budget even
+--seed 924 --mode run --arm iso_random --budget even
+--seed 925 --mode scratch
+--seed 925 --mode run --arm sgd --budget none --part-a
+--seed 925 --mode run --arm sgd --budget none --shared-bn
+--seed 925 --mode run --arm need --budget tight
+--seed 925 --mode run --arm need_frag --budget tight
+--seed 925 --mode run --arm frag --budget tight
+--seed 925 --mode run --arm need_path --budget tight
+--seed 925 --mode run --arm activation --budget tight
+--seed 925 --mode run --arm magnitude --budget tight
+--seed 925 --mode run --arm random --budget tight
+--seed 925 --mode run --arm untrained_need --budget tight
+--seed 925 --mode run --arm iso_need --budget tight
+--seed 925 --mode run --arm iso_activation --budget tight
+--seed 925 --mode run --arm iso_random --budget tight
+--seed 925 --mode run --arm need --budget even
+--seed 925 --mode run --arm need_frag --budget even
+--seed 925 --mode run --arm frag --budget even
+--seed 925 --mode run --arm need_path --budget even
+--seed 925 --mode run --arm activation --budget even
+--seed 925 --mode run --arm magnitude --budget even
+--seed 925 --mode run --arm random --budget even
+--seed 925 --mode run --arm untrained_need --budget even
+--seed 925 --mode run --arm iso_need --budget even
+--seed 925 --mode run --arm iso_activation --budget even
+--seed 925 --mode run --arm iso_random --budget even
+--seed 926 --mode scratch
+--seed 926 --mode run --arm sgd --budget none --part-a
+--seed 926 --mode run --arm sgd --budget none --shared-bn
+--seed 926 --mode run --arm need --budget tight
+--seed 926 --mode run --arm need_frag --budget tight
+--seed 926 --mode run --arm frag --budget tight
+--seed 926 --mode run --arm need_path --budget tight
+--seed 926 --mode run --arm activation --budget tight
+--seed 926 --mode run --arm magnitude --budget tight
+--seed 926 --mode run --arm random --budget tight
+--seed 926 --mode run --arm untrained_need --budget tight
+--seed 926 --mode run --arm iso_need --budget tight
+--seed 926 --mode run --arm iso_activation --budget tight
+--seed 926 --mode run --arm iso_random --budget tight
+--seed 926 --mode run --arm need --budget even
+--seed 926 --mode run --arm need_frag --budget even
+--seed 926 --mode run --arm frag --budget even
+--seed 926 --mode run --arm need_path --budget even
+--seed 926 --mode run --arm activation --budget even
+--seed 926 --mode run --arm magnitude --budget even
+--seed 926 --mode run --arm random --budget even
+--seed 926 --mode run --arm untrained_need --budget even
+--seed 926 --mode run --arm iso_need --budget even
+--seed 926 --mode run --arm iso_activation --budget even
+--seed 926 --mode run --arm iso_random --budget even
+--seed 927 --mode scratch
+--seed 927 --mode run --arm sgd --budget none --part-a
+--seed 927 --mode run --arm sgd --budget none --shared-bn
+--seed 927 --mode run --arm need --budget tight
+--seed 927 --mode run --arm need_frag --budget tight
+--seed 927 --mode run --arm frag --budget tight
+--seed 927 --mode run --arm need_path --budget tight
+--seed 927 --mode run --arm activation --budget tight
+--seed 927 --mode run --arm magnitude --budget tight
+--seed 927 --mode run --arm random --budget tight
+--seed 927 --mode run --arm untrained_need --budget tight
+--seed 927 --mode run --arm iso_need --budget tight
+--seed 927 --mode run --arm iso_activation --budget tight
+--seed 927 --mode run --arm iso_random --budget tight
+--seed 927 --mode run --arm need --budget even
+--seed 927 --mode run --arm need_frag --budget even
+--seed 927 --mode run --arm frag --budget even
+--seed 927 --mode run --arm need_path --budget even
+--seed 927 --mode run --arm activation --budget even
+--seed 927 --mode run --arm magnitude --budget even
+--seed 927 --mode run --arm random --budget even
+--seed 927 --mode run --arm untrained_need --budget even
+--seed 927 --mode run --arm iso_need --budget even
+--seed 927 --mode run --arm iso_activation --budget even
+--seed 927 --mode run --arm iso_random --budget even
+--seed 928 --mode scratch
+--seed 928 --mode run --arm sgd --budget none --part-a
+--seed 928 --mode run --arm sgd --budget none --shared-bn
+--seed 928 --mode run --arm need --budget tight
+--seed 928 --mode run --arm need_frag --budget tight
+--seed 928 --mode run --arm frag --budget tight
+--seed 928 --mode run --arm need_path --budget tight
+--seed 928 --mode run --arm activation --budget tight
+--seed 928 --mode run --arm magnitude --budget tight
+--seed 928 --mode run --arm random --budget tight
+--seed 928 --mode run --arm untrained_need --budget tight
+--seed 928 --mode run --arm iso_need --budget tight
+--seed 928 --mode run --arm iso_activation --budget tight
+--seed 928 --mode run --arm iso_random --budget tight
+--seed 928 --mode run --arm need --budget even
+--seed 928 --mode run --arm need_frag --budget even
+--seed 928 --mode run --arm frag --budget even
+--seed 928 --mode run --arm need_path --budget even
+--seed 928 --mode run --arm activation --budget even
+--seed 928 --mode run --arm magnitude --budget even
+--seed 928 --mode run --arm random --budget even
+--seed 928 --mode run --arm untrained_need --budget even
+--seed 928 --mode run --arm iso_need --budget even
+--seed 928 --mode run --arm iso_activation --budget even
+--seed 928 --mode run --arm iso_random --budget even
+--seed 929 --mode scratch
+--seed 929 --mode run --arm sgd --budget none --part-a
+--seed 929 --mode run --arm sgd --budget none --shared-bn
+--seed 929 --mode run --arm need --budget tight
+--seed 929 --mode run --arm need_frag --budget tight
+--seed 929 --mode run --arm frag --budget tight
+--seed 929 --mode run --arm need_path --budget tight
+--seed 929 --mode run --arm activation --budget tight
+--seed 929 --mode run --arm magnitude --budget tight
+--seed 929 --mode run --arm random --budget tight
+--seed 929 --mode run --arm untrained_need --budget tight
+--seed 929 --mode run --arm iso_need --budget tight
+--seed 929 --mode run --arm iso_activation --budget tight
+--seed 929 --mode run --arm iso_random --budget tight
+--seed 929 --mode run --arm need --budget even
+--seed 929 --mode run --arm need_frag --budget even
+--seed 929 --mode run --arm frag --budget even
+--seed 929 --mode run --arm need_path --budget even
+--seed 929 --mode run --arm activation --budget even
+--seed 929 --mode run --arm magnitude --budget even
+--seed 929 --mode run --arm random --budget even
+--seed 929 --mode run --arm untrained_need --budget even
+--seed 929 --mode run --arm iso_need --budget even
+--seed 929 --mode run --arm iso_activation --budget even
+--seed 929 --mode run --arm iso_random --budget even

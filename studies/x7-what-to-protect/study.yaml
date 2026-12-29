@@ -16,9 +16,10 @@
 id: x7-what-to-protect
 title: "What should a network protect: what it needs, what will break, or what cannot come back?"
 workstream: W7
-status: running            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+status: closed-positive    # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
 owner: [Dewmina Wijekoon]
 started: 2026-12-28
+closed: 2026-12-29
 summary: >-
   A network that learns many tasks in a row has room to keep only a little of each. We measure, along a 16-task
   stream, which channels a task needs, which ones later learning actually breaks, and how much of a task comes back
@@ -238,9 +239,70 @@ design:
       - "Timing: calibration, exploration and confirmation projected within 30 GPU hours."
       - "Precision: the pilot's spread sets the confirmation seed count by the rule above."
     runs: [20261228-1418-server-stage0a, 20261228-1536-server-stage0a-rerun, 20261228-1925-server-stage0b]
-# Filled when the study closes:
-# closed: YYYY-MM-DD
-# verdict: >-
-# key_results:
-#   - {label: "...", value: 0.0, unit: "accuracy points", split: val, n_seeds: 10, ci95: [0.0, 0.0],
-#      source: {file: "runs/<run-id>/summary.json", key: "..."}}
+verdict: >-
+  Confirmed on held-out seeds 920–929, analysed blind with the exploration key: 5 of 6 pre-registered predictions
+  hold. How channels are protected matters far more than which are chosen. Full isolation of any selection, random
+  included, beats the best partial-protection rule by 0.23–0.25 old-task accuracy at the same budget (P3), and costs
+  new tasks nothing. Under partial protection, choosing by need beats random by 0.065 at the even budget (P1), and no
+  rule helps at the tight budget (P2). Under isolation, activation and need beat random by 0.02–0.03 (P4). The probe
+  predicts drift (P5b, 0.72). P5a fails narrowly: need's correlation with damage is +0.047 [+0.024, +0.067], still
+  near zero but outside the ±0.05 band. Exploratory: partial protection preserves readout alignment more than
+  information (a head refit recovers as much from sgd); fragility and connected paths add nothing to need; most
+  drift reaches protected channels through their inputs (input share 0.74–0.81 beyond stage 1). One network, one
+  dataset, task-incremental: a second setting is needed before any general claim.
+key_results:
+  - label: "P3: worst full-isolation arm minus best partial arm, even budget (iso_random - need)"
+    value: 0.235
+    unit: "old-task accuracy"
+    split: val
+    n_seeds: 10
+    ci95: [0.219, 0.251]
+    source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P3.even.diff.mean"}
+  - label: "P3: worst full-isolation arm minus best partial arm, tight budget (iso_random - untrained_need)"
+    value: 0.249
+    unit: "old-task accuracy"
+    split: val
+    n_seeds: 10
+    ci95: [0.227, 0.269]
+    source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P3.tight.diff.mean"}
+  - label: "P1: need minus random, partial protection, even budget"
+    value: 0.065
+    unit: "old-task accuracy"
+    split: val
+    n_seeds: 10
+    ci95: [0.050, 0.081]
+    source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P1.G_minus_C_even.mean"}
+  - label: "P2: largest upper CI bound of a partial rule minus sgd, tight budget"
+    value: 0.019
+    unit: "old-task accuracy"
+    split: val
+    n_seeds: 10
+    source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P2.max_upper"}
+  - label: "P4: iso_activation minus iso_random, even budget"
+    value: 0.028
+    unit: "old-task accuracy"
+    split: val
+    n_seeds: 10
+    ci95: [0.022, 0.034]
+    source: {file: "runs/20261229-0232-server-confirm/predictions_scored.json", key: "P4.Q_minus_P_even.mean"}
+  - label: "P5a: Spearman(need, damage from leaving a channel free), sgd"
+    value: 0.047
+    unit: "rho"
+    split: val
+    n_seeds: 10
+    ci95: [0.024, 0.067]
+    source: {file: "runs/20261229-0232-server-confirm/summary.json", key: "partA.a2_spearman_need.mean"}
+  - label: "P5b: probe fragility vs actual drift (Pearson)"
+    value: 0.721
+    unit: "r"
+    split: val
+    n_seeds: 10
+    ci95: [0.709, 0.733]
+    source: {file: "runs/20261229-0232-server-confirm/summary.json", key: "partA.a3_probe_vs_actual_drift.mean"}
+  - label: "A4: share of protected-channel drift arriving through inputs, stage 4 (exploratory)"
+    value: 0.806
+    unit: "fraction"
+    split: val
+    n_seeds: 10
+    ci95: [0.788, 0.824]
+    source: {file: "runs/20261229-0232-server-confirm/summary.json", key: "partA.a4_input_share_stage4.mean"}

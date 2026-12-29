@@ -1,0 +1,18 @@
+id: 20261229-0232-server-confirm
+study: x7-what-to-protect
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-29T02:32:07+05:30'
+finished: '2026-12-29T10:33:46+05:30'
+exit_code: 0
+commit: 8f4f9f0
+branch: main
+dirty: false
+command: bash /home/yutharsan/np_outputs/launch/x7_confirm.sh
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x7-what-to-protect/20261229-0232-server-confirm
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+duration_min: 481.65
