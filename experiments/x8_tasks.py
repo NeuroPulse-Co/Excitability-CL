@@ -14,7 +14,7 @@ Control: the same measurement on the untrained network (the run's initial weight
 same number of steps but with no weight updates. Unevenness it already shows is built into the network, not learned.
 
     python experiments/x8_tasks.py run --net cnn|mlp --tasks cifar|pmnist --seed 930 --out OUT
-    python experiments/x8_tasks.py analyse OUT
+    python experiments/x8_tasks.py analyse OUT [OUT2 ...]
 
 Permuted MNIST per task: a seeded pixel permutation and 5 seeded digit classes (relabelled 0-4); images drawn without
 replacement from the MNIST training split, training and validation disjoint. For the image network the 28 × 28 image
@@ -51,9 +51,26 @@ def cifar_tasks(seed: int, data=None):
     return [(conds[c].x_train, conds[c].y_train, conds[c].x_val, conds[c].y_val) for c in stream[:N_TASKS]]
 
 
+def load_mnist_raw(root) -> tuple[torch.Tensor, torch.Tensor]:
+    """MNIST *training* split from the raw idx files (root/MNIST/raw), as (N, 784) floats in [0, 1] and labels.
+    Same values as exccl.streams.load_mnist_train, without needing torchvision (absent on the server's environment)."""
+    raw = Path(root) / "MNIST" / "raw"
+    img = (raw / "train-images-idx3-ubyte").read_bytes()
+    lab = (raw / "train-labels-idx1-ubyte").read_bytes()
+    assert int.from_bytes(img[:4], "big") == 2051 and int.from_bytes(lab[:4], "big") == 2049, "not MNIST idx files"
+    n = int.from_bytes(img[4:8], "big")
+    x = torch.frombuffer(bytearray(img[16:]), dtype=torch.uint8).view(n, 784).float().div_(255.0)
+    y = torch.frombuffer(bytearray(lab[8:]), dtype=torch.uint8).long()
+    assert len(y) == n == 60000
+    return x, y
+
+
 def pmnist_tasks(seed: int, data=None):
-    from exccl.streams import load_mnist_train
-    x, y = load_mnist_train(data)
+    try:
+        from exccl.streams import load_mnist_train
+        x, y = load_mnist_train(data)
+    except ModuleNotFoundError:
+        x, y = load_mnist_raw(data)
     out = []
     for t in range(N_TASKS):
         g = torch.Generator().manual_seed(seed * 100_003 + 7_919 * (t + 1))
@@ -217,9 +234,9 @@ def n_half(v) -> float:
     return float((np.searchsorted(np.cumsum(s) / s.sum(), 0.5) + 1) / len(s))
 
 
-def analyse(out: Path) -> None:
+def analyse(outs: list[Path]) -> None:
     res: dict = {}
-    for f in sorted(out.glob("tasks_*.pt")):
+    for f in sorted(f for out in outs for f in out.glob("tasks_*.pt")):
         meta = json.loads(f.with_suffix(".json").read_text())
         D = torch.load(f, weights_only=False)
         cell = (meta["net"], meta["tasks"])
@@ -293,14 +310,14 @@ def cli(argv=None):
     r.add_argument("--data", default=None)
     r.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     a_ = sub.add_parser("analyse")
-    a_.add_argument("out")
+    a_.add_argument("out", nargs="+")
     a = ap.parse_args(argv)
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
     if a.cmd == "run":
         run(a.net, a.tasks, a.seed, Path(a.out), a.device, a.data)
     else:
-        analyse(Path(a.out))
+        analyse([Path(o) for o in a.out])
 
 
 if __name__ == "__main__":
