@@ -1,6 +1,41 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-31 — Plan, before data: the tasks or the network?
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 814cbf7 · Runs: none
+
+## Run
+- Owner chose the task-type check. Script `experiments/x8_tasks.py` (new). A 2 × 2 comparison:
+  - network: x7's image network (width 20, per-task batch norm; units are channels) or x1's network
+    (input-1000-1000, ReLU, no batch norm; units are neurons);
+  - tasks: x7's Split CIFAR-100 groups or permuted MNIST (each task a seeded pixel permutation and 5 seeded digit
+    classes; for the image network the 28 × 28 image is zero-padded to 32 × 32 and repeated over 3 channels).
+- Equal in all four cells: 16 tasks of 5 classes, 350 training and 100 validation images per class, a 5-way head
+  per task, 5 epochs, batch 64, SGD with momentum 0.9, learning rate 0.01, no augmentation (x7 used crop-and-flip,
+  so the image network on Split CIFAR here differs from x7 in that one respect), no protection.
+- Use trace per unit by x1/x7's rule, summed separately over odd and even steps; the top-6% share is
+  cross-validated (ranked on one half, measured on the other, both ways).
+- Control: the same measurement on the untrained network (the run's initial weights), over the same batches and
+  steps with no weight updates. The smoke test on fake data (nothing learnable) shows why: there the untrained
+  neuron network already has a top-6% share of about 0.16 and 40% of its neurons on < 10% or > 90% of the time,
+  while the learned part (trained − untrained) is about 0 in every cell, as it should be.
+- Seeds 930, 931, 932; 12 runs, 3 at a time on the server.
+
+## Findings
+- None yet. How the results will be read, fixed now (cross-validated top-6% share, mean over seeds):
+  - Positive control: x1's cell (neurons, permuted MNIST), trained, reaches ≥ 0.10. If not, the measure does not
+    show the unevenness x1's lesion test found, and the other cells are reported as descriptive only.
+  - Task effect: in the image network, permuted MNIST minus Split CIFAR ≥ 0.03 means the tasks make the use trace
+    uneven there.
+  - Network effect: on Split CIFAR, neurons minus channels ≥ 0.03 means the network type makes it uneven.
+  - Built in or learned: for each effect, the same difference of the learned parts (trained − untrained) is
+    reported; an effect counts as learned only if that is ≥ 0.03 too, otherwise it is called built in.
+  - If the image network's mean accuracy on permuted MNIST is below 0.40 (chance 0.20), that cell is marked as
+    poorly learned, since convolutions gain little on scrambled pixels.
+
+## Next
+1. Owner commits and pushes; the server pulls; the run starts in its own tmux session.
+
 # 2026-12-31 — Result: averaging over positions does not hide uneven use
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 814cbf7 · Runs: 20261231-1425-server-positions
 

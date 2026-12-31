@@ -140,7 +140,7 @@ success_criterion: >-
   - (2) The use trace can size protection if coverage by use beats both coverage-matched random and the
     interpolated fixed curve at some c.
 criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
-code: [experiments/x8_concentration.py, experiments/x8_parts.py, experiments/x8_positions.py]   # design checks so far; to be written for the main study: exccl/x8.py (scores frac, grad, fisher in x7's units; coverage rule), experiments/x8_stream.py, experiments/x8_analyse.py, tests/test_x8.py; reuses exccl/x7.py, x5b.py, x5a.py
+code: [experiments/x8_concentration.py, experiments/x8_parts.py, experiments/x8_positions.py, experiments/x8_tasks.py]   # design checks so far; to be written for the main study: exccl/x8.py (scores frac, grad, fisher in x7's units; coverage rule), experiments/x8_stream.py, experiments/x8_analyse.py, tests/test_x8.py; reuses exccl/x7.py, x5b.py, x5a.py
 design:
   bound: >-
     - Accuracy is 5-way within a task, chance 0.2; 500 validation images per task (binomial SE ≤ 2.2 points). ACC
