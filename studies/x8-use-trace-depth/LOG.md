@@ -1,6 +1,46 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-31 — Plan, before data: does averaging over positions hide uneven use?
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 3ca3615 · Runs: none
+
+## Run
+- Owner chose to test reason 2: the use trace scores a whole channel, averaging over every position of the image,
+  so a channel that matters a lot in one spot may look average.
+- Script `experiments/x8_positions.py` (new; x8_parts.py unchanged). x7's plain-SGD stream at width 20, nothing
+  else changed. Per task, channel and position, the use is recorded with the batch averaged but not the positions:
+  u[c, p] += mean over the batch of (h > 0) × mean over the batch of |dL/dh|, at p. x7's per-channel use trace is
+  kept in the same hook as a control.
+- Noise: per-position numbers are noisy, and noise alone looks uneven. Training steps alternate between two halves,
+  summed separately; every top-6% share is cross-validated (ranked on one half, measured on the other, both ways).
+- Architecture: image borders and random filters already give positions and channels their own patterns. Control,
+  at the end of each task: one pass over the task's training images (no augmentation, eval-mode batch norm), once
+  through the trained network and once through the untrained network (same initial weights, the task's batch-norm
+  row recalibrated on the images, as x7's untrained use trace).
+- Measures per layer: top-6% shares of whole channels, of single channel-position cells (raw, and with the layer's
+  shared spatial pattern divided out), of positions; channels ranked by their peak (mean of their top 10% of
+  positions) against their mean; each channel's own spatial pattern (distance between its profile and the layer's)
+  against a noise floor (distance between the same channel's two halves).
+- Tested: on synthetic arrays, an even spread gives no signal and channels with their own hot spots are detected
+  well above the noise floor; a smoke run on fake data works end to end. On fake data, the untrained network
+  already shows most of the apparent spatial pattern, which is why the untrained pass is the comparison.
+- Seeds 920 (control: per-channel use trace must equal x7's) and 930, 931, 932; 3 at a time on the server.
+
+## Findings
+- None yet. How the results will be read, fixed now (comparisons are the end-of-task passes, trained minus
+  untrained, same images; mean over seeds):
+  - Averaging hides learned unevenness if cells with the shared spatial pattern divided out reach a top-6% share
+    of at least 0.10 in the trained pass and at least 0.03 above the untrained pass.
+  - Channels have learned spot-specific use if their own spatial pattern beyond noise exceeds the untrained
+    network's by at least 0.03 (all layers).
+  - A peak-based channel score is a candidate for x8 if, in the during-training measure, its top-6% share is at
+    least 0.10 and at least 0.02 above the mean-based share.
+  - If none of these holds, averaging over positions is not why the use trace is flat.
+  - Per-stage results (positions 32×32 down to 4×4) are reported as descriptive.
+
+## Next
+1. Owner commits and pushes; the server pulls; the run starts in its own tmux session.
+
 # 2026-12-31 — Result: a wider network does not make the use trace uneven
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 3ca3615 · Runs: 20261231-1359-server-width, 20261231-1409-server-width-rerun
 
