@@ -1,6 +1,36 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-31 — Result: a wider network does not make the use trace uneven
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 3ca3615 · Runs: 20261231-1359-server-width, 20261231-1409-server-width-rerun
+
+## Run
+- Widths 40 and 80, seeds 930–932. In the first run, two of the three width-80 jobs ran out of GPU memory at
+  the start (three width-80 networks do not fit in 8 GB; not checked before launch). They were rerun one at a time
+  in 20261231-1409-server-width-rerun, unchanged. The first run's record says exit code 0 because the launch
+  script logs failed jobs to `failed.txt` instead of failing; both failures are listed there.
+- Analysis over the width-20 run and both width runs: `runs/20261231-1359-server-width/summary.md`. The x7
+  control (seed 920, width 20) still matches exactly.
+
+## Findings
+Read by the rules fixed in the plan entry below (mean ± SD over seeds; width 20 is x7's network):
+- The use trace's top 6% share: 0.079 ± 0.001 (width 20), 0.081 ± 0.000 (40), 0.088 ± 0.001 (80). Below 0.09 at
+  every width and below the 0.10 mark at width 80; half of it sits in 43% of channels at width 80 (mark: < 35%).
+  By the rule, width is not the cause in this range (up to 4×, wider than the standard ResNet-18).
+- The rise is small but steady, with seed ranges that do not overlap, so by the rule there is a trend with width.
+  It comes mostly from the dependence half (top 6% share 0.078, 0.080, 0.087); how often on rises a little too
+  (0.064, 0.067, 0.073). No channel is on less than 10% or more than 90% of the time at any width.
+- New-task accuracy rises with width (0.713, 0.726, 0.740).
+- The batch-norm scale gets even flatter with width (coefficient of variation 0.017, 0.010, 0.006).
+- Reading: neither batch norm nor the network's small size explains the flat use trace. In this setting a task
+  relies on nearly every channel about equally at every width tried. Remaining candidates, not tested: the tasks
+  themselves (natural images share low-level features, unlike permuted MNIST), scoring whole channels rather than
+  positions, and short training (5 epochs).
+
+## Next
+1. Owner decides what x8 tests next (x8's Part A on x7's network; or the per-position or task-type checks; or
+   protecting directions instead of channels).
+
 # 2026-12-31 — Plan, before data: does the use trace become uneven in a wider network?
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 8e30f7a · Runs: none
 

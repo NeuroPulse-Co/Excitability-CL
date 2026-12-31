@@ -1,0 +1,19 @@
+id: 20261231-1409-server-width-rerun
+study: x8-use-trace-depth
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-31T14:09:09+05:30'
+finished: '2026-12-31T14:15:57+05:30'
+exit_code: 0
+commit: 3ca3615
+branch: main
+dirty: false
+command: bash /home/yutharsan/np_outputs/launch/x8_width_rerun.sh
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x8-use-trace-depth/20261231-1409-server-width-rerun
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+torch: 2.6.0+cu124
+duration_min: 6.8
