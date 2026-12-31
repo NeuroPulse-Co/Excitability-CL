@@ -1,6 +1,42 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-31 — Result: averaging over positions does not hide uneven use
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 814cbf7 · Runs: 20261231-1425-server-positions
+
+## Run
+- `experiments/x8_positions.py run`, seeds 920, 930, 931, 932, 3 at a time; 5.2 minutes, exit code 0, all four
+  result files present.
+- The per-position arrays are 65 MB per seed and the link to the laptop is slow (the first file took about 7
+  minutes; the copy of the rest was cut off by a time limit). The analysis was therefore run on the server, on
+  the same commit, and only its output was copied: `runs/20261231-1425-server-positions/summary.md`. A first
+  analysis on the laptop, on seed 920 alone, gave the same numbers for that seed. Control: seed 920's per-channel
+  use trace equals x7's saved one exactly (checked on the laptop copy).
+
+## Findings
+Read by the rules fixed in the plan entry below (all layers, end-of-task passes, trained against untrained network
+on the same images; mean ± SD over 4 seeds):
+- Cells with the layer's shared spatial pattern divided out: top-6% share 0.116 ± 0.000 trained against
+  0.096 ± 0.001 untrained. Above 0.10, but only 0.020 above the untrained network (rule: ≥ 0.03). Not met.
+- Channels' own spatial pattern beyond noise: 0.081 ± 0.002 trained against 0.057 ± 0.001 untrained, +0.024 (rule:
+  ≥ 0.03). Not met. By stage it is +0.002 (stage 1), +0.016 (2), +0.040 (3) and +0.044 (4): the deepest layers,
+  with 8×8 and 4×4 positions, learn some spot-specific use; the early layers do not. Descriptive only.
+- Peak-based channel score, during training: top-6% share 0.082 ± 0.001 against 0.079 ± 0.001 for the mean (rule:
+  ≥ 0.10 and ≥ 0.02 above). Not met: ranking channels by their best spot separates them no better.
+- So by the rules, averaging over positions is not why the use trace is flat.
+- What training does make uneven is where in the image use falls, the same for every channel: the top 6% of
+  positions hold 0.114 of use in the trained pass against 0.088 untrained (stage 1: 0.131 against 0.094). Single
+  cells look uneven (0.150) mostly because of this shared pattern, not because channels have their own spots.
+- Channels themselves are a little more uneven after training than before (0.086 against 0.067 at the channel
+  level): the use trace has a learned part, as x7's untrained comparison also showed, but a small one.
+- Together with the earlier checks: neither batch norm, nor the network's width (up to 4×), nor averaging over
+  positions makes the use trace uneven in this setting. Remaining candidates: the tasks themselves (natural images
+  share low-level features) and short training.
+
+## Next
+1. Owner decides: the task-type check (tasks that share less), or move on (protecting directions instead of
+   channels; or x8's Part A on x7's network).
+
 # 2026-12-31 — Plan, before data: does averaging over positions hide uneven use?
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 3ca3615 · Runs: none
 

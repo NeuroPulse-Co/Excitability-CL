@@ -1,0 +1,19 @@
+id: 20261231-1425-server-positions
+study: x8-use-trace-depth
+author: Dewmina Wijekoon
+host: server
+started: '2026-12-31T14:25:18+05:30'
+finished: '2026-12-31T14:30:30+05:30'
+exit_code: 0
+commit: 814cbf7
+branch: main
+dirty: false
+command: bash /home/yutharsan/np_outputs/launch/x8_positions.sh
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x8-use-trace-depth/20261231-1425-server-positions
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+torch: 2.6.0+cu124
+duration_min: 5.2
