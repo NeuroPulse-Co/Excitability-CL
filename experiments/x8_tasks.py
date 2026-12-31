@@ -13,7 +13,7 @@ summed separately over odd and even steps, so shares can be cross-validated; the
 Control: the same measurement on the untrained network (the run's initial weights), over the same batches and the
 same number of steps but with no weight updates. Unevenness it already shows is built into the network, not learned.
 
-    python experiments/x8_tasks.py run --net cnn|mlp --tasks cifar|pmnist --seed 930 --out OUT
+    python experiments/x8_tasks.py run --net cnn|mlp|mlpbn --tasks cifar|pmnist --seed 930 --out OUT
     python experiments/x8_tasks.py analyse OUT [OUT2 ...]
 
 Permuted MNIST per task: a seeded pixel permutation and 5 seeded digit classes (relabelled 0-4); images drawn without
@@ -92,29 +92,37 @@ def to_input(x: torch.Tensor, net: str, tasks: str) -> torch.Tensor:
         if net == "cnn":
             return F.pad(x.view(-1, 1, 28, 28), (2, 2, 2, 2)).repeat(1, 3, 1, 1)
         return x
-    return x.flatten(1) if net == "mlp" else x
+    return x if net == "cnn" else x.flatten(1)
 
 
 # --- networks ---------------------------------------------------------------------------------------------
 class MLP(nn.Module):
-    """x1's network: in -> 1000 -> 1000 (ReLU), one 5-way head per task, no batch norm."""
+    """x1's network: in -> 1000 -> 1000 (ReLU), one 5-way head per task, no batch norm.
+    With bn=True ('mlpbn', x8 LOG 2026-12-31 batch-norm check): per-task batch norm between each layer and its
+    ReLU, exactly as in x7's image network (x5b.TaskBN2d: one row per task, each new row started from the
+    previous task's). Nothing else differs."""
 
-    def __init__(self, d_in: int, hidden: int = 1000):
+    def __init__(self, d_in: int, hidden: int = 1000, bn: bool = False):
         super().__init__()
         self.fc1, self.fc2 = nn.Linear(d_in, hidden), nn.Linear(hidden, hidden)
+        self.bns = nn.ModuleList(B.TaskBN2d(hidden, N_TASKS) for _ in range(2)) if bn else None
         self.act1, self.act2 = B.IsoUnit(hidden), B.IsoUnit(hidden)
         self.units = [(self.act1, []), (self.act2, [])]
         self.heads = nn.ModuleList(nn.Linear(hidden, PER) for _ in range(N_TASKS))
         self.task = 0
 
+    def _norm(self, i: int, z):
+        return z if self.bns is None else self.bns[i](z[:, :, None, None])[:, :, 0, 0]
+
     def forward(self, x):
-        return self.heads[self.task](self.act2(self.fc2(self.act1(self.fc1(x)))))
+        h = self.act1(self._norm(0, self.fc1(x)))
+        return self.heads[self.task](self.act2(self._norm(1, self.fc2(h))))
 
 
 def make_net(net: str, tasks: str):
     if net == "cnn":
         return x7.make_model()
-    return MLP(784 if tasks == "pmnist" else 3072)
+    return MLP(784 if tasks == "pmnist" else 3072, bn=(net == "mlpbn"))
 
 
 def set_task(model, net: str, t: int) -> None:
@@ -124,6 +132,9 @@ def set_task(model, net: str, t: int) -> None:
         x7.set_task(model, t)
     else:
         model.task = t
+        for bn in B.task_bns(model):
+            bn.init_row(t)
+            bn.task = t
 
 
 def units(model):
@@ -259,7 +270,9 @@ def analyse(outs: list[Path]) -> None:
       "odd training steps, their share measured on even steps and the reverse, averaged (noise cannot inflate it). "
       "'even spread' is the top 6%'s share if every unit were used equally.\n")
     names = {("mlp", "pmnist"): "neurons (x1's network), permuted MNIST", ("mlp", "cifar"): "neurons, Split CIFAR",
-             ("cnn", "pmnist"): "channels (x7's network), permuted MNIST", ("cnn", "cifar"): "channels, Split CIFAR"}
+             ("cnn", "pmnist"): "channels (x7's network), permuted MNIST", ("cnn", "cifar"): "channels, Split CIFAR",
+             ("mlpbn", "pmnist"): "neurons + batch norm, permuted MNIST",
+             ("mlpbn", "cifar"): "neurons + batch norm, Split CIFAR"}
     keys = [("xtop", "use trace, cross-validated top 6% share"), ("top", "use trace, top 6% share (as earlier checks)"),
             ("even", "even spread (reference)"), ("half", "share of units holding half of the use"),
             ("extreme", "share of units on < 10% or > 90% of the time"), ("dead", "share of units on < 1% of the time")]
@@ -279,15 +292,25 @@ def analyse(outs: list[Path]) -> None:
             P(f"| {label} | " + " | ".join(
                 f"{np.mean([m[k] for m, _ in res[(src,) + c]]):.3f} ± {np.std([m[k] for m, _ in res[(src,) + c]]):.3f}"
                 for c in cells) + " |")
-    if all(("trained",) + c in res and ("untrained",) + c in res for c in names):
-        x = {(s,) + c: np.mean([m["xtop"] for m, _ in res[(s,) + c]]) for s in ("trained", "untrained") for c in names}
+    have = [c for c in names if ("trained",) + c in res and ("untrained",) + c in res]
+    x = {(s,) + c: np.mean([m["xtop"] for m, _ in res[(s,) + c]]) for s in ("trained", "untrained") for c in have}
+    if have:
         P("\n## Effects on the cross-validated top 6% share\n")
         P("| | trained | untrained (built in) | learned (trained − untrained) |")
         P("|---|---|---|---|")
-        for c in names:
+        for c in have:
             P(f"| {names[c]} | {x[('trained',) + c]:.3f} | {x[('untrained',) + c]:.3f} | "
               f"{x[('trained',) + c] - x[('untrained',) + c]:+.3f} |")
-        lt = {c: x[('trained',) + c] - x[('untrained',) + c] for c in names}
+        P("")
+    for tk in ("cifar", "pmnist"):
+        if all((n, tk) in have for n in ("mlp", "mlpbn", "cnn")):
+            for s in ("trained", "untrained"):
+                gap = x[(s, "mlp", tk)] - x[(s, "cnn", tk)]
+                drop = x[(s, "mlp", tk)] - x[(s, "mlpbn", tk)]
+                P(f"Batch-norm effect, {tk}, {s} (neurons − neurons with batch norm): {drop:+.3f}; neurons − channels: "
+                  f"{gap:+.3f}; share of that gap closed: {drop / gap if gap else float('nan'):.2f}")
+    if all(c in have for c in [("mlp", "pmnist"), ("mlp", "cifar"), ("cnn", "pmnist"), ("cnn", "cifar")]):
+        lt = {c: x[('trained',) + c] - x[('untrained',) + c] for c in have}
         P(f"\nTask effect in the image network, trained (permuted MNIST − Split CIFAR): "
           f"{x[('trained', 'cnn', 'pmnist')] - x[('trained', 'cnn', 'cifar')]:+.3f}; learned part: "
           f"{lt[('cnn', 'pmnist')] - lt[('cnn', 'cifar')]:+.3f}")
@@ -303,7 +326,7 @@ def cli(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
-    r.add_argument("--net", required=True, choices=("cnn", "mlp"))
+    r.add_argument("--net", required=True, choices=("cnn", "mlp", "mlpbn"))
     r.add_argument("--tasks", required=True, choices=("cifar", "pmnist"))
     r.add_argument("--seed", type=int, required=True)
     r.add_argument("--out", required=True)

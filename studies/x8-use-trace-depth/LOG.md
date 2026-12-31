@@ -1,6 +1,37 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-31 — Plan, before data: does batch norm make the use trace flat?
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 01fc8c6 · Runs: none
+
+## Run
+- Owner chose the batch-norm check: the task-type check found the neuron network uneven before any training and
+  x7's image network flat; one difference between them is batch norm. (The parts check ruled out batch norm's
+  learned scale; this checks the normalisation itself, which centres every unit on each batch.)
+- `experiments/x8_tasks.py` gains `--net mlpbn`: x1's neuron network with per-task batch norm between each layer
+  and its ReLU, the same per-task rows as x7's network (`x5b.TaskBN2d`, each new row started from the previous
+  task's). Everything else as in the task-type check. Without the flag the neuron network is unchanged.
+- Runs: `mlpbn` on permuted MNIST and Split CIFAR, seeds 930-932 (6 runs). Compared against the task-type check's
+  `mlp` and `cnn` results for the same seeds (runs 20261231-1449-server-tasks, 20261231-1500-server-tasks-pmnist).
+- Control: `mlp` on permuted MNIST, seed 930, run again into a separate folder (`control/`); its mean accuracy and
+  cross-validated top-6% share must match the earlier run's within 0.002, or the comparison is reported as unsafe.
+- Smoke test on fake data (nothing learnable, 3 tasks): the untrained neuron network's top-6% share is 0.164
+  without batch norm and 0.091 with it. This shows the code works; it is not a result.
+
+## Findings
+- None yet. How the results will be read, fixed now (cross-validated top-6% share, mean over seeds; "gap" =
+  neurons − channels on the same tasks, from the task-type check):
+  - Batch norm explains the gap on a task set if neurons − neurons-with-batch-norm, trained, is ≥ 0.03 and closes
+    ≥ 50% of the gap; "most of it" if ≥ 80%. Read first on Split CIFAR (the gap the task-type check found), then
+    on permuted MNIST.
+  - The same is reported for the untrained networks; if batch norm closes ≥ 50% there too, its effect is built in.
+  - If batch norm closes < 50% on Split CIFAR, batch norm is not the main reason; the rest of the gap belongs to
+    the other differences (convolution and shared weights over positions, depth, residual paths, unit count).
+  - Accuracy with and without batch norm is reported; a drop of more than 0.05 is noted as a caveat.
+
+## Next
+1. Owner commits and pushes; the server pulls; the run starts in its own tmux session.
+
 # 2026-12-31 — Result: the network, not the tasks, and it is built in
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 8029f9c · Runs: 20261231-1449-server-tasks, 20261231-1500-server-tasks-pmnist
 
