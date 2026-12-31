@@ -1,6 +1,51 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-31 — Result: the network, not the tasks, and it is built in
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 8029f9c · Runs: 20261231-1449-server-tasks, 20261231-1500-server-tasks-pmnist
+
+## Run
+- First run (`20261231-1449-server-tasks`, commit 6d0ac91): the six Split CIFAR runs finished; all six permuted
+  MNIST runs failed at start, because the server's environment has no torchvision, which the MNIST loader needs
+  (`failed.txt`; exit code 1). This was not checked before launch.
+- Fix (commit 8029f9c): `x8_tasks.py` reads MNIST's raw training files directly when torchvision is absent. Tested
+  on files of known content: pixels and labels come out exactly, so the data are the same as the usual loader's.
+  The analysis now accepts several run folders. Nothing else changed.
+- Rerun of the permuted MNIST half (`20261231-1500-server-tasks-pmnist`): seeds 930-932, both networks, 3 at a
+  time; 5.4 minutes, exit code 0, all six result files present.
+- Analysis of both folders together, run on the server: `runs/20261231-1500-server-tasks-pmnist/summary.md`.
+
+## Findings
+Read by the rules fixed in the plan entry below (cross-validated top-6% share, mean ± SD over 3 seeds):
+
+| | trained | untrained (built in) | learned (trained − untrained) | new-task accuracy |
+|---|---|---|---|---|
+| neurons (x1's network), permuted MNIST | 0.126 ± 0.001 | 0.149 | −0.023 | 0.934 |
+| neurons, Split CIFAR | 0.137 ± 0.000 | 0.122 | +0.015 | 0.660 |
+| channels (x7's network), permuted MNIST | 0.073 ± 0.000 | 0.068 | +0.004 | 0.957 |
+| channels, Split CIFAR | 0.076 ± 0.002 | 0.068 | +0.008 | 0.709 |
+
+- Positive control: x1's cell reaches 0.126 (rule ≥ 0.10). Met, so the other comparisons count.
+- Task effect in the image network: permuted MNIST − Split CIFAR = −0.003 (rule ≥ 0.03). Not met: the tasks do
+  not explain the flat use trace.
+- Network effect on Split CIFAR: neurons − channels = +0.061 (rule ≥ 0.03). Met. Its learned part is +0.007
+  (rule ≥ 0.03 to count as learned), so it is built in: the neuron network's use trace is already uneven before
+  any training (0.122-0.149), and training changes it little, in either direction.
+- The image network on permuted MNIST learned well (0.957; flag threshold 0.40), so that cell is not flagged.
+- Descriptive: in the neuron network after permuted MNIST, 60% of neurons are on < 10% or > 90% of the time
+  (21% before training); in the image network, none are, trained or not. The neuron network holds half its use
+  in 31% of units; the image network needs 45-46%.
+- Together with the earlier checks (batch norm's scale, width up to 4×, averaging over positions): the flat use
+  trace in x7's setting comes from the kind of network, and from how it is built rather than from what it learns.
+  Which part of the build (no batch norm in x1's network, fully connected layers, its larger units count per
+  layer, or its weight scale) is not separated by this check.
+- Not tested here: whether x1's lesion result also depended on this built-in unevenness. That is a question, not
+  a finding.
+
+## Next
+1. Owner decides: separate which part of the build makes neurons uneven (for example the neuron network with batch
+   norm added), or move on (protecting directions instead of channels; or x8's Part A on x7's network).
+
 # 2026-12-31 — Plan, before data: the tasks or the network?
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 814cbf7 · Runs: none
 

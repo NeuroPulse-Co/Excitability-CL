@@ -1,0 +1,6 @@
+FAILED: cnn pmnist 930
+FAILED: mlp pmnist 930
+FAILED: cnn pmnist 931
+FAILED: mlp pmnist 931
+FAILED: cnn pmnist 932
+FAILED: mlp pmnist 932
