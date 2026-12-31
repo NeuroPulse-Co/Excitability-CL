@@ -1,0 +1,204 @@
+# Study record. Field reference: NeuroPulse-Co/.github/standards/RECORDS.md
+# Write in full sentences and spell out abbreviations (see STYLE.md).
+# DRAFT 2026-12-31 (first draft), for owner approval. Nothing result-producing runs before approval; stage 0 first.
+# Why this study: the supervisor asked to dig deeper into the use trace after x7. x7 showed that the use trace is the
+# best of the selection rules it tried, but it never compared it with the standard importance measures (Taylor,
+# Fisher), and it gave every task the same fixed budget. x7's pre-registration listed Taylor importance under A1, but
+# the code did not save it, so the question cannot be answered from x7's data.
+# Background:
+#   studies/x7-what-to-protect/FINDINGS.md   (selection and isolation results this study builds on)
+#   studies/x5-cnn-use-trace/FINDINGS.md     (two-task comparison of use, Taylor, Fisher, activation; underpowered)
+#   studies/x4-use-maps/FINDINGS.md          (pretrained transformer: use map about ten times weaker than Taylor/Fisher)
+id: x8-use-trace-depth
+title: "What does the use trace add, and can it decide how much to protect?"
+workstream: W7
+status: planned            # planned | running | closed-positive | closed-negative | closed-inconclusive | abandoned
+owner: [Dewmina Wijekoon]
+started: 2026-12-31
+summary: >-
+  The use trace records how much a task relied on each channel while it learned. In x7 it was the best way we tried
+  to choose which channels to protect. Here we test whether it does better than the standard importance measures used
+  in other work, which of its two parts does the work, and whether it can also decide how many channels each task
+  should keep, instead of a fixed share.
+question: >-
+  In the x7 setting (reduced ResNet-18, 16-task Split CIFAR-100 stream, task identity at test, channels protected by
+  full isolation): (1) does choosing channels by the use trace keep tasks better than choosing them by Taylor
+  importance, Fisher information, activation, weight magnitude, or either of the use trace's two parts alone, at the
+  same fixed budget? (2) If each task keeps just enough channels to cover a set share of its use trace, counting
+  channels earlier tasks already protect, does the stream end more accurate than with a fixed budget that protects
+  the same number of channels in total?
+hypothesis: >-
+  Evidence so far:
+  - The use trace finds what a task depends on now (lesion-valid in x1, x2 and x5).
+  - In x7 it never lost to another selection rule. Under isolation it beat random by 0.023–0.028 and activation by
+    0.013 at the tight budget, and tied activation at the even budget.
+  - Under isolation, a task forgets nothing; its only loss is being cut down to its owned channels (0.13–0.20). Which
+    channels, and how many, decide that loss.
+  - In x5 (two tasks, freezing), the use trace, Taylor, Fisher and activation protected about equally, within noise.
+    In x4 (a pretrained transformer) the use map was much weaker than Taylor and Fisher.
+  - The use trace is close to Taylor importance by construction: per step, (fraction of positions where the channel
+    is active) × (mean |dL/dh|), against Taylor's mean |h × dL/dh|.
+  - Every task in x7 got the same fixed share per layer group, whatever it needed.
+  Expectations: the use trace may be no better than Taylor; if it adds anything, it is through the fraction-active
+  part, which rewards channels the task switches on often. Its most useful role may be sizing: a task whose use is
+  concentrated in few channels, or already covered by earlier tasks' channels, should need fewer new ones.
+  Predictions recorded before any data (2026-12-31). They are not tests and do not decide anything:
+  - the use trace and Taylor rank a task's channels similarly (mean within-task Spearman > 0.8): 0.6;
+  - under isolation, the use trace beats random at both budgets (replicating x7): 0.85;
+  - under isolation, the use trace beats Taylor at some budget: 0.25; beats Fisher: 0.35; beats magnitude: 0.6;
+  - the fraction-active part alone does as well as the full use trace (difference within ±0.01): 0.45;
+  - the gradient part alone does worse than the full use trace: 0.5;
+  - under freezing at the even budget, the use trace beats Taylor or Fisher: 0.25;
+  - under the coverage rule, later tasks add fewer new channels than early ones: 0.7;
+  - coverage by the use trace ends above the fixed-budget curve at the same final share of protected channels: 0.45;
+  - coverage by the use trace beats random channels in the same per-task, per-group numbers: 0.8;
+  - coverage by the use trace beats coverage by Taylor: 0.25.
+success_criterion: >-
+  DRAFT, for owner approval. A measurement study with two questions. Fixed in advance: the setting, every arm, every
+  measurement, the analysis and the rule that turns a pattern into a finding.
+
+  Setting: x7's, unchanged, so results can be read beside x7's.
+  - Reduced ResNet-18 (width 20), random initialisation, per-task 5-way heads and batch-norm rows, task identity at
+    test. Split CIFAR-100 as 20 groups of 5 classes with x6's fixed split (350 training, 50 key-pool, 100 validation
+    images per class). The test split is not used.
+  - Per seed, 16 groups form the stream in a seeded order; 5 epochs, learning rate 0.01, batch 64, SGD with momentum
+    0.9, x5's augmentation (x7's calibrated settings; not re-calibrated).
+  - Units are channels; residual groups share an owner (x5b).
+  - Full isolation is x7's BudgetIso: at the end of task t, the chosen free channels become owned by t; the task
+    retrains 2 epochs reading only channels owned by tasks ≤ t; old task s reads only channels owned by tasks ≤ s, so
+    it cannot forget. Later tasks read earlier owned channels but cannot change them.
+  - Freezing is x7's partial protection (incoming weights of owned channels frozen, their inputs from free channels
+    cut, 2 recovery epochs; the old head reads every channel).
+
+  Scores, all accumulated over the task's training steps on the channel's post-ReLU output h and its gradient
+  g = dL/dh (positions are averaged within a step):
+  - use: (fraction of positions with h > 0) × mean |g| (x1's rule, as in x7);
+  - frac: fraction of positions with h > 0 alone (the use trace's first part);
+  - grad: mean |g| alone (the use trace's second part);
+  - taylor: mean |h × g| (first-order Taylor importance, as in x5);
+  - fisher: sum of squared gradients of the channel's incoming conv weights (empirical Fisher, as in x5);
+  - activation: mean h (NISPA's ranking, as in x7);
+  - magnitude: L1 norm of incoming weights at the end of the task (as in x7);
+  - random: seeded.
+  Every score is saved per channel and task in every run (x7 did not save Taylor; this is fixed here).
+
+  Part A, which score, at a fixed budget:
+  - A1, isolation: every score above at the tight (0.03) and even (0.06) budget of x7 (16 runs per seed).
+  - A2, freezing at the even budget: use, taylor, fisher and random (4 runs per seed), to check whether x7's
+    freezing result extends to the standard measures.
+  - A3, how the scores relate (no extra runs): within each task, the Spearman correlation between every pair of
+    scores, and the overlap of their top-k sets at both budgets.
+
+  Part B, how many, by coverage (isolation):
+  - The coverage rule, per task t and residual group: sort the group's channels by the task's score. Channels already
+    owned by earlier tasks count first, since task t reads them anyway. Then add free channels from the highest score
+    down until the chosen and already-owned channels hold at least a share c of the group's total score. The added
+    channels become owned by t. If no free channels are left, none are added.
+  - Arms, for three coverage levels c: coverage by use; coverage by taylor; and random channels in exactly the
+    numbers that coverage by use chose for that task and group (same seed, recorded and replayed). 9 runs per seed.
+  - Fixed-budget curve: isolation by use at 0.03 and 0.06 (from A1) and 0.045 (1 extra run per seed).
+  - The three levels of c are fixed in stage 0, on the calibration seeds, as the values whose mean final share of
+    owned channels comes closest to 0.48, 0.72 and 0.96 (the final shares of the fixed budgets 0.03, 0.045 and
+    0.06). They are then fixed for all later seeds.
+  - B4, sizing as a phenomenon (no extra runs): channels added per task along the stream, per group; how
+    concentrated each task's use is (share of channels holding 50% and 90% of the group's total); whether
+    concentration predicts the task's protection-step cost.
+
+  References per seed: plain SGD (no protection), and a scratch network per task (for forward transfer). 32 runs per
+  seed in total.
+
+  Measured in every run, as in x7: the accuracy matrix (every old task after every task, own head), the accuracy
+  before and after the protection step, ACC, LA, BWT, F, FWT, R1–R3 at the end of the stream, channels owned per
+  group after every task, and seconds per run.
+
+  Analysis, fixed now:
+  - Every summary is the mean over seeds with a 95% percentile bootstrap CI over seeds (10,000 resamples), seeds as
+    the unit, paired across arms on the same seed.
+  - Comparisons of interest, listed so none can be added quietly later, on ACC (and reported on every other metric):
+    - A1, at each budget: use against each of taylor, fisher, activation, magnitude, frac, grad and random;
+    - A2: use against taylor, fisher and random;
+    - B: coverage by use against coverage-matched random, and against coverage by taylor, at each c;
+    - B, against the fixed curve: for each seed, the fixed-budget ACC is linearly interpolated (over 0.03, 0.045 and
+      0.06) at the coverage arm's own final share of owned channels; the comparison is coverage ACC minus that
+      interpolated value. Shares outside 0.48–0.96 are not interpolated; they are reported only.
+  - Every result is reported, including those that show nothing.
+
+  Turning patterns into findings (as in x7):
+  1. Exploration seeds run first and are analysed blind: arms appear as letters from a seeded shuffle stored in a
+     sealed file the analysis does not read.
+  2. From the letters only, the owner and Claude write each pattern worth testing as a prediction with its measure,
+     direction and minimum size, and log it in LOG.md with the commit hash. Then the labels are unsealed.
+  3. Confirmation seeds then run unchanged, with the same key. A prediction holds only if its whole 95% CI is on the
+     stated side.
+  4. If nothing worth testing appears, the confirmation seeds still run and every measurement is reported as
+     descriptive.
+
+  What would answer the questions:
+  - (1) The use trace adds something over standard measures if, on confirmation, it beats both taylor and fisher
+    under isolation at some budget. If it ties them, it is reported as an equivalent and cheaper-to-explain measure,
+    not a better one. Which part does the work is read from frac and grad against use.
+  - (2) The use trace can size protection if coverage by use beats both coverage-matched random and the
+    interpolated fixed curve at some c.
+criterion: pre_registered  # pre_registered if written before results exist, otherwise post_hoc
+code: [experiments/x8_concentration.py, experiments/x8_parts.py]   # design checks so far; to be written for the main study: exccl/x8.py (scores frac, grad, fisher in x7's units; coverage rule), experiments/x8_stream.py, experiments/x8_analyse.py, tests/test_x8.py; reuses exccl/x7.py, x5b.py, x5a.py
+design:
+  bound: >-
+    - Accuracy is 5-way within a task, chance 0.2; 500 validation images per task (binomial SE ≤ 2.2 points). ACC
+      averages 16 tasks, within-seed SE about 0.6 points before seed-to-seed variation.
+    - In x7, isolation arms differed from each other by 0.013–0.028 with CI half-widths of about 0.006–0.013 on 10
+      seeds, so differences of about 0.01 are resolvable; differences between close measures (use and taylor) may be
+      smaller than that.
+    - Granularity: stage 1 has 20 channels, so a 0.03 budget rounds to 1 channel there; the coverage rule adds whole
+      channels. Real counts per group are logged and replayed exactly for the matched-random arm.
+    - Coverage can exhaust free channels early if c is high, leaving late tasks only earlier channels. This is
+      measured (B4), not prevented, and is part of what the rule is judged on.
+    - Compute: a run is about 5–6.5 minutes on the RTX 2080 (x7). 32 runs per seed; 18 seeds (3 calibration with a
+      subset of arms, 5 exploration, 10 confirmation) at 3 runs in parallel is about 16–18 hours of wall-clock time.
+  power: >-
+    - Exploration uses 5 seeds; confirmation 10 by default, raised (at most 20) so that the CI half-width of the use
+      against taylor difference in ACC under isolation is ≤ 0.008, using the exploration spread. If more than 20
+      would be needed, any prediction about use against taylor must state a larger minimum size.
+  inference: >-
+    - A confirmed difference holds for this network, stream and isolation scheme. It does not show the same for
+      pretrained networks, class-incremental learning or other data; a second setting is needed for that.
+    - If the use trace ties Taylor and Fisher, that shows they are interchangeable here for selection. It does not
+      make the use trace invalid, and it does not show they are the same measure.
+    - The coverage rule is tested only with the scores named here and three levels of c. A negative result says this
+      rule does not size protection well; it does not show that no use-based sizing can.
+    - Matched-random coverage separates how many channels a task keeps from which ones. A gain over the fixed curve
+      that random coverage also shows comes from the sizing, not from the use trace's choice of channels.
+  controls:
+    - name: x7 replication
+      expect: "isolation by use and by random at both budgets reproduce x7's ordering (use above random)"
+      limit: "use minus random has the same sign as in x7 on the exploration seeds; otherwise the code is checked against x7's before going on"
+    - name: scores add up
+      expect: "the logged use score equals x7's use score on the same seed and task"
+      limit: "within 1e-6 (test), so the new scores sit in the same pass as the old one"
+    - name: protection off
+      expect: "budget 0, or coverage c = 0 at a task with no free channels added, reproduces plain SGD's training of that task"
+      limit: "weights equal within 1e-6 (test)"
+    - name: frozen stays frozen
+      expect: "under isolation, every earlier task's logits are unchanged after every task"
+      limit: "within 1e-4 with identical predictions (x5b's check)"
+    - name: equal budget
+      expect: "at a fixed budget, every score arm owns the same number of channels per group after every task"
+      limit: "exact equality, asserted in code"
+    - name: matched counts
+      expect: "the matched-random arm adds exactly the per-task, per-group numbers of the coverage-by-use arm on the same seed"
+      limit: "exact equality, asserted in code"
+    - name: blind labels
+      expect: "exploration is analysed on letter-coded arms"
+      limit: "the analysis never reads the sealed label file; checked by a test before exploration"
+  seeds:
+    calibration: [930, 931, 932]                  # stage 0 and the choice of c only
+    exploration: [940, 941, 942, 943, 944]        # blind exploration; predictions written from these
+    confirmation: [950, 951, 952, 953, 954, 955, 956, 957, 958, 959]   # run only after predictions are logged
+  stage0:
+    status: planned        # planned | passed | failed | waived (waived/failed need `reason`)
+    checks:
+      - "All controls pass on the calibration seeds."
+      - "Every score is saved per channel and task, and the saved files load in the analysis."
+      - "Choice of c: coverage by use for c in {0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9} on the calibration seeds; the three values whose mean final share of owned channels is closest to 0.48, 0.72 and 0.96 are fixed. If no c reaches within 0.08 of a target, that level is dropped and the study says so."
+      - "Coverage can vary: the number of channels added per task differs across tasks by at least one channel in some group (otherwise the rule is a fixed budget and Part B is dropped)."
+      - "Timing: exploration and confirmation projected within 20 hours of wall-clock time."
+    runs: []               # run ids of the pilot, once passed

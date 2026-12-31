@@ -1,0 +1,111 @@
+<!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
+     Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
+
+# 2026-12-31 — Plan, before data: where does the flat spread come from?
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 9d7e2cf · Runs: none
+
+## Run
+- Owner's question: is the use trace flat because batch norm evens out how often channels switch on, and would a
+  different reading of use (the batch-norm scale) be more uneven? Owner approved a server run of this check only.
+- Script `experiments/x8_parts.py`: x7's plain-SGD stream unchanged (same network, data, schedule, 5 epochs,
+  learning rate 0.01, per-task batch norm, no protection). Per task and channel it records the use trace and its two
+  parts, computed in the same hook from the same tensors: how often the channel is on (fraction of positions with
+  h > 0, averaged over training steps) and how much the loss depends on it (mean |dL/dh|, averaged over steps); plus
+  the task's batch-norm scale |γ| and shift β on the channel's main path. Smoke-tested on fake data on the laptop
+  (2 tasks, 1 epoch): runs end to end; the use trace equals steps × the two parts' product within 1e-5 there.
+- Seeds: 920 (x7's, as a control) and 930, 931, 932 (x8's calibration seeds). 4 runs, 3 at a time, on the server GPU.
+- Reported per unit layer, split into layers directly after batch norm and layers after the shortcut add: for
+  each quantity, its coefficient of variation across channels and the share its top 6% hold; for how often on,
+  its mean, SD and the share of channels on less than 10% or more than 90% of the time; Spearman of the use trace
+  with each part and with |γ|; the variance of the log of each part; β's mean and share below 0.
+
+## Findings
+- None yet. How the results will be read, fixed now:
+  - Control: seed 920's use trace must match x7's saved one (maximum relative difference ≤ 1e-3). Otherwise the
+    script differs from x7 and nothing else is read until that is fixed.
+  - "How often on" is flat if its coefficient of variation is < 0.2 and fewer than 5% of channels are on < 10% or
+    > 90% of the time; uneven if its coefficient of variation is > 0.5.
+  - The part whose log has the larger variance accounts for most of the use trace's spread.
+  - The batch-norm explanation is supported if how often on is flat in layers directly after batch norm. It is
+    against it if how often on is uneven there.
+  - The batch-norm scale is a candidate score for x8 if its top 6% hold at least 0.10 of the layer's total
+    (the use trace: 0.079).
+  - Descriptive only; three seeds plus the control. No prediction is tested.
+
+## Next
+1. Owner commits and pushes; the server pulls; the run starts in its own tmux session.
+
+# 2026-12-31 — Design check on x7's data: do tasks share channels?
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 9d7e2cf · Runs: none
+
+## Run
+- No GPU; computed inline on the same x7 Part A arrays (plain SGD, 15 seeds), per layer, top 10% of channels by
+  each task's use trace. Asked by the owner: is there a common path for common features across tasks, and can the
+  use trace find it early?
+
+## Findings
+- A small shared core exists: 4.7% of a layer's channels are in the top 10% for at least half of the 16 tasks
+  (random picks: about 0%). Few are top for nearly every task (0.6% for 12 or more of 16).
+- A large never-used side: 44% of channels are never in any task's top 10% (random picks: 18.5%).
+- Early tasks predict later ones: the mean use trace over tasks 1–4 ranks channels like the mean over tasks 5–16
+  (Spearman 0.43); the untrained network's use trace does so only weakly (0.11), so this is learned, not wiring.
+- Agreement fades with distance in the stream: next task 0.65, eight tasks later 0.33. Part of the sharing may be
+  the same weights carrying over, not common features; plain SGD cannot separate the two.
+- x7's A6 (already reported): top-10% overlap between tasks is 0.153 (random about 0.053), but more overlap went
+  with less forward transfer (Spearman −0.24 [−0.41, −0.07]).
+
+## Next
+1. Put to the owner: a test of whether protecting the shared core early helps later tasks and keeps old ones.
+
+# 2026-12-31 — Design check on x7's data: the use trace is spread almost evenly
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 9d7e2cf · Runs: none
+
+## Run
+- No GPU. `experiments/x8_concentration.py` reads x7's Part A arrays (plain SGD stream, 15 seeds: 910–914 and
+  920–929, all already unsealed and analysed in x7) and scores channels per residual group as x7's BudgetIso does.
+  Output in `design/concentration.md`. This is a design check, not a result of x8: x8's own seeds are untouched.
+
+## Findings
+- A task's use trace is spread almost evenly over channels. 50% of it sits in 43% of a group's channels and 90% in
+  87% (an even spread gives 50% and 90%). The top 6% of channels hold 7.9% of it; the top channel scores 1.5 times
+  the mean (coefficient of variation 0.18). The same at every stream position and in every group.
+- So Part B's coverage rule, as drafted, breaks: the first task takes about a share c of the whole network, and
+  later tasks add almost nothing because earlier channels already hold a share c of their use (replay: final share
+  ≈ c for every c; tasks 5–16 add 1–2 channels each against 54 for the even budget).
+- Within a task, use and activation rank channels quite differently (Spearman 0.30 ± 0.02), and the trained and
+  untrained use traces agree only weakly (0.31). In x7 the two rules still tied under isolation at the even
+  budget: different channels, similar result. Together with the flat spread, this suggests that in this network
+  many channel sets serve a task about equally well.
+- Caveat: these traces come from the unprotected stream; under isolation each task trains on fewer channels.
+
+## Next
+1. Part B is redesigned or dropped before approval (options put to the owner).
+2. Part A gains a check of how concentrated Taylor and Fisher are, to see whether the flat spread is the use
+   trace's own or the network's.
+
+# 2026-12-31 — Draft pre-registration: what the use trace adds, and sizing by coverage
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 9d7e2cf · Runs: none
+
+## Run
+- No runs. The supervisor asked to dig deeper into the use trace after x7 closed.
+- Checked x7's saved data first. The run files hold accuracies and readouts only. Part A's per-channel arrays
+  (use trace, activation, fragility, damage on sampled channels) were written to `.pt` files on the server and not
+  harvested. On a second try the server answered: the files are in `~/np_outputs` (5 exploration and 10
+  confirmation seeds, about 1.3 MB each) and were copied into x7's run folders (git-ignored, `*.pt`). Per task and
+  channel they hold the use trace, activation, fragility, drift after the next task and early use snapshots; damage
+  on 128 sampled channels for tasks 1, 4 and 8; and the untrained use trace. Taylor
+  importance, listed under x7's A1, was never saved by the code (exccl/x7.py records only use and activation), so
+  use against Taylor or Fisher cannot be answered from x7.
+- Checked earlier studies that compared the measures: x5 (two tasks, freezing: use, Taylor, Fisher and activation
+  equal within noise, underpowered) and x4 (pretrained transformer: use map about ten times weaker than Taylor and
+  Fisher).
+- Drafted study.yaml: Part A compares eight scores under isolation at x7's budgets (plus four under freezing);
+  Part B tests a coverage rule that sizes each task's protection from its use trace, against matched-random counts
+  and a fixed-budget curve at the same final share. Seeds 930–959, disjoint from x7's.
+
+## Findings
+- None yet; the draft is for owner approval.
+
+## Next
+1. Owner reviews the draft (questions, arms, the coverage rule, seeds, compute of about 16–18 hours).
+2. After approval: write exccl/x8.py and tests, then stage 0 on the calibration seeds.
