@@ -1,0 +1,19 @@
+id: 20270101-0205-server-bn
+study: x8-use-trace-depth
+author: Dewmina Wijekoon
+host: server
+started: '2027-01-01T02:05:37+05:30'
+finished: '2027-01-01T02:06:47+05:30'
+exit_code: 0
+commit: a55331d
+branch: main
+dirty: false
+command: bash /home/yutharsan/np_outputs/launch/x8_bn.sh
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x8-use-trace-depth/20270101-0205-server-bn
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+torch: 2.6.0+cu124
+duration_min: 1.17

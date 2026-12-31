@@ -1,6 +1,48 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2027-01-01 — Result: batch norm explains about two thirds of the gap
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: a55331d · Runs: 20270101-0205-server-bn
+
+## Run
+- `experiments/x8_tasks.py run --net mlpbn`, permuted MNIST and Split CIFAR, seeds 930-932, plus the control;
+  3 at a time; 1.2 minutes, exit code 0, all 7 result files present.
+- Analysed together with the task-type check's two runs, on the server: `runs/20270101-0205-server-bn/summary.md`.
+- Control: the plain neuron network on permuted MNIST, seed 930, run again, matches the earlier run exactly (mean
+  accuracy 0.9358 both, largest per-task difference 0.0000; cross-validated top-6% share 0.126 both, 0.149
+  untrained). The comparison is safe.
+
+## Findings
+Read by the rules fixed in the plan entry below (cross-validated top-6% share, mean ± SD over 3 seeds; gap =
+neurons − channels):
+
+| | neurons | neurons + batch norm | channels | share of the gap batch norm closes |
+|---|---|---|---|---|
+| Split CIFAR, trained | 0.137 ± 0.000 | 0.097 ± 0.000 | 0.076 ± 0.002 | 0.65 |
+| Split CIFAR, untrained | 0.122 | 0.092 | 0.068 | 0.55 |
+| permuted MNIST, trained | 0.126 ± 0.001 | 0.094 ± 0.000 | 0.073 ± 0.000 | 0.61 |
+| permuted MNIST, untrained | 0.149 | 0.092 | 0.068 | 0.71 |
+
+- Split CIFAR, trained: batch norm lowers the neuron network's share by 0.039 (rule ≥ 0.03) and closes 65% of the
+  gap (rule ≥ 50%; "most of it" needs ≥ 80%). Met: batch norm is the main single reason, but not all of it.
+- Untrained: it closes 55% (Split CIFAR) and 71% (permuted MNIST), so its effect is built in, as the network effect
+  was.
+- Permuted MNIST, trained: 0.033 lower, 61% of the gap. Same reading.
+- Accuracy does not drop with batch norm: 0.663 against 0.660 (Split CIFAR), 0.965 against 0.934 (permuted MNIST).
+- Descriptive: with batch norm, no neuron is on < 10% or > 90% of the time (60% were, after permuted MNIST without
+  it), and half the use sits in 39-40% of neurons instead of 31%. Batch norm removes the almost-always-on and
+  almost-always-off neurons, which is most of what made the neuron network uneven.
+- The remaining third of the gap (neurons with batch norm 0.097 against channels 0.076 on Split CIFAR) belongs to
+  the other differences, not separated here: convolution (one channel shared over all positions), depth and
+  residual paths, unit count per layer.
+- Correction to the parts check's reading: that check ruled out batch norm's learned scale; this one shows the
+  normalisation itself (centring each unit on every batch) does flatten the use trace.
+
+## Next
+1. Owner decides: the steering test drafted in conversation (isolation where each new task changes only chosen
+   free channels from the first step: least used against random, both against today's train-then-cut), or other
+   x8 directions.
+
 # 2026-12-31 — Plan, before data: does batch norm make the use trace flat?
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 01fc8c6 · Runs: none
 
