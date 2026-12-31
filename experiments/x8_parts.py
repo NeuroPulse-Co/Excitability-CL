@@ -7,8 +7,8 @@ per task and channel, the use trace split into its two parts, plus the task's ba
   - use:  x7's use trace, the per-step product frac × grad summed over steps (unchanged);
   - gamma, beta: the task's batch-norm scale and shift for the batch norm on the channel's main path.
 
-    python experiments/x8_parts.py run --seed 930 --out OUT          # one seed (GPU if available)
-    python experiments/x8_parts.py analyse OUT [--x7 X7_RUN_DIR]      # summary (markdown) from every seed in OUT
+    python experiments/x8_parts.py run --seed 930 --out OUT [--width 40]   # one seed (GPU if available); width 20 = x7
+    python experiments/x8_parts.py analyse OUT [OUT2 ...] [--x7 X7_RUN_DIR]  # summary (markdown), one column per width
 
 Validation data only; the CIFAR-100 test split is never loaded.
 """
@@ -70,9 +70,20 @@ def after_add(model) -> list[bool]:
     return flags
 
 
-def run(seed: int, out: Path, dev: str, data=None) -> None:
+def make_model(width: int):
+    """x7's network (x7.make_model) at another width: nf channels in stage 1, doubling per stage."""
+    if width == 20:
+        return x7.make_model()
+    from exccl.resnet import ReducedResNet18
+    m = ReducedResNet18(act=B.IsoUnit, n_heads=x7.N_COND, n_classes=x7.PER, nf=width,
+                        norm=lambda c: TaskBN2d(c, x7.N_COND))
+    m.shared_bn = False
+    return m
+
+
+def run(seed: int, out: Path, dev: str, data=None, width: int = 20) -> None:
     from exccl.x6 import load_conditions
-    name = f"parts_s{seed}"
+    name = f"parts_s{seed}" if width == 20 else f"parts_w{width}_s{seed}"
     if (out / f"{name}.json").exists():
         print(f"exists: {name}")
         return
@@ -80,7 +91,7 @@ def run(seed: int, out: Path, dev: str, data=None) -> None:
     stream, _ = x7.make_schedule(seed)
     tasks = [x7.to_dev(conds[c], dev) for c in stream]
     torch.manual_seed(seed)
-    model = x7.make_model().to(dev)
+    model = make_model(width).to(dev)
     install_parts(model)
     bns = main_bns(model)
     t0 = time.time()
@@ -99,11 +110,11 @@ def run(seed: int, out: Path, dev: str, data=None) -> None:
         arr["gamma"].append([bn.weight[p].detach().cpu().clone() for bn in bns])
         arr["beta"].append([bn.bias[p].detach().cpu().clone() for bn in bns])
         arr["steps"].append(EPOCHS * nb)
-        print(f"s{seed} task {p + 1}/16 acc {just[-1]:.3f} ({time.time() - t0:.0f}s)", flush=True)
+        print(f"w{width} s{seed} task {p + 1}/16 acc {just[-1]:.3f} ({time.time() - t0:.0f}s)", flush=True)
     arr["after_add"] = after_add(model)
     out.mkdir(parents=True, exist_ok=True)
     torch.save(arr, out / f"{name}.pt")
-    (out / f"{name}.json").write_text(json.dumps({"seed": seed, "epochs": EPOCHS, "lr": LR, "just": just,
+    (out / f"{name}.json").write_text(json.dumps({"seed": seed, "width": width, "epochs": EPOCHS, "lr": LR, "just": just,
                                                   "seconds": time.time() - t0, "device": dev}))
     print(f"wrote {name} ({time.time() - t0:.0f}s)")
 
@@ -123,13 +134,17 @@ def cv(v: np.ndarray) -> float:
     return float(v.std() / (abs(v.mean()) + 1e-12))
 
 
-def analyse(out: Path, x7_dir: Path | None) -> None:
-    files = sorted(out.glob("parts_s*.pt"))
+def analyse(outs: list[Path], x7_dir: Path | None) -> None:
+    files = sorted(f for out in outs for f in out.glob("parts_*s*.pt"))
     P = print
-    rows = {}   # (seed, kind) -> list of per (task, layer) dicts
+    rows = {}   # (width, seed) -> list of per (task, layer) dicts
+    acc = {}
     control = []
     for f in files:
-        seed = int(f.stem.split("_s")[1])
+        seed = int(f.stem.split("_s")[-1])
+        width = int(f.stem.split("_w")[1].split("_")[0]) if "_w" in f.stem else 20
+        meta = json.loads(f.with_suffix(".json").read_text()) if f.with_suffix(".json").exists() else {}
+        acc[(width, seed)] = float(np.mean(meta["just"])) if "just" in meta else float("nan")
         A = torch.load(f, weights_only=False)
         flags = A["after_add"]
         recs = []
@@ -142,7 +157,7 @@ def analyse(out: Path, x7_dir: Path | None) -> None:
                 ga = np.abs(A["gamma"][t][l].numpy().astype(float))
                 be = A["beta"][t][l].numpy().astype(float)
                 lf, lg = np.log(fr + 1e-12), np.log(gr + 1e-12)
-                recs.append({"after_add": flags[l],
+                recs.append({"after_add": flags[l], "half_use": n_half(use),
                              "cv_use": cv(use), "cv_frac": cv(fr), "cv_grad": cv(gr), "cv_gamma": cv(ga),
                              "top_use": top_share(use), "top_frac": top_share(fr), "top_grad": top_share(gr),
                              "top_gamma": top_share(ga),
@@ -152,25 +167,31 @@ def analyse(out: Path, x7_dir: Path | None) -> None:
                              "r_use_gamma": spearman(use, ga),
                              "var_logfrac": lf.var(), "var_loggrad": lg.var(),
                              "mean_beta": be.mean(), "share_beta_neg": float((be < 0).mean())})
-        rows[seed] = recs
-        if x7_dir is not None:
+        rows[(width, seed)] = recs
+        if x7_dir is not None and width == 20:
             g = next(x7_dir.glob(f"run_sgd_none_partA_*_s{seed}.pt"), None)
             if g is not None:
                 X = torch.load(g, weights_only=False)
                 d = [float((A["use"][t][l] - X["need"][t][l]).abs().max() / (X["need"][t][l].abs().max() + 1e-12))
                      for t in range(len(A["use"])) for l in range(len(A["use"][t]))]
                 control.append((seed, max(d)))
-    P(f"# x8 design check: the use trace's two parts and the batch-norm scale\n")
-    P(f"Seeds: {sorted(rows)}. Per task and unit layer, then mean over tasks and layers within a seed; "
-      f"mean ± SD over seeds. 'top 6%' is the share of the layer's total held by its top 6% of channels "
-      f"(an even spread gives 0.06; the use trace in x7: 0.079).\n")
+    widths = sorted({w for w, _ in rows})
+    P("# x8 design check: the use trace's two parts and the batch-norm scale\n")
+    P("Per task and unit layer, then mean over tasks and layers within a seed; mean ± SD over seeds. 'top 6%' is "
+      "the share of the layer's total held by its top 6% of channels (an even spread gives 0.06; the use trace in "
+      "x7: 0.079). 'half' is the share of channels holding half of the layer's use trace (even spread: 0.50).\n")
+    for w in widths:
+        P(f"- width {w}: seeds {sorted(s for ww, s in rows if ww == w)}")
+    P("")
     if control:
         P("Control, x7 reproduction: max relative difference between this run's use trace and x7's saved one: "
           + ", ".join(f"seed {s}: {d:.2e}" for s, d in control) + " (limit 1e-3).\n")
-    keys = [("cv_use", "use trace: coefficient of variation"), ("cv_frac", "how often on: coefficient of variation"),
+    keys = [("acc", "new-task accuracy right after training (mean over tasks)"),
+            ("cv_use", "use trace: coefficient of variation"), ("cv_frac", "how often on: coefficient of variation"),
             ("cv_grad", "how much the result depends on it: coefficient of variation"),
             ("cv_gamma", "batch-norm scale |γ|: coefficient of variation"),
-            ("top_use", "use trace: top 6% share"), ("top_frac", "how often on: top 6% share"),
+            ("top_use", "use trace: top 6% share"), ("half_use", "use trace: share of channels holding half"),
+            ("top_frac", "how often on: top 6% share"),
             ("top_grad", "dependence: top 6% share"), ("top_gamma", "batch-norm scale: top 6% share"),
             ("mean_frac", "how often on: mean"), ("sd_frac", "how often on: SD across channels"),
             ("extreme_frac", "share of channels on < 10% or > 90% of the time"),
@@ -178,14 +199,30 @@ def analyse(out: Path, x7_dir: Path | None) -> None:
             ("r_use_gamma", "Spearman, use trace vs batch-norm scale"),
             ("var_logfrac", "variance of log(how often on)"), ("var_loggrad", "variance of log(dependence)"),
             ("mean_beta", "batch-norm shift β: mean"), ("share_beta_neg", "share of channels with β < 0")]
-    P("| measure | all layers | directly after batch norm | after the shortcut add |")
-    P("|---|---|---|---|")
+
+    def cell(w, k, sel):
+        seeds = sorted(s for ww, s in rows if ww == w)
+        if k == "acc":
+            v = [acc[(w, s)] for s in seeds]
+        else:
+            v = [np.mean([r[k] for r in rows[(w, s)] if sel is None or r["after_add"] == sel]) for s in seeds]
+        return f"{np.mean(v):.3f} ± {np.std(v):.3f}"
+    P("## All layers, by width\n")
+    P("| measure | " + " | ".join(f"width {w}" for w in widths) + " |")
+    P("|---|" + "---|" * len(widths))
     for k, label in keys:
-        cells = []
-        for sel in (None, False, True):
-            per_seed = [np.mean([r[k] for r in rs if sel is None or r["after_add"] == sel]) for rs in rows.values()]
-            cells.append(f"{np.mean(per_seed):.3f} ± {np.std(per_seed):.3f}")
-        P(f"| {label} | " + " | ".join(cells) + " |")
+        P(f"| {label} | " + " | ".join(cell(w, k, None) for w in widths) + " |")
+    for w in widths:
+        P(f"\n## Width {w}: layers directly after batch norm against layers after the shortcut add\n")
+        P("| measure | all layers | directly after batch norm | after the shortcut add |")
+        P("|---|---|---|---|")
+        for k, label in keys[1:]:
+            P(f"| {label} | " + " | ".join(cell(w, k, s) for s in (None, False, True)) + " |")
+
+
+def n_half(v: np.ndarray) -> float:
+    s = np.sort(v)[::-1]
+    return float((np.searchsorted(np.cumsum(s) / s.sum(), 0.5) + 1) / len(s))
 
 
 def cli(argv=None):
@@ -195,17 +232,18 @@ def cli(argv=None):
     r.add_argument("--seed", type=int, required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--data", default=None)
+    r.add_argument("--width", type=int, default=20)
     r.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     a_ = sub.add_parser("analyse")
-    a_.add_argument("out")
+    a_.add_argument("out", nargs="+")
     a_.add_argument("--x7", default=None)
     a = ap.parse_args(argv)
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
     if a.cmd == "run":
-        run(a.seed, Path(a.out), a.device, a.data)
+        run(a.seed, Path(a.out), a.device, a.data, a.width)
     else:
-        analyse(Path(a.out), Path(a.x7) if a.x7 else None)
+        analyse([Path(o) for o in a.out], Path(a.x7) if a.x7 else None)
 
 
 if __name__ == "__main__":

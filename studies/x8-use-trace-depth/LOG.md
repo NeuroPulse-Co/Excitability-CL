@@ -1,6 +1,34 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-31 — Plan, before data: does the use trace become uneven in a wider network?
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 8e30f7a · Runs: none
+
+## Run
+- Owner approved a server run of the width check. `experiments/x8_parts.py` gains `--width` (channels in stage 1,
+  doubling per stage; 20 is x7's network) and an analysis with one column per width; re-running the analysis on
+  the width-20 run gives the same numbers as before. Smoke-tested at width 40 on fake data.
+- Runs: widths 40 and 80 (2× and 4× x7's), seeds 930, 931, 932; width 20 is taken from run
+  20261231-1349-server-server-parts (same seeds). Everything else as x7: 5 epochs, learning rate 0.01, per-task
+  batch norm, no protection. Width 80 has 16 times x7's compute per step.
+- Measured as in the previous check, plus the share of channels holding half of a layer's use trace (even: 0.50).
+
+## Findings
+- None yet. How the results will be read, fixed now:
+  - The use trace becomes uneven with width if, at width 80, its top 6% hold at least 0.10 of a layer's total, or
+    half of the total sits in fewer than 35% of the channels.
+  - A trend with width is claimed only if the top 6% share rises from 20 to 40 to 80 with the seed ranges not
+    overlapping between neighbouring widths.
+  - If the top 6% share stays below 0.09 at every width, width is not the cause in this range, and x8's main
+    comparison stays on x7's network.
+  - Which half changes is read from the top 6% shares of how often on and of dependence, as before.
+  - New-task accuracy is reported per width: a wider network may learn each task better at these settings, which
+    could change the spread for that reason alone.
+  - Descriptive only; three seeds per width.
+
+## Next
+1. Owner commits and pushes the updated script; the server pulls; the run starts in its own tmux session.
+
 # 2026-12-31 — Result: both parts of the use trace are flat; the batch-norm scale barely moves
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 8e30f7a · Runs: 20261231-1349-server-server-parts
 
