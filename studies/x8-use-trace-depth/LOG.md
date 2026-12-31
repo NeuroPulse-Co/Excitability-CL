@@ -1,6 +1,38 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2026-12-31 — Result: both parts of the use trace are flat; the batch-norm scale barely moves
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 8e30f7a · Runs: 20261231-1349-server-server-parts
+
+## Run
+- `experiments/x8_parts.py run`, seeds 920, 930, 931, 932, 3 at a time on the RTX 2080; 4.4 minutes in all, exit
+  code 0. Summary: `runs/20261231-1349-server-server-parts/summary.md` (from `x8_parts.py analyse ... --x7 ...`).
+  The per-channel arrays (`parts_s*.pt`) are git-ignored and stay on the server.
+
+## Findings
+Read by the rules fixed in the plan entry below (mean ± SD over 4 seeds):
+- Control passed: seed 920's use trace equals x7's saved one exactly (maximum relative difference 0).
+- How often a channel is on is flat: coefficient of variation 0.088 ± 0.005 (< 0.2), and no channel is on less
+  than 10% or more than 90% of the time. Directly after batch norm, channels are on 0.496 of the time on average,
+  with an SD across channels of 0.047: every channel is on for about half of the positions.
+- So by the rule, the batch-norm explanation is supported for this half. But it is flat after the shortcut add too
+  (0.081), and without a run with no batch norm this shows consistency, not cause.
+- The other half, how much the loss depends on the channel, carries most of the use trace's spread (variance of
+  its log 0.032 against 0.009; Spearman with the use trace 0.79 against 0.38). It is itself nearly flat:
+  coefficient of variation 0.166, top 6% share 0.078. Taking the on-fraction out would leave the trace as flat as
+  it is (top 6% share 0.079 with it, 0.078 without).
+- The batch-norm scale is not a candidate: its top 6% hold 0.058 (rule: ≥ 0.10), coefficient of variation 0.017.
+  It barely moves from its starting value of 1 in 5 epochs at learning rate 0.01, and each task's row starts from
+  the previous task's, so in this setting it carries almost no information about use.
+- β: mean about 0; 61% of channels slightly negative.
+- Reading: the flat spread is not mainly batch norm's doing. Batch norm evens out how often channels are on, but
+  the use trace's spread comes from the dependence half, and that is flat too: in this network every channel
+  matters to the loss about equally. That points to the network's small size (every channel is needed) as the
+  more likely cause, which this check does not test.
+
+## Next
+1. Owner decides: test network width (same network, wider) as the remaining cheap check, or go to x8's Part A.
+
 # 2026-12-31 — Plan, before data: where does the flat spread come from?
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 9d7e2cf · Runs: none
 
