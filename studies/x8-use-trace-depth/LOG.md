@@ -1,6 +1,73 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2027-01-01 — Plan, before data: does use trace v2 find what a task relies on? (lesion test)
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 1b0c28a · Runs: none
+
+## Run
+- Owner decisions: the use trace, or an improved version of it, stays at the centre; comparisons with other methods
+  are by-products; measurements are computed exactly, without cost-saving shortcuts.
+- Literature check before this plan (knowledge-base report "Protecting directions prior work"): protecting
+  directions is established (GPM 2021 and successors); choosing directions by loss sensitivity alone appeared in
+  December 2026 (arXiv 2612.30544); no method found chooses directions by activity and sensitivity occurring at the
+  same moment. That is what use trace v2 measures.
+- Use trace v2: for a direction v (a mixture of a layer's channels), per training step the mean over images and
+  positions of |v'h| x |v'g| (h the layer's output, g = dL/dh), summed over training. On a single channel it is
+  mean |h g|, not use trace v1 (which averages the two halves separately: fraction on x mean |g|).
+- Script `experiments/x8_lesion.py` (new). Training as the task-type check's image network on Split CIFAR (x8_tasks;
+  16 tasks, no protection), repeatable GPU arithmetic, seeds 930-932 (this study's calibration seeds). Each task is
+  trained twice on the same batches from the same state:
+  - pass 1: per unit layer, the activity summary (sum h h'), the dependence summary (sum g g'), their cross summary,
+    and a sample of 65,536 (h, g) pairs spread evenly over all steps;
+  - search: a full ordered set of directions, each the one with the highest exact use on that sample in the space
+    not yet covered (gradient ascent, 300 steps, six starts from the three summaries); the candidates are these
+    directions plus the single channels;
+  - pass 2: exact use of every candidate summed over all steps and all positions (odd and even steps kept apart);
+    the same candidates' halves averaged separately; use trace v1; a fresh sample for the nudge check.
+- Direction sets per layer, sizes 3%, 6%, 12% of its channels (at least 1): v2 (candidates by exact use, near-
+  duplicates skipped); v2 with halves averaged separately (same candidates; no "same moment" part); v1 (single
+  channels by use trace v1); activity half only (top directions of the activity summary; GPM's choice); dependence
+  half only (top directions of the dependence summary; the loss-sensitivity choice); random directions.
+- Lesion: remove a set from a layer's output on the task's validation images, right after the task, eval mode, its
+  own head and batch-norm row. Mean ablation (primary: the part along the set is replaced by its average over the
+  task's training images) and zero ablation; one layer at a time and all layers at once; accuracy drop and loss rise.
+- Controls: each seed's mean new-task accuracy must equal the task-type check's (0.6965, 0.7196, 0.7116) within
+  0.002, and pass 2 must reproduce pass 1's weights exactly (largest difference 0); otherwise the run is unsafe.
+- Checks on the laptop before data:
+  - removing a single-channel direction equals switching that channel off; mean ablation sets it to its mean;
+    near-duplicate candidates are skipped; exact use on a single channel equals mean |h g|;
+  - known case: a "trap" direction whose signal and loss reaction occur at different moments has exact use 0.135
+    but scores highest (0.790) with the halves averaged separately; the search avoids it and finds a direction with
+    exact use 0.517, above the planted direction (0.322) and above the best of 200,000 random directions (0.483);
+  - a first search design, maximising the product of the two halves' totals, was rejected in testing: it favoured
+    such trap mixtures and was slow;
+  - timing: the search takes about 14 minutes per 160-channel layer on the laptop's CPU; the server run (GPU,
+    3 seeds sharing it) is estimated at 2-4 hours;
+  - smoke test (fake images, 2 tasks, search cut to 5 steps for speed; a code check, not a result): ran end to end
+    in 7 minutes on the laptop; pass 2 reproduced pass 1's weights exactly (difference 0); every analysis section
+    printed. The real run uses the full 300 search steps.
+
+## Findings
+- None yet. How the results will be read, fixed now. Primary measure: accuracy drop, mean ablation, one layer at a
+  time, size 6%; mean over layers and tasks per seed, then over the 3 seeds.
+  - Candidate list: if the nudge check's median gain is ≤ 0.05, the list is adequate; otherwise v2's results are a
+    lower bound (a better search could do more).
+  - Floor: if both v2's and random's drops at 6% are below 0.02, single-layer lesions are too weak to separate the
+    sets and the all-layers-at-once lesion becomes the primary reading.
+  - v2 finds more of what a task relies on than another set if its drop is larger by ≥ 0.02 and it is ahead in all
+    3 seeds. Applied against: activity half only, dependence half only, v1, and random (sanity).
+  - "At the same moment" matters if v2 beats the halves-averaged-separately set by the same rule.
+  - Readings: v2 beats the activity half, the dependence half and v1 → build protection on v2 next, after the
+    study's confirmation seeds; v2 within 0.02 of one half → combining the halves adds nothing detectable here;
+    v2 within 0.02 of random → the directions it finds are not what the task relies on.
+  - Sizes 3% and 12%, zero ablation, loss rise and all-layers lesions are reported; a reversal is noted, not read as
+    a finding. These are calibration seeds: a positive result is a first look, not a claim.
+- Predictions, written before data (rough): v2 beats v1 (70%); v2 beats the activity half (60%); v2 within 0.02 of
+  the dependence half (55%); v2 within 0.02 of the halves averaged separately (60%); every set beats random.
+
+## Next
+1. Owner commits and pushes; the server pulls; the run starts in its own tmux session.
+
 # 2027-01-01 — Result: concentrated along directions; room only at the looser threshold
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: e5aeac4 · Runs: 20270101-1023-server-directions-rerun
 
