@@ -259,6 +259,9 @@ def cli(argv=None):
     a_.add_argument("out", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "run":
+        # as in x8_tasks: repeatable GPU arithmetic, so training matches the task-type check seed for seed
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
         run(a.seed, Path(a.out), a.device, a.data)
     else:
         analyse([Path(o) for o in a.out])

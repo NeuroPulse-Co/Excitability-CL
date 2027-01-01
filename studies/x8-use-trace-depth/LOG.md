@@ -1,6 +1,27 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2027-01-01 — Run: directions check, control failed (not read)
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 305b304 · Runs: 20270101-0958-server-directions
+
+## Run
+- `experiments/x8_directions.py run`, seeds 930-932, 3 at a time; 2.7 minutes, exit code 0, all three result files
+  present. Analysis run on the server: `runs/20270101-0958-server-directions/summary.md`.
+- Control failed. Mean new-task accuracy per seed against the task-type check's: 0.6989 against 0.6965 (+0.0024),
+  0.6924 against 0.7196 (−0.0272), 0.7091 against 0.7116 (−0.0025); the plan's limit was 0.002. Per-task accuracies
+  already differ at task 1 (seed 931: 0.588 against 0.766).
+- Cause: the new script did not set repeatable GPU arithmetic (`cudnn.deterministic = True`, `cudnn.benchmark =
+  False`), which x8_tasks sets, so the convolution arithmetic differed and the small differences grew over 16 tasks.
+  Nothing else differs between the two training loops. An omission when the script was written.
+
+## Findings
+- None. By the plan's rule the run is unsafe and its measures are not read against the rules. The numbers stay in
+  the run's `summary.md` as a record of what was produced.
+
+## Next
+1. Fix: the script now sets the same two switches before a run. Owner commits and pushes; the check is rerun
+   unchanged otherwise, and the control is checked again before anything is read.
+
 # 2027-01-01 — Plan, before data: flat across channels, but concentrated along directions?
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 263a855 · Runs: none
 
