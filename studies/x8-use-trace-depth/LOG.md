@@ -1,6 +1,51 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2027-01-01 — Plan, before data: flat across channels, but concentrated along directions?
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: laptop · Commit: 263a855 · Runs: none
+
+## Run
+- Owner asked to try protecting directions (mixtures of channels, as gradient projection methods such as GPM do)
+  instead of channels. Nothing in our records has tested this: the ASF-S proposal's gradient-SVD score was never
+  implemented, and GPM was listed there only as optional. Before building it, this checks its premise: it only
+  helps if a layer's activity is concentrated along few directions and a direction memory has room for 16 tasks.
+- Script `experiments/x8_directions.py` (new). Training exactly as the task-type check's image network on Split
+  CIFAR (x8_tasks; width 20, per-task batch norm, 16 tasks, 5 epochs, no augmentation, no protection), seeds
+  930-932. After each task, on a copy (train-mode batch norm, no updates), 1000 of the task's training images
+  (seeded, split alternately into halves) pass through; per unit layer, the second-moment matrix of the output over
+  images and positions is kept per half, with sums for a centred version. Same on the untrained network.
+- Measures (mean over layers, tasks, seeds): top-6% share of held-out activity for channels and for directions
+  (top eigenvectors of the other half); share of dimensions needed for 90% and 97% of held-out activity; uncentred
+  (what GPM protects) and centred. GPM-style memory (Saha et al. 2021): after each task, add the fewest new
+  directions so the stored basis holds ≥ 0.90 or ≥ 0.97 of that task's activity; share of each layer's space filled
+  after tasks 1, 2, 4, 8, 16, and the share of layers ≥ 95% full by task 8. Here the network trains without
+  projection, so this estimates how fast such a memory would fill; it is not a run of GPM.
+- Directions here are mixtures of a layer's channels (the 1 × 1 view, directly comparable to channel isolation).
+  GPM itself protects the space of input patches to each convolution (channels × 3 × 3), which is not measured.
+- Control: training is the task-type check's, same seeds, so each seed's mean new-task accuracy must equal that
+  run's (0.6965, 0.7196, 0.7116 for seeds 930-932) within 0.002, or the run is reported as unsafe.
+- Checks on known data (laptop): evenly spread data gives the even share for both; data along 2 hidden directions
+  gives directions 0.99 against channels 0.30; a repeated task adds nothing to the memory. Smoke test on fake images:
+  the uncentred direction share is large (about 0.42) even in the untrained network, because outputs after the ReLU
+  are never negative and one mean direction holds much of the activity in any network. So the uncentred share is
+  not read as evidence; room and the centred share are.
+
+## Findings
+- None yet. How the results will be read, fixed now (trained network, mean over seeds):
+  - Main rule, room: at threshold 0.97 (GPM's CIFAR setting), direction protection has room for the stream if the
+    mean share of space filled after task 16 is ≤ 0.80 and fewer than half the layers are ≥ 95% full by task 8.
+    Then building direction protection is the next step. If most layers are ≥ 95% full by task 8, direction
+    protection at that threshold would leave late tasks almost nothing to learn with, like heavy freezing; the same
+    is read at 0.90 to see whether a lower threshold leaves room.
+  - Concentration (supporting): centred top-6% share, directions − channels, is reported against the untrained
+    network's; a difference ≥ 0.10 above channels counts as concentrated; the part above the untrained network's
+    difference is the learned part.
+  - Dimensions: directions for 90% of (uncentred) activity against channels for the same, as a direct comparison of
+    how much of a layer must be held to keep a task.
+
+## Next
+1. Owner commits and pushes; the server pulls; the run starts in its own tmux session.
+
 # 2027-01-01 — Result: batch norm explains about two thirds of the gap
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: a55331d · Runs: 20270101-0205-server-bn
 
