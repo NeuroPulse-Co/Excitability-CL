@@ -1,6 +1,42 @@
 <!-- Lab log for study `x8-use-trace-depth`. Newest entry first.
      Add an entry with `record.py log x8-use-trace-depth`; the format is in standards/RECORDS.md. -->
 
+# 2027-01-01 — Result: concentrated along directions; room only at the looser threshold
+Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: e5aeac4 · Runs: 20270101-1023-server-directions-rerun
+
+## Run
+- Rerun of the directions check with repeatable GPU arithmetic, otherwise unchanged; seeds 930-932, 3 at a time;
+  2.9 minutes, exit code 0, all three result files present. Analysis on the server:
+  `runs/20270101-1023-server-directions-rerun/summary.md`.
+- Control passed: mean new-task accuracy 0.6965, 0.7196, 0.7116 for seeds 930-932, equal to the task-type check's
+  to four decimals (difference 0.0000 each). Per-task accuracies match from task 1.
+
+## Findings
+Read by the rules fixed in the plan entry below (trained network, mean ± SD over 3 seeds):
+- Main rule, room, at threshold 0.97 (GPM's CIFAR setting): the memory fills 0.76 of each layer's space after task
+  1, 0.92 after task 8 and 0.94 after task 16 (rule ≤ 0.80); 14% of layers are ≥ 95% full by task 8 (rule < 50%).
+  Not met: at GPM's usual threshold, direction protection would hold almost all of each layer by the end, much like
+  heavy freezing.
+- At threshold 0.90: 0.47 after task 1, 0.71 after task 8, 0.75 after task 16; no layer ≥ 95% full by task 8. Met:
+  at the looser threshold there is room for the stream, at the price of letting up to 10% of each task's activity
+  be changed.
+- Concentration: the top 6% of directions hold 0.320 ± 0.005 of held-out (centred) activity against 0.081 ± 0.000
+  for the top 6% of channels, +0.239 (rule ≥ 0.10). Met. The untrained network shows +0.179 ± 0.017, so most of it
+  is built in and +0.060 is learned.
+- Dimensions: 90% of (uncentred) activity needs 50% of directions against 88% of channels; 97% needs 79% against
+  97%.
+- Descriptive: the memory grows little after task 1 (0.76 to 0.94 at 0.97; 0.47 to 0.75 at 0.90): later tasks use
+  mostly the same directions as the first. In the untrained network it barely grows at all (0.86 to 0.88 at 0.97).
+- So activity that is flat across channels is concentrated along directions, and a direction memory has room for
+  16 tasks only at the looser threshold. Limits: directions here are mixtures of a layer's channels, not GPM's
+  3 × 3 input patches; the memory is estimated on a network trained without projection, whose later features would
+  differ under real protection.
+
+## Next
+1. Owner decides: build direction protection (GPM-style projection of each layer's updates away from stored
+   directions) at threshold 0.90, possibly also 0.97, and compare with isolation at 6% on the same seeds; or stop
+   here.
+
 # 2027-01-01 — Run: directions check, control failed (not read)
 Study: x8-use-trace-depth · Author: Dewmina Wijekoon · Host: server · Commit: 305b304 · Runs: 20270101-0958-server-directions
 

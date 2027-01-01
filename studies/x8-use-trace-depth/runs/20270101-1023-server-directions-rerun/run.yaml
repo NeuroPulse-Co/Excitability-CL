@@ -1,0 +1,19 @@
+id: 20270101-1023-server-directions-rerun
+study: x8-use-trace-depth
+author: Dewmina Wijekoon
+host: server
+started: '2027-01-01T10:23:45+05:30'
+finished: '2027-01-01T10:26:37+05:30'
+exit_code: 0
+commit: e5aeac4
+branch: main
+dirty: false
+command: bash /home/yutharsan/np_outputs/launch/x8_dirs.sh
+cwd: /home/yutharsan/NeuroPulseCo/Excitability-CL
+seed: null
+backfilled: false
+outputs_dir: /home/yutharsan/np_outputs/Excitability-CL/x8-use-trace-depth/20270101-1023-server-directions-rerun
+gpu: NVIDIA GeForce RTX 2080
+python: 3.10.12
+torch: 2.6.0+cu124
+duration_min: 2.87
